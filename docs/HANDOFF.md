@@ -1,0 +1,76 @@
+# CHAINREPLAY handoff: end of Phase 01
+
+> **Start with [CONTINUE_HERE.md](CONTINUE_HERE.md).** It is newer and replaces the next actions and schedule below.
+
+**Date:** 2026-12-06. **Phase:** 01, principal architecture and ME reconnaissance. **Next gate:** team review of ARCHITECTURE and ME_CAPABILITY_MATRIX before any application code.
+
+## 1. State of the repository
+
+| Path | Purpose |
+|---|---|
+| `docs/HARBOR_REQUIREMENTS.md` | Rules, deadlines, submission checklist, judging criteria mapped to deliverables |
+| `docs/ME_CAPABILITY_MATRIX.md` | Every ME capability classified with live evidence |
+| `docs/ARCHITECTURE.md` | System design |
+| `docs/THREAT_MODEL.md` | Initial threat model |
+| `docs/BUILD_ROADMAP.md` | MUST / SHOULD / STRETCH and the day-by-day plan to Dec 20 |
+| `docs/ADR/0001-architecture-decisions.md` | Decisions D1–D12 |
+| `scripts/network-audit/*.mjs` | Read-only probes (no dependencies) and `run-all.mjs` |
+| `scripts/network-audit/results/*.json` | Evidence from the 2026-12-06 run (`evm-probe.https.json` = HTTPS run before the block; `trace-probe.deep.json` = 510k-block-old tx) |
+| `.env.example` | Endpoint configuration. No secrets |
+
+No application code exists yet, by design. The repository is not a git repo yet. Run `git init` at the start of P1, because HARBOR judges the commit history.
+
+## 2. The 10 facts that shape everything
+
+1. EVM chain ID **400**. The Hub is **`mechain_400-1`**. They share one block stream.
+2. **No `debug_*` or `trace_*`** on public JSON-RPC.
+3. **TraceTx over `abci_query` works** (opcode, callTracer and prestate traces) on `http://118.175.0.249:26657`. It is **403-filtered** on the HTTPS proxy.
+4. **Full archive** from block 1. Historical `eth_call` works.
+5. **Anvil fork-at-tx (`--hardfork london`) reproduces txs exactly** on Windows.
+6. **`PUSH0` is invalid.** Compile with `evmVersion: paris`.
+7. State overrides are ignored. `eth_getLogs` ≤ 10k blocks and ≤ 10k results.
+8. Legacy chain-ID-100 txs (March 2026) have **no retrievable receipts**.
+9. Cosmos tx hash ≠ Ethereum tx hash. Correlate through `ethereum_tx.ethereumTxHash`.
+10. The **SDK is unpublished on npm**. Build it from source with pnpm and hoisting. Its `getTransaction` and `simulateGas` are Cosmos-only.
+
+## 3. Operational warning
+
+During the audit, the `*.explorer-testnet.me` HTTPS proxy started returning **HTTP 403** to this machine, including the public explorer, after about 1k requests. It was still blocked about an hour later. The raw-IP endpoints kept working. During development:
+
+- Prefer recorded fixtures and a local Anvil.
+- Run the live audit sparingly (`run-all.mjs` makes about 600 requests).
+- Never loop live probes in CI.
+
+## 4. Unresolved blockers: need organiser or team input
+
+| # | Blocker | Who | Severity |
+|---|---|---|---|
+| ~~B1~~ | **RESOLVED 2026-12-06:** the team confirmed it is registered and every member has ME ID advanced certification. Team name **VINDIAMOND**, team leader ME ID **2611291382035** | Team | Resolved |
+| ~~B2~~ | **RESOLVED 2026-12-16:** organisers emailed the method. Upload one English project summary PDF and one 3–5 min demo video to the team's Google Drive folder. Details in `CONTINUE_HERE.md` §2 | Team | Resolved |
+| B3 | Is `118.175.0.249` (plain HTTP) a sanctioned endpoint for hosted apps? Will ABCI `TraceTx` stay reachable through judging (to 2027-01-15)? Is there an HTTPS route that allows it? | Organisers (devsupport@mec.me / Discord) | High |
+| B4 | HTTPS proxy rate limits: what are the limits, and can a hackathon project be allowlisted? | Organisers | High |
+| ~~B5~~ | **RESOLVED 2026-12-16:** deployer wallet (Rabby) `0xD4d3E342902766344075D06c94391e61A9bB7e60` = `me16nf7xs5syanrgsr46pkfgwg7vx5mklnqdmh625` (same account) holds **2 MEC** on testnet, nonce 0. Read from both `eth_getBalance` (2×10^18 wei) and the Hub bank module (200,000,000 umec). The faucet gives 2 MEC/day and accepts only the `me1…` form. Observed fee is about 1 umec (10^-8 MEC) per tx, so this is far more than enough | Team | Resolved |
+| ~~B12~~ | **RESOLVED 2026-12-16:** Telegram group owner: "Both OK, testnet is acceptable, at least one core feature must run on ME Network." | Organisers | Resolved |
+| B6 | Intended EVM version: chain_config claims shanghai and cancun at 0, but `PUSH0` is rejected. Confirm London semantics are intended and stable | Organisers | Medium |
+| B7 | Legacy chain-ID-100 receipts fail (`invalid chain id for signer`). Known bug? Will it be fixed? | Organisers | Low |
+| B8 | SDK distribution: unpublished on npm since 2026-02-12 and has no LICENSE file (package.json says MIT). Confirm that vendoring a source build is acceptable | Organisers | Medium |
+| B9 | The documented gRPC host `beta-da-9090.explorer-testnet.me` does not resolve | Organisers | Low (we don't need gRPC) |
+| B10 | Will judges expect Hub-level (Cosmos/WASM) integration in addition to EVM? Our plan covers Hub data correlation and SDK usage, plus EVM contracts | Organisers (Workshop recording may answer) | Medium |
+| B11 | Prize table looks wrong (third prize larger than second) | — | Informational |
+
+## 5. Next actions (P1; planned for Dec 7–8, **not started as of 2026-12-16**, see BUILD_ROADMAP)
+
+1. B1 and B5 are resolved. Send B3, B4, B6 and B8 to organisers.
+2. `git init`. Scaffold the pnpm workspace per ARCHITECTURE §3. Set up CI.
+3. Vendor the SDK build (ADR D4).
+4. Port the TraceTx codec and EndpointPool into `packages/me-adapter` with tests.
+5. Foundry `contracts/` with `evm_version = "paris"`. Deploy CapsuleRegistry, ReleaseAttestor and the Vault fixtures. Record tx hashes.
+
+## 6. Reproduce the audit
+
+```bat
+cd /d D:\CHAINREPLAY
+node scripts\network-audit\run-all.mjs
+```
+
+See `scripts/network-audit/README.md` for raw-IP overrides and the SDK build.

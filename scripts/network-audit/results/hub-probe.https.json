@@ -1,0 +1,1879 @@
+{
+  "suite": "hub-probe",
+  "startedAt": "2026-12-06T16:36:40.574Z",
+  "finishedAt": "2026-12-06T16:36:51.891Z",
+  "config": {
+    "hubChainId": "mechain_400-1",
+    "expectedEvmChainId": 400,
+    "hubRpc": "https://beta-hub-26657.explorer-testnet.me",
+    "hubRest": "https://beta-hub-1317.explorer-testnet.me",
+    "hubGrpc": "https://beta-da-9090.explorer-testnet.me:9090",
+    "evmRpc": "https://beta-hub-8545.explorer-testnet.me",
+    "sdkEvmRpc": "http://118.175.0.249:8545",
+    "sdkHubRpc": "http://118.175.0.249:26657",
+    "sdkHubRest": "http://118.175.0.249:1317",
+    "timeoutMs": 20000
+  },
+  "probes": [
+    {
+      "id": "rpc /status [documented-https]",
+      "status": "LIVE VERIFIED",
+      "summary": "network mechain_400-1 (expected mechain_400-1), cometbft 0.37.5, height 5705830, earliest 1, tx_index on",
+      "evidence": {
+        "jsonrpc": "2.0",
+        "id": -1,
+        "result": {
+          "node_info": {
+            "protocol_version": {
+              "p2p": "8",
+              "block": "11",
+              "app": "0"
+            },
+            "id": "de03ac9fa04bbee305ed3c025996cfbf34801a9e",
+            "listen_addr": "tcp://0.0.0.0:26656",
+            "network": "mechain_400-1",
+            "version": "0.37.5",
+            "channels": "40202122233038606100",
+            "moniker": "node2",
+            "other": {
+              "tx_index": "on",
+              "rpc_address": "tcp://0.0.0.0:26657"
+            }
+          },
+          "sync_info": {
+            "latest_block_hash": "AF559D4D58CAF8CD7CFAFDF48FF5F3B5BC5092565FF48B2172F9C7D9A6438155",
+            "latest_app_hash": "6855A5FE4F8FC41126F7A36BBDCC73DBDDEBB59B1401C0CCB4A3DB58A85FB887",
+            "latest_block_height": "5705830",
+            "latest_block_time": "2026-12-06T16:36:35.922953701Z",
+            "earliest_block_hash": "BB89CCCA061F6A5353393AE17C6EA1D66C3FD1E40AAAC2AB3FE71E5AFC09FD9A",
+            "earliest_app_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "earliest_block_height": "1",
+            "earliest_block_time": "2026-01-26T13:41:43.286280058Z",
+            "catching_up": false
+          },
+          "validator_info": {
+            "address": "2E3E8B4BA7DBC53DDEE23BC68F2486E04E580B49",
+            "pub_key": {
+              "type": "tendermint/PubKeyEd25519",
+              "value": "EiCoDD5eIFFPfh5DqpBnUr8PzaovVWmNB57XO+pLpnc="
+            },
+            "voting_power": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "rpc /status [sdk-default-http]",
+      "status": "LIVE VERIFIED",
+      "summary": "network mechain_400-1 (expected mechain_400-1), cometbft 0.37.5, height 5705830, earliest 1, tx_index on",
+      "evidence": {
+        "jsonrpc": "2.0",
+        "id": -1,
+        "result": {
+          "node_info": {
+            "protocol_version": {
+              "p2p": "8",
+              "block": "11",
+              "app": "0"
+            },
+            "id": "23ef09dca9e0d998b466363f9896bc9e105d8e19",
+            "listen_addr": "tcp://0.0.0.0:26656",
+            "network": "mechain_400-1",
+            "version": "0.37.5",
+            "channels": "40202122233038606100",
+            "moniker": "node1",
+            "other": {
+              "tx_index": "on",
+              "rpc_address": "tcp://0.0.0.0:26657"
+            }
+          },
+          "sync_info": {
+            "latest_block_hash": "AF559D4D58CAF8CD7CFAFDF48FF5F3B5BC5092565FF48B2172F9C7D9A6438155",
+            "latest_app_hash": "6855A5FE4F8FC41126F7A36BBDCC73DBDDEBB59B1401C0CCB4A3DB58A85FB887",
+            "latest_block_height": "5705830",
+            "latest_block_time": "2026-12-06T16:36:35.922953701Z",
+            "earliest_block_hash": "BB89CCCA061F6A5353393AE17C6EA1D66C3FD1E40AAAC2AB3FE71E5AFC09FD9A",
+            "earliest_app_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "earliest_block_height": "1",
+            "earliest_block_time": "2026-01-26T13:41:43.286280058Z",
+            "catching_up": false
+          },
+          "validator_info": {
+            "address": "982384487F59EEC32254AA502585B164532F7856",
+            "pub_key": {
+              "type": "tendermint/PubKeyEd25519",
+              "value": "8xLEC7veho8nPZw0W//DFJnXbBYGwTO24wPSVmYckk4="
+            },
+            "voting_power": "245200000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "rpc /abci_info",
+      "status": "LIVE VERIFIED",
+      "summary": "app mechain v2.0.18-8-g11ff9c02, app_version 7",
+      "evidence": {
+        "jsonrpc": "2.0",
+        "id": -1,
+        "result": {
+          "response": {
+            "data": "mechain",
+            "version": "v2.0.18-8-g11ff9c02",
+            "app_version": "7",
+            "last_block_height": "5705830",
+            "last_block_app_hash": "Xqpb2OQdka0ea7PafCamV1ZqHgYK9ZFN0FEMTPY3Ccs="
+          }
+        }
+      }
+    },
+    {
+      "id": "rpc /health",
+      "status": "LIVE VERIFIED",
+      "summary": "healthy",
+      "evidence": {
+        "jsonrpc": "2.0",
+        "id": -1,
+        "result": {}
+      }
+    },
+    {
+      "id": "rpc /block?height=1 (archive)",
+      "status": "LIVE VERIFIED",
+      "summary": "genesis block time 2026-01-26T13:41:43.286280058Z, chain mechain_400-1",
+      "evidence": {
+        "jsonrpc": "2.0",
+        "id": -1,
+        "result": {
+          "block_id": {
+            "hash": "BB89CCCA061F6A5353393AE17C6EA1D66C3FD1E40AAAC2AB3FE71E5AFC09FD9A",
+            "parts": {
+              "total": 1,
+              "hash": "8BD6EB7490A8089B147811EA2F00077F4E7CC934918F0820BB9AB5801A82DABB"
+            }
+          },
+          "block": {
+            "header": {
+              "version": {
+                "block": "11"
+              },
+              "chain_id": "mechain_400-1",
+              "height": "1",
+              "time": "2026-01-26T13:41:43.286280058Z",
+              "last_block_id": {
+                "hash": "",
+                "parts": {
+                  "total": 0,
+                  "hash": ""
+                }
+              },
+              "last_commit_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "data_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "validators_hash": "A96662E900545D493617A04ECA67C335C1A9C5B41B9B390DA2846DFC4EED64A6",
+              "next_validators_hash": "A96662E900545D493617A04ECA67C335C1A9C5B41B9B390DA2846DFC4EED64A6",
+              "consensus_hash": "BAB5041D16246E2757DB17AF4B55FAAFBFD8660F7EB32871C99F91D0E58D5BF2",
+              "app_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "last_results_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "evidence_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "proposer_address": "982384487F59EEC32254AA502585B164532F7856"
+            },
+            "data": {
+              "txs": []
+            },
+            "evidence": {
+              "evidence": []
+            },
+            "last_commit": {
+              "height": "0",
+              "round": 0,
+              "block_id": {
+                "hash": "",
+                "parts": {
+                  "total": 0,
+                  "hash": ""
+                }
+              },
+              "signatures": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "rpc /net_info",
+      "status": "PARTIALLY VERIFIED",
+      "summary": "HTTP 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>openresty</center>\r\n</body>\r\n</html>\r\n",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 404,
+        "text": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>openresty</center>\r\n</body>\r\n</html>\r\n",
+        "ms": 281
+      }
+    },
+    {
+      "id": "rest node_info",
+      "status": "LIVE VERIFIED",
+      "summary": "me-hub/med v2.0.18-8-g11ff9c02 commit 11ff9c0298; {\"github.com/CosmWasm/wasmd\":\"v0.43.0\",\"github.com/cometbft/cometbft\":\"v0.37.5\",\"github.com/cosmos/cosmos-sdk\":\"v0.47.13\",\"github.com/ethereum/go-ethereum\":\"v1.10.26\",\"github.com/evmos/ethermint\":\"v0.22.0\"}",
+      "evidence": {
+        "default_node_info": {
+          "protocol_version": {
+            "p2p": "8",
+            "block": "11",
+            "app": "0"
+          },
+          "default_node_id": "de03ac9fa04bbee305ed3c025996cfbf34801a9e",
+          "listen_addr": "tcp://0.0.0.0:26656",
+          "network": "mechain_400-1",
+          "version": "0.37.5",
+          "channels": "QCAhIiMwOGBhAA==",
+          "moniker": "node2",
+          "other": {
+            "tx_index": "on",
+            "rpc_address": "tcp://0.0.0.0:26657"
+          }
+        },
+        "application_version": {
+          "name": "me-hub",
+          "app_name": "med",
+          "version": "v2.0.18-8-g11ff9c02",
+          "git_commit": "11ff9c02982d421e5224ac1c759fabf900795e77",
+          "build_tags": "netgo,ledger",
+          "go_version": "go version go1.24.11 linux/amd64",
+          "build_deps": [
+            {
+              "path": "cloud.google.com/go",
+              "version": "v0.112.1",
+              "sum": "h1:uJSeirPke5UNZHIb4SxfZklVSiWWVqW4oXlETwZziwM="
+            },
+            {
+              "path": "cloud.google.com/go/compute/metadata",
+              "version": "v0.6.0",
+              "sum": "h1:A6hENjEsCDtC1k8byVsgwvVcioamEHvZ4j01OwKxG9I="
+            },
+            {
+              "path": "cloud.google.com/go/iam",
+              "version": "v1.1.6",
+              "sum": "h1:bEa06k05IO4f4uJonbB5iAgKTPpABy1ayxaIZV/GHVc="
+            },
+            {
+              "path": "cloud.google.com/go/storage",
+              "version": "v1.38.0",
+              "sum": "h1:Az68ZRGlnNTpIBbLjSMIV2BDcwwXYlRlQzis0llkpJg="
+            },
+            {
+              "path": "cosmossdk.io/api",
+              "version": "v0.3.1",
+              "sum": "h1:NNiOclKRR0AOlO4KIqeaG6PS6kswOMhHD0ir0SscNXE="
+            },
+            {
+              "path": "cosmossdk.io/core",
+              "version": "v0.5.1",
+              "sum": "h1:vQVtFrIYOQJDV3f7rw4pjjVqc1id4+mE0L9hHP66pyI="
+            },
+            {
+              "path": "cosmossdk.io/depinject",
+              "version": "v1.0.0-alpha.4",
+              "sum": "h1:PLNp8ZYAMPTUKyG9IK2hsbciDWqna2z1Wsl98okJopc="
+            },
+            {
+              "path": "cosmossdk.io/errors",
+              "version": "v1.0.1",
+              "sum": "h1:bzu+Kcr0kS/1DuPBtUFdWjzLqyUuCiyHjyJB6srBV/0="
+            },
+            {
+              "path": "cosmossdk.io/log",
+              "version": "v1.3.1",
+              "sum": "h1:UZx8nWIkfbbNEWusZqzAx3ZGvu54TZacWib3EzUYmGI="
+            },
+            {
+              "path": "cosmossdk.io/math",
+              "version": "v1.3.0",
+              "sum": "h1:RC+jryuKeytIiictDslBP9i1fhkVm6ZDmZEoNP316zE="
+            },
+            {
+              "path": "cosmossdk.io/simapp",
+              "version": "v0.0.0-20230608160436-666c345ad23d",
+              "sum": "h1:E/8y0oG3u9hBR8l4F9MtC0LdZIamPCUwUoLlrHrX86I="
+            },
+            {
+              "path": "cosmossdk.io/tools/rosetta",
+              "version": "v0.2.1",
+              "sum": "h1:ddOMatOH+pbxWbrGJKRAawdBkPYLfKXutK9IETnjYxw="
+            },
+            "...(+200 items)"
+          ],
+          "cosmos_sdk_version": "v0.47.13"
+        }
+      }
+    },
+    {
+      "id": "rest blocks/latest",
+      "status": "LIVE VERIFIED",
+      "summary": "height 5705831, txs 1",
+      "evidence": {
+        "block_id": {
+          "hash": "dQtsod7DdFd4Xi4mYOgi4YCRwWrKeQg9nvkNklAp12E=",
+          "part_set_header": {
+            "total": 1,
+            "hash": "0iVfrTNAACuTdk796r8B3w3k52Es8SLj2+cHljayPIM="
+          }
+        },
+        "block": {
+          "header": {
+            "version": {
+              "block": "11",
+              "app": "0"
+            },
+            "chain_id": "mechain_400-1",
+            "height": "5705831",
+            "time": "2026-12-06T16:36:40.830539603Z",
+            "last_block_id": {
+              "hash": "r1WdTVjK+M18+v30j/XztbxQklZf9IshcvnH2aZDgVU=",
+              "part_set_header": {
+                "total": 1,
+                "hash": "W0HLxIqK0rVHBLeE+Pl7j85ycq0k0O0jALYkOGDE7gk="
+              }
+            },
+            "last_commit_hash": "Z0SI8ErAGhHjWstELXo/zUVzBibyyOSpcywn/s3bMU8=",
+            "data_hash": "uDG5WrcGOklrUc9LjjLQNtz3eY/DAj0tCA3VLMMexTI=",
+            "validators_hash": "dhhW9izlMEmrDgGZmRqpyJwWZe/om3kR8yDJ60Ftx2E=",
+            "next_validators_hash": "dhhW9izlMEmrDgGZmRqpyJwWZe/om3kR8yDJ60Ftx2E=",
+            "consensus_hash": "urUEHRYkbidX2xevS1X6r7/YZg9+syhxyZ+R0OWNW/I=",
+            "app_hash": "Xqpb2OQdka0ea7PafCamV1ZqHgYK9ZFN0FEMTPY3Ccs=",
+            "last_results_hash": "pgLhfiilavqUB8pWqkyqakQvT6n4zzNLZOLXGNvqiZU=",
+            "evidence_hash": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+            "proposer_address": "wvOck7TrRStCihiHkGcnvgiU1K0="
+          },
+          "data": {
+            "txs": [
+              "CsYICpIICh8vZXRoZXJtaW50LmV2bS52MS5Nc2dFdGhlcmV1bVR4Eu4HCqcHChovZXRoZXJtaW50LmV2bS52MS5MZWdhY3lUeBKIBwjwehIBNxilrwUiKjB4Qzg3Y0EzZUEyNTM1OWEzZDUzNzMyNjQyNzQ5NTg3NmE3QTYzQUFiMSoBMDKEBlgE2LYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABrFY8TAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD...(+1096 chars)"
+            ]
+          },
+          "evidence": {
+            "evidence": []
+          },
+          "last_commit": {
+            "height": "5705830",
+            "round": 0,
+            "block_id": {
+              "hash": "r1WdTVjK+M18+v30j/XztbxQklZf9IshcvnH2aZDgVU=",
+              "part_set_header": {
+                "total": 1,
+                "hash": "W0HLxIqK0rVHBLeE+Pl7j85ycq0k0O0jALYkOGDE7gk="
+              }
+            },
+            "signatures": [
+              {
+                "block_id_flag": "BLOCK_ID_FLAG_COMMIT",
+                "validator_address": "0YOGZNalwklL1vU4pUA8ZFcPlE0=",
+                "timestamp": "2026-12-06T16:36:40.830539603Z",
+                "signature": "W6GnZhYuAKayV8dCJiIlt3/4+CVtsxsN2HtzfQnZAwvZ4d4cgt15Ez80Rdt1Q8ec9ei4ozJ4SyDybruq1NnuCA=="
+              },
+              {
+                "block_id_flag": "BLOCK_ID_FLAG_COMMIT",
+                "validator_address": "BpvsxkQ7Bqh5xhGHLvtUE3mfW4U=",
+                "timestamp": "2026-12-06T16:36:40.832798324Z",
+                "signature": "x4LxI+RGCjuFOspEfdlKLO5tfBHDItDXFeWtil3BgOpFRAUc4+kNz7kuxf2YKRgKm2lMR1Dr1KAuvHwJEj3bAQ=="
+              },
+              {
+                "block_id_flag": "BLOCK_ID_FLAG_COMMIT",
+                "validator_address": "mCOESH9Z7sMiVKpQJYWxZFMveFY=",
+                "timestamp": "2026-12-06T16:36:40.830265358Z",
+                "signature": "jBm1mSqUV9Mt9sd6iCe3iIzu4bF6JXbx5DAGKdAPQxYe7VudgCbshtFdNecxFuYxN78yktf0xRJJ6x/SN/zPAA=="
+              },
+              {
+                "block_id_flag": "BLOCK_ID_FLAG_COMMIT",
+                "validator_address": "wvOck7TrRStCihiHkGcnvgiU1K0=",
+                "timestamp": "2026-12-06T16:36:40.830271119Z",
+                "signature": "T8pZ0uiasGhG9YlutlHRoanXnEcHaGaAy0awRQ7KVR4tHLQMh44OwZUJExdgmcCbHqF0/MKCSLYabQPiWfN7BQ=="
+              }
+            ]
+          }
+        },
+        "sdk_block": {
+          "header": {
+            "version": {
+              "block": "11",
+              "app": "0"
+            },
+            "chain_id": "mechain_400-1",
+            "height": "5705831",
+            "time": "2026-12-06T16:36:40.830539603Z",
+            "last_block_id": {
+              "hash": "r1WdTVjK+M18+v30j/XztbxQklZf9IshcvnH2aZDgVU=",
+              "part_set_header": {
+                "total": 1,
+                "hash": "W0HLxIqK0rVHBLeE+Pl7j85ycq0k0O0jALYkOGDE7gk="
+              }
+            },
+            "last_commit_hash": "Z0SI8ErAGhHjWstELXo/zUVzBibyyOSpcywn/s3bMU8=",
+            "data_hash": "uDG5WrcGOklrUc9LjjLQNtz3eY/DAj0tCA3VLMMexTI=",
+            "validators_hash": "dhhW9izlMEmrDgGZmRqpyJwWZe/om3kR8yDJ60Ftx2E=",
+            "next_validators_hash": "dhhW9izlMEmrDgGZmRqpyJwWZe/om3kR8yDJ60Ftx2E=",
+            "consensus_hash": "urUEHRYkbidX2xevS1X6r7/YZg9+syhxyZ+R0OWNW/I=",
+            "app_hash": "Xqpb2OQdka0ea7PafCamV1ZqHgYK9ZFN0FEMTPY3Ccs=",
+            "last_results_hash": "pgLhfiilavqUB8pWqkyqakQvT6n4zzNLZOLXGNvqiZU=",
+            "evidence_hash": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+            "proposer_address": "mevalcons1cteeeya5adzjks52rzreqee8hcyff49dpqy2x5"
+          },
+          "data": {
+            "txs": [
+              "CsYICpIICh8vZXRoZXJtaW50LmV2bS52MS5Nc2dFdGhlcmV1bVR4Eu4HCqcHChovZXRoZXJtaW50LmV2bS52MS5MZWdhY3lUeBKIBwjwehIBNxilrwUiKjB4Qzg3Y0EzZUEyNTM1OWEzZDUzNzMyNjQyNzQ5NTg3NmE3QTYzQUFiMSoBMDKEBlgE2LYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABrFY8TAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD...(+1096 chars)"
+            ]
+          },
+          "evidence": {
+            "evidence": []
+          },
+          "last_commit": {
+            "height": "5705830",
+            "round": 0,
+            "block_id": {
+              "hash": "r1WdTVjK+M18+v30j/XztbxQklZf9IshcvnH2aZDgVU=",
+              "part_set_header": {
+                "total": 1,
+                "hash": "W0HLxIqK0rVHBLeE+Pl7j85ycq0k0O0jALYkOGDE7gk="
+              }
+            },
+            "signatures": [
+              {
+                "block_id_flag": "BLOCK_ID_FLAG_COMMIT",
+                "validator_address": "0YOGZNalwklL1vU4pUA8ZFcPlE0=",
+                "timestamp": "2026-12-06T16:36:40.830539603Z",
+                "signature": "W6GnZhYuAKayV8dCJiIlt3/4+CVtsxsN2HtzfQnZAwvZ4d4cgt15Ez80Rdt1Q8ec9ei4ozJ4SyDybruq1NnuCA=="
+              },
+              {
+                "block_id_flag": "BLOCK_ID_FLAG_COMMIT",
+                "validator_address": "BpvsxkQ7Bqh5xhGHLvtUE3mfW4U=",
+                "timestamp": "2026-12-06T16:36:40.832798324Z",
+                "signature": "x4LxI+RGCjuFOspEfdlKLO5tfBHDItDXFeWtil3BgOpFRAUc4+kNz7kuxf2YKRgKm2lMR1Dr1KAuvHwJEj3bAQ=="
+              },
+              {
+                "block_id_flag": "BLOCK_ID_FLAG_COMMIT",
+                "validator_address": "mCOESH9Z7sMiVKpQJYWxZFMveFY=",
+                "timestamp": "2026-12-06T16:36:40.830265358Z",
+                "signature": "jBm1mSqUV9Mt9sd6iCe3iIzu4bF6JXbx5DAGKdAPQxYe7VudgCbshtFdNecxFuYxN78yktf0xRJJ6x/SN/zPAA=="
+              },
+              {
+                "block_id_flag": "BLOCK_ID_FLAG_COMMIT",
+                "validator_address": "wvOck7TrRStCihiHkGcnvgiU1K0=",
+                "timestamp": "2026-12-06T16:36:40.830271119Z",
+                "signature": "T8pZ0uiasGhG9YlutlHRoanXnEcHaGaAy0awRQ7KVR4tHLQMh44OwZUJExdgmcCbHqF0/MKCSLYabQPiWfN7BQ=="
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "rest tx search (MsgEthereumTx)",
+      "status": "LIVE VERIFIED",
+      "summary": "total 37172; newest height 5705831; NOTE pagination.limit ignored → use page/limit",
+      "evidence": {
+        "txs": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "@type": "/ethermint.evm.v1.MsgEthereumTx",
+                  "data": {
+                    "@type": "/ethermint.evm.v1.LegacyTx",
+                    "nonce": "15728",
+                    "gas_price": "7",
+                    "gas": "87973",
+                    "to": "0xC87cA3eA25359a3d537326427495876a7A63AAb1",
+                    "value": "0",
+                    "data": "WATYtgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGsVjxMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9BRgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0FBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPQTwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAA...(+632 chars)",
+                    "v": "A0M=",
+                    "r": "TCmhC9CjWK3KRev+lu2n2PHsu6jBvc1nCG9hdX4aAak=",
+                    "s": "KEmtmSOlS5BV4VOJurZJJMZPZcf2MTRL+g/HkAUWjDU="
+                  },
+                  "size": 0,
+                  "hash": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                  "from": ""
+                }
+              ],
+              "memo": "",
+              "timeout_height": "0",
+              "extension_options": [
+                {
+                  "@type": "/ethermint.evm.v1.ExtensionOptionsEthereumTx"
+                }
+              ],
+              "non_critical_extension_options": []
+            },
+            "auth_info": {
+              "signer_infos": [],
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "umec",
+                    "amount": "615811"
+                  }
+                ],
+                "gas_limit": "87973",
+                "payer": "",
+                "granter": ""
+              },
+              "tip": null
+            },
+            "signatures": []
+          }
+        ],
+        "tx_responses": [
+          {
+            "height": "5705831",
+            "txhash": "C84C3127386B0F8F9392CE62E2EC1D508691C313558B78310E694AF53015AFCC",
+            "codespace": "",
+            "code": 0,
+            "data": "12BB040A272F65746865726D696E742E65766D2E76312E4D7367457468657265756D5478526573706F6E7365128F040A4230786236303030613262343036306633343239376666393938616437386263653731393964306561336162663737613936656631613432353130656266633237376412C4030A2A3078433837634133654132353335396133643533373332363432373439353837366137413633414162311242307834356436636161313331323030383433646665643433306666383563393635353031...(+748 chars)",
+            "raw_log": "[{\"msg_index\":0,\"events\":[{\"type\":\"message\",\"attributes\":[{\"key\":\"action\",\"value\":\"/ethermint.evm.v1.MsgEthereumTx\"},{\"key\":\"sender\",\"value\":\"me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c\"}]},{\"type\":\"ethereum_tx\",\"attributes\":[{\"key\":\"amount\",\"value\":\"0\"},{\"key\":\"ethereumTxHash\",\"value\":\"0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d\"},{\"key\":\"txIndex\",\"value\":\"0\"},{\"key\":\"txGasUs...(+1053 chars)",
+            "logs": [
+              {
+                "msg_index": 0,
+                "log": "",
+                "events": [
+                  {
+                    "type": "message",
+                    "attributes": [
+                      {
+                        "key": "action",
+                        "value": "/ethermint.evm.v1.MsgEthereumTx"
+                      },
+                      {
+                        "key": "sender",
+                        "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "ethereum_tx",
+                    "attributes": [
+                      {
+                        "key": "amount",
+                        "value": "0"
+                      },
+                      {
+                        "key": "ethereumTxHash",
+                        "value": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d"
+                      },
+                      {
+                        "key": "txIndex",
+                        "value": "0"
+                      },
+                      {
+                        "key": "txGasUsed",
+                        "value": "70379"
+                      },
+                      {
+                        "key": "txHash",
+                        "value": "C84C3127386B0F8F9392CE62E2EC1D508691C313558B78310E694AF53015AFCC"
+                      },
+                      {
+                        "key": "recipient",
+                        "value": "0xC87cA3eA25359a3d537326427495876a7A63AAb1"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "tx_log",
+                    "attributes": [
+                      {
+                        "key": "txLog",
+                        "value": "{\"address\":\"0xC87cA3eA25359a3d537326427495876a7A63AAb1\",\"topics\":[\"0x45d6caa131200843dfed430ff85c965501ce0c2e6d910bb141c27df68722713b\",\"0x0000000000000000000000000000000000000000000000000000000000000000\"],\"data\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPQUEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaxWPEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"blockNumber\"...(+211 chars)"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "message",
+                    "attributes": [
+                      {
+                        "key": "module",
+                        "value": "evm"
+                      },
+                      {
+                        "key": "sender",
+                        "value": "0x496d1b73bF7379cfeC8d81480BAc7CFc382f83ff"
+                      },
+                      {
+                        "key": "txType",
+                        "value": "0"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "info": "",
+            "gas_wanted": "87973",
+            "gas_used": "70379",
+            "tx": {
+              "@type": "/cosmos.tx.v1beta1.Tx",
+              "body": {
+                "messages": [
+                  {
+                    "@type": "/ethermint.evm.v1.MsgEthereumTx",
+                    "data": {
+                      "@type": "/ethermint.evm.v1.LegacyTx",
+                      "nonce": "15728",
+                      "gas_price": "7",
+                      "gas": "87973",
+                      "to": "0xC87cA3eA25359a3d537326427495876a7A63AAb1",
+                      "value": "0",
+                      "data": "WATYtgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGsVjxMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9BRgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0FBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPQTwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAA...(+632 chars)",
+                      "v": "A0M=",
+                      "r": "TCmhC9CjWK3KRev+lu2n2PHsu6jBvc1nCG9hdX4aAak=",
+                      "s": "KEmtmSOlS5BV4VOJurZJJMZPZcf2MTRL+g/HkAUWjDU="
+                    },
+                    "size": 0,
+                    "hash": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                    "from": ""
+                  }
+                ],
+                "memo": "",
+                "timeout_height": "0",
+                "extension_options": [
+                  {
+                    "@type": "/ethermint.evm.v1.ExtensionOptionsEthereumTx"
+                  }
+                ],
+                "non_critical_extension_options": []
+              },
+              "auth_info": {
+                "signer_infos": [],
+                "fee": {
+                  "amount": [
+                    {
+                      "denom": "umec",
+                      "amount": "615811"
+                    }
+                  ],
+                  "gas_limit": "87973",
+                  "payer": "",
+                  "granter": ""
+                },
+                "tip": null
+              },
+              "signatures": []
+            },
+            "timestamp": "2026-12-06T16:36:40Z",
+            "events": [
+              {
+                "type": "coin_spent",
+                "attributes": [
+                  {
+                    "key": "spender",
+                    "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "1umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "coin_received",
+                "attributes": [
+                  {
+                    "key": "receiver",
+                    "value": "me17xpfvakm2amg962yls6f84z3kell8c5lr2wff2",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "1umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "transfer",
+                "attributes": [
+                  {
+                    "key": "recipient",
+                    "value": "me17xpfvakm2amg962yls6f84z3kell8c5lr2wff2",
+                    "index": true
+                  },
+                  {
+                    "key": "sender",
+                    "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "1umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "message",
+                "attributes": [
+                  {
+                    "key": "sender",
+                    "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "tx",
+                "attributes": [
+                  {
+                    "key": "fee",
+                    "value": "1umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "ethereum_tx",
+                "attributes": [
+                  {
+                    "key": "ethereumTxHash",
+                    "value": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                    "index": true
+                  },
+                  {
+                    "key": "txIndex",
+                    "value": "0",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "message",
+                "attributes": [
+                  {
+                    "key": "action",
+                    "value": "/ethermint.evm.v1.MsgEthereumTx",
+                    "index": true
+                  },
+                  {
+                    "key": "sender",
+                    "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "ethereum_tx",
+                "attributes": [
+                  {
+                    "key": "amount",
+                    "value": "0",
+                    "index": true
+                  },
+                  {
+                    "key": "ethereumTxHash",
+                    "value": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                    "index": true
+                  },
+                  {
+                    "key": "txIndex",
+                    "value": "0",
+                    "index": true
+                  },
+                  {
+                    "key": "txGasUsed",
+                    "value": "70379",
+                    "index": true
+                  },
+                  {
+                    "key": "txHash",
+                    "value": "C84C3127386B0F8F9392CE62E2EC1D508691C313558B78310E694AF53015AFCC",
+                    "index": true
+                  },
+                  {
+                    "key": "recipient",
+                    "value": "0xC87cA3eA25359a3d537326427495876a7A63AAb1",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "tx_log",
+                "attributes": [
+                  {
+                    "key": "txLog",
+                    "value": "{\"address\":\"0xC87cA3eA25359a3d537326427495876a7A63AAb1\",\"topics\":[\"0x45d6caa131200843dfed430ff85c965501ce0c2e6d910bb141c27df68722713b\",\"0x0000000000000000000000000000000000000000000000000000000000000000\"],\"data\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPQUEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaxWPEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"blockNumber\"...(+211 chars)",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "message",
+                "attributes": [
+                  {
+                    "key": "module",
+                    "value": "evm",
+                    "index": true
+                  },
+                  {
+                    "key": "sender",
+                    "value": "0x496d1b73bF7379cfeC8d81480BAc7CFc382f83ff",
+                    "index": true
+                  },
+                  {
+                    "key": "txType",
+                    "value": "0",
+                    "index": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination": null,
+        "total": "37172"
+      }
+    },
+    {
+      "id": "rest tx search (MsgSend)",
+      "status": "LIVE VERIFIED",
+      "summary": "total 1108; newest height 5704788",
+      "evidence": {
+        "txs": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "@type": "/cosmos.bank.v1beta1.MsgSend",
+                  "from_address": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53",
+                  "to_address": "me1u5rcsdrs35u9tmnu8sn3ltqulyns9txq5d9zgl",
+                  "amount": [
+                    {
+                      "denom": "umec",
+                      "amount": "200000000"
+                    }
+                  ]
+                }
+              ],
+              "memo": "",
+              "timeout_height": "0",
+              "extension_options": [],
+              "non_critical_extension_options": []
+            },
+            "auth_info": {
+              "signer_infos": [
+                {
+                  "public_key": {
+                    "@type": "/cosmos.crypto.secp256k1.PubKey",
+                    "key": "A09IKt/cq6yObPHgCTLVd85U+rRy6s4+5NJE8IGynfDg"
+                  },
+                  "mode_info": {
+                    "single": {
+                      "mode": "SIGN_MODE_DIRECT"
+                    }
+                  },
+                  "sequence": "708"
+                }
+              ],
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "umec",
+                    "amount": "10000"
+                  }
+                ],
+                "gas_limit": "500000",
+                "payer": "",
+                "granter": ""
+              },
+              "tip": null
+            },
+            "signatures": [
+              "c1p5B2ud7fL5gv/U8RdcSW6rcs7JCl/Y0hD3RdogEMoreYAoKIKh2gCxQlvINv+Yk4um8kDJPLbgv8BDiWqngg=="
+            ]
+          }
+        ],
+        "tx_responses": [
+          {
+            "height": "5704788",
+            "txhash": "D56D63C3DA84896F5728793E7993E3DA321C662B578AF01E3472A4E802496E17",
+            "codespace": "",
+            "code": 0,
+            "data": "12260A242F636F736D6F732E62616E6B2E763162657461312E4D736753656E64526573706F6E7365",
+            "raw_log": "[{\"msg_index\":0,\"events\":[{\"type\":\"message\",\"attributes\":[{\"key\":\"action\",\"value\":\"/cosmos.bank.v1beta1.MsgSend\"},{\"key\":\"sender\",\"value\":\"me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53\"},{\"key\":\"module\",\"value\":\"bank\"}]},{\"type\":\"coin_spent\",\"attributes\":[{\"key\":\"spender\",\"value\":\"me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53\"},{\"key\":\"amount\",\"value\":\"200000000umec\"}]},{\"type\":\"coin_received\",\"attributes...(+439 chars)",
+            "logs": [
+              {
+                "msg_index": 0,
+                "log": "",
+                "events": [
+                  {
+                    "type": "message",
+                    "attributes": [
+                      {
+                        "key": "action",
+                        "value": "/cosmos.bank.v1beta1.MsgSend"
+                      },
+                      {
+                        "key": "sender",
+                        "value": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53"
+                      },
+                      {
+                        "key": "module",
+                        "value": "bank"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "coin_spent",
+                    "attributes": [
+                      {
+                        "key": "spender",
+                        "value": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53"
+                      },
+                      {
+                        "key": "amount",
+                        "value": "200000000umec"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "coin_received",
+                    "attributes": [
+                      {
+                        "key": "receiver",
+                        "value": "me1u5rcsdrs35u9tmnu8sn3ltqulyns9txq5d9zgl"
+                      },
+                      {
+                        "key": "amount",
+                        "value": "200000000umec"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "transfer",
+                    "attributes": [
+                      {
+                        "key": "recipient",
+                        "value": "me1u5rcsdrs35u9tmnu8sn3ltqulyns9txq5d9zgl"
+                      },
+                      {
+                        "key": "sender",
+                        "value": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53"
+                      },
+                      {
+                        "key": "amount",
+                        "value": "200000000umec"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "message",
+                    "attributes": [
+                      {
+                        "key": "sender",
+                        "value": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "info": "",
+            "gas_wanted": "500000",
+            "gas_used": "108235",
+            "tx": {
+              "@type": "/cosmos.tx.v1beta1.Tx",
+              "body": {
+                "messages": [
+                  {
+                    "@type": "/cosmos.bank.v1beta1.MsgSend",
+                    "from_address": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53",
+                    "to_address": "me1u5rcsdrs35u9tmnu8sn3ltqulyns9txq5d9zgl",
+                    "amount": [
+                      {
+                        "denom": "umec",
+                        "amount": "200000000"
+                      }
+                    ]
+                  }
+                ],
+                "memo": "",
+                "timeout_height": "0",
+                "extension_options": [],
+                "non_critical_extension_options": []
+              },
+              "auth_info": {
+                "signer_infos": [
+                  {
+                    "public_key": {
+                      "@type": "/cosmos.crypto.secp256k1.PubKey",
+                      "key": "A09IKt/cq6yObPHgCTLVd85U+rRy6s4+5NJE8IGynfDg"
+                    },
+                    "mode_info": {
+                      "single": {
+                        "mode": "SIGN_MODE_DIRECT"
+                      }
+                    },
+                    "sequence": "708"
+                  }
+                ],
+                "fee": {
+                  "amount": [
+                    {
+                      "denom": "umec",
+                      "amount": "10000"
+                    }
+                  ],
+                  "gas_limit": "500000",
+                  "payer": "",
+                  "granter": ""
+                },
+                "tip": null
+              },
+              "signatures": [
+                "c1p5B2ud7fL5gv/U8RdcSW6rcs7JCl/Y0hD3RdogEMoreYAoKIKh2gCxQlvINv+Yk4um8kDJPLbgv8BDiWqngg=="
+              ]
+            },
+            "timestamp": "2026-12-06T15:11:17Z",
+            "events": [
+              {
+                "type": "coin_spent",
+                "attributes": [
+                  {
+                    "key": "spender",
+                    "value": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "10000umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "message",
+                "attributes": [
+                  {
+                    "key": "sender",
+                    "value": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "coin_received",
+                "attributes": [
+                  {
+                    "key": "receiver",
+                    "value": "me1hgefcc0n0gfzv7nh8k8tw4s87j8vy3ggjgth9n",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "1000umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "transfer",
+                "attributes": [
+                  {
+                    "key": "recipient",
+                    "value": "me1hgefcc0n0gfzv7nh8k8tw4s87j8vy3ggjgth9n",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "1000umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "coin_received",
+                "attributes": [
+                  {
+                    "key": "receiver",
+                    "value": "me195tqpa956phnwm4475w53muhmpxamddjsvtlwj",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "2000umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "transfer",
+                "attributes": [
+                  {
+                    "key": "recipient",
+                    "value": "me195tqpa956phnwm4475w53muhmpxamddjsvtlwj",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "2000umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "coin_received",
+                "attributes": [
+                  {
+                    "key": "receiver",
+                    "value": "me1jrkxf9xjuzrudcywl0kwxp5q5qxy43yejrddke",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "7000umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "transfer",
+                "attributes": [
+                  {
+                    "key": "recipient",
+                    "value": "me1jrkxf9xjuzrudcywl0kwxp5q5qxy43yejrddke",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "7000umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "fee_to_receivers",
+                "attributes": [
+                  {
+                    "key": "sender",
+                    "value": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53",
+                    "index": true
+                  },
+                  {
+                    "key": "dev_operator",
+                    "value": "me1hgefcc0n0gfzv7nh8k8tw4s87j8vy3ggjgth9n",
+                    "index": true
+                  },
+                  {
+                    "key": "dev_operator_amount",
+                    "value": "1000umec",
+                    "index": true
+                  },
+                  {
+                    "key": "block_proposer_owner",
+                    "value": "me195tqpa956phnwm4475w53muhmpxamddjsvtlwj",
+                    "index": true
+                  },
+                  {
+                    "key": "block_proposer_owner_amount",
+                    "value": "2000umec",
+                    "index": true
+                  },
+                  {
+                    "key": "global_dao_fee_pool",
+                    "value": "me1jrkxf9xjuzrudcywl0kwxp5q5qxy43yejrddke",
+                    "index": true
+                  },
+                  {
+                    "key": "global_dao_fee_pool_amount",
+                    "value": "7000umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "tx",
+                "attributes": [
+                  {
+                    "key": "fee",
+                    "value": "10000umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "tx",
+                "attributes": [
+                  {
+                    "key": "acc_seq",
+                    "value": "me179xwehdna9e3j0g70hphydk0ve08gfuz30kq53/708",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "tx",
+                "attributes": [
+                  {
+                    "key": "signature",
+                    "value": "c1p5B2ud7fL5gv/U8RdcSW6rcs7JCl/Y0hD3RdogEMoreYAoKIKh2gCxQlvINv+Yk4um8kDJPLbgv8BDiWqngg==",
+                    "index": true
+                  }
+                ]
+              },
+              "...(+5 items)"
+            ]
+          }
+        ],
+        "pagination": null,
+        "total": "1108"
+      }
+    },
+    {
+      "id": "rest txs/{hash} (SDK getTransaction path)",
+      "status": "LIVE VERIFIED",
+      "summary": "code 0, gas 70379/87973, events 10, msg /ethermint.evm.v1.MsgEthereumTx",
+      "evidence": {
+        "tx": {
+          "body": {
+            "messages": [
+              {
+                "@type": "/ethermint.evm.v1.MsgEthereumTx",
+                "data": {
+                  "@type": "/ethermint.evm.v1.LegacyTx",
+                  "nonce": "15728",
+                  "gas_price": "7",
+                  "gas": "87973",
+                  "to": "0xC87cA3eA25359a3d537326427495876a7A63AAb1",
+                  "value": "0",
+                  "data": "WATYtgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGsVjxMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9BRgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0FBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPQTwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAA...(+632 chars)",
+                  "v": "A0M=",
+                  "r": "TCmhC9CjWK3KRev+lu2n2PHsu6jBvc1nCG9hdX4aAak=",
+                  "s": "KEmtmSOlS5BV4VOJurZJJMZPZcf2MTRL+g/HkAUWjDU="
+                },
+                "size": 0,
+                "hash": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                "from": ""
+              }
+            ],
+            "memo": "",
+            "timeout_height": "0",
+            "extension_options": [
+              {
+                "@type": "/ethermint.evm.v1.ExtensionOptionsEthereumTx"
+              }
+            ],
+            "non_critical_extension_options": []
+          },
+          "auth_info": {
+            "signer_infos": [],
+            "fee": {
+              "amount": [
+                {
+                  "denom": "umec",
+                  "amount": "615811"
+                }
+              ],
+              "gas_limit": "87973",
+              "payer": "",
+              "granter": ""
+            },
+            "tip": null
+          },
+          "signatures": []
+        },
+        "tx_response": {
+          "height": "5705831",
+          "txhash": "C84C3127386B0F8F9392CE62E2EC1D508691C313558B78310E694AF53015AFCC",
+          "codespace": "",
+          "code": 0,
+          "data": "12BB040A272F65746865726D696E742E65766D2E76312E4D7367457468657265756D5478526573706F6E7365128F040A4230786236303030613262343036306633343239376666393938616437386263653731393964306561336162663737613936656631613432353130656266633237376412C4030A2A3078433837634133654132353335396133643533373332363432373439353837366137413633414162311242307834356436636161313331323030383433646665643433306666383563393635353031...(+748 chars)",
+          "raw_log": "[{\"msg_index\":0,\"events\":[{\"type\":\"message\",\"attributes\":[{\"key\":\"action\",\"value\":\"/ethermint.evm.v1.MsgEthereumTx\"},{\"key\":\"sender\",\"value\":\"me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c\"}]},{\"type\":\"ethereum_tx\",\"attributes\":[{\"key\":\"amount\",\"value\":\"0\"},{\"key\":\"ethereumTxHash\",\"value\":\"0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d\"},{\"key\":\"txIndex\",\"value\":\"0\"},{\"key\":\"txGasUs...(+1053 chars)",
+          "logs": [
+            {
+              "msg_index": 0,
+              "log": "",
+              "events": [
+                {
+                  "type": "message",
+                  "attributes": [
+                    {
+                      "key": "action",
+                      "value": "/ethermint.evm.v1.MsgEthereumTx"
+                    },
+                    {
+                      "key": "sender",
+                      "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c"
+                    }
+                  ]
+                },
+                {
+                  "type": "ethereum_tx",
+                  "attributes": [
+                    {
+                      "key": "amount",
+                      "value": "0"
+                    },
+                    {
+                      "key": "ethereumTxHash",
+                      "value": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d"
+                    },
+                    {
+                      "key": "txIndex",
+                      "value": "0"
+                    },
+                    {
+                      "key": "txGasUsed",
+                      "value": "70379"
+                    },
+                    {
+                      "key": "txHash",
+                      "value": "C84C3127386B0F8F9392CE62E2EC1D508691C313558B78310E694AF53015AFCC"
+                    },
+                    {
+                      "key": "recipient",
+                      "value": "0xC87cA3eA25359a3d537326427495876a7A63AAb1"
+                    }
+                  ]
+                },
+                {
+                  "type": "tx_log",
+                  "attributes": [
+                    {
+                      "key": "txLog",
+                      "value": "{\"address\":\"0xC87cA3eA25359a3d537326427495876a7A63AAb1\",\"topics\":[\"0x45d6caa131200843dfed430ff85c965501ce0c2e6d910bb141c27df68722713b\",\"0x0000000000000000000000000000000000000000000000000000000000000000\"],\"data\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPQUEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaxWPEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"blockNumber\"...(+211 chars)"
+                    }
+                  ]
+                },
+                {
+                  "type": "message",
+                  "attributes": [
+                    {
+                      "key": "module",
+                      "value": "evm"
+                    },
+                    {
+                      "key": "sender",
+                      "value": "0x496d1b73bF7379cfeC8d81480BAc7CFc382f83ff"
+                    },
+                    {
+                      "key": "txType",
+                      "value": "0"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "info": "",
+          "gas_wanted": "87973",
+          "gas_used": "70379",
+          "tx": {
+            "@type": "/cosmos.tx.v1beta1.Tx",
+            "body": {
+              "messages": [
+                {
+                  "@type": "/ethermint.evm.v1.MsgEthereumTx",
+                  "data": {
+                    "@type": "/ethermint.evm.v1.LegacyTx",
+                    "nonce": "15728",
+                    "gas_price": "7",
+                    "gas": "87973",
+                    "to": "0xC87cA3eA25359a3d537326427495876a7A63AAb1",
+                    "value": "0",
+                    "data": "WATYtgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGsVjxMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9BRgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0FBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPQTwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAA...(+632 chars)",
+                    "v": "A0M=",
+                    "r": "TCmhC9CjWK3KRev+lu2n2PHsu6jBvc1nCG9hdX4aAak=",
+                    "s": "KEmtmSOlS5BV4VOJurZJJMZPZcf2MTRL+g/HkAUWjDU="
+                  },
+                  "size": 0,
+                  "hash": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                  "from": ""
+                }
+              ],
+              "memo": "",
+              "timeout_height": "0",
+              "extension_options": [
+                {
+                  "@type": "/ethermint.evm.v1.ExtensionOptionsEthereumTx"
+                }
+              ],
+              "non_critical_extension_options": []
+            },
+            "auth_info": {
+              "signer_infos": [],
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "umec",
+                    "amount": "615811"
+                  }
+                ],
+                "gas_limit": "87973",
+                "payer": "",
+                "granter": ""
+              },
+              "tip": null
+            },
+            "signatures": []
+          },
+          "timestamp": "2026-12-06T16:36:40Z",
+          "events": [
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "1umec",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "me17xpfvakm2amg962yls6f84z3kell8c5lr2wff2",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "1umec",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "me17xpfvakm2amg962yls6f84z3kell8c5lr2wff2",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "1umec",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "attributes": [
+                {
+                  "key": "sender",
+                  "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "fee",
+                  "value": "1umec",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "ethereum_tx",
+              "attributes": [
+                {
+                  "key": "ethereumTxHash",
+                  "value": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                  "index": true
+                },
+                {
+                  "key": "txIndex",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "attributes": [
+                {
+                  "key": "action",
+                  "value": "/ethermint.evm.v1.MsgEthereumTx",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "ethereum_tx",
+              "attributes": [
+                {
+                  "key": "amount",
+                  "value": "0",
+                  "index": true
+                },
+                {
+                  "key": "ethereumTxHash",
+                  "value": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                  "index": true
+                },
+                {
+                  "key": "txIndex",
+                  "value": "0",
+                  "index": true
+                },
+                {
+                  "key": "txGasUsed",
+                  "value": "70379",
+                  "index": true
+                },
+                {
+                  "key": "txHash",
+                  "value": "C84C3127386B0F8F9392CE62E2EC1D508691C313558B78310E694AF53015AFCC",
+                  "index": true
+                },
+                {
+                  "key": "recipient",
+                  "value": "0xC87cA3eA25359a3d537326427495876a7A63AAb1",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "tx_log",
+              "attributes": [
+                {
+                  "key": "txLog",
+                  "value": "{\"address\":\"0xC87cA3eA25359a3d537326427495876a7A63AAb1\",\"topics\":[\"0x45d6caa131200843dfed430ff85c965501ce0c2e6d910bb141c27df68722713b\",\"0x0000000000000000000000000000000000000000000000000000000000000000\"],\"data\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPQUEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaxWPEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"blockNumber\"...(+211 chars)",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "attributes": [
+                {
+                  "key": "module",
+                  "value": "evm",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "0x496d1b73bF7379cfeC8d81480BAc7CFc382f83ff",
+                  "index": true
+                },
+                {
+                  "key": "txType",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rpc /tx?hash= (CometBFT)",
+      "status": "LIVE VERIFIED",
+      "summary": "height 5705831, index 0",
+      "evidence": {
+        "jsonrpc": "2.0",
+        "id": -1,
+        "result": {
+          "hash": "C84C3127386B0F8F9392CE62E2EC1D508691C313558B78310E694AF53015AFCC",
+          "height": "5705831",
+          "index": 0,
+          "tx_result": {
+            "code": 0,
+            "data": "ErsECicvZXRoZXJtaW50LmV2bS52MS5Nc2dFdGhlcmV1bVR4UmVzcG9uc2USjwQKQjB4YjYwMDBhMmI0MDYwZjM0Mjk3ZmY5OThhZDc4YmNlNzE5OWQwZWEzYWJmNzdhOTZlZjFhNDI1MTBlYmZjMjc3ZBLEAwoqMHhDODdjQTNlQTI1MzU5YTNkNTM3MzI2NDI3NDk1ODc2YTdBNjNBQWIxEkIweDQ1ZDZjYWExMzEyMDA4NDNkZmVkNDMwZmY4NWM5NjU1MDFjZTBjMmU2ZDkxMGJiMTQxYzI3ZGY2ODcyMjcxM2ISQjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMBqA...(+368 chars)",
+            "log": "[{\"msg_index\":0,\"events\":[{\"type\":\"message\",\"attributes\":[{\"key\":\"action\",\"value\":\"/ethermint.evm.v1.MsgEthereumTx\"},{\"key\":\"sender\",\"value\":\"me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c\"}]},{\"type\":\"ethereum_tx\",\"attributes\":[{\"key\":\"amount\",\"value\":\"0\"},{\"key\":\"ethereumTxHash\",\"value\":\"0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d\"},{\"key\":\"txIndex\",\"value\":\"0\"},{\"key\":\"txGasUs...(+1053 chars)",
+            "info": "",
+            "gas_wanted": "87973",
+            "gas_used": "70379",
+            "events": [
+              {
+                "type": "coin_spent",
+                "attributes": [
+                  {
+                    "key": "spender",
+                    "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "1umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "coin_received",
+                "attributes": [
+                  {
+                    "key": "receiver",
+                    "value": "me17xpfvakm2amg962yls6f84z3kell8c5lr2wff2",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "1umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "transfer",
+                "attributes": [
+                  {
+                    "key": "recipient",
+                    "value": "me17xpfvakm2amg962yls6f84z3kell8c5lr2wff2",
+                    "index": true
+                  },
+                  {
+                    "key": "sender",
+                    "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                    "index": true
+                  },
+                  {
+                    "key": "amount",
+                    "value": "1umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "message",
+                "attributes": [
+                  {
+                    "key": "sender",
+                    "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "tx",
+                "attributes": [
+                  {
+                    "key": "fee",
+                    "value": "1umec",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "ethereum_tx",
+                "attributes": [
+                  {
+                    "key": "ethereumTxHash",
+                    "value": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                    "index": true
+                  },
+                  {
+                    "key": "txIndex",
+                    "value": "0",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "message",
+                "attributes": [
+                  {
+                    "key": "action",
+                    "value": "/ethermint.evm.v1.MsgEthereumTx",
+                    "index": true
+                  },
+                  {
+                    "key": "sender",
+                    "value": "me1f9k3kualwduulmyds9yqhtrulsuzlqllg3e92c",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "ethereum_tx",
+                "attributes": [
+                  {
+                    "key": "amount",
+                    "value": "0",
+                    "index": true
+                  },
+                  {
+                    "key": "ethereumTxHash",
+                    "value": "0xb6000a2b4060f34297ff998ad78bce7199d0ea3abf77a96ef1a42510ebfc277d",
+                    "index": true
+                  },
+                  {
+                    "key": "txIndex",
+                    "value": "0",
+                    "index": true
+                  },
+                  {
+                    "key": "txGasUsed",
+                    "value": "70379",
+                    "index": true
+                  },
+                  {
+                    "key": "txHash",
+                    "value": "C84C3127386B0F8F9392CE62E2EC1D508691C313558B78310E694AF53015AFCC",
+                    "index": true
+                  },
+                  {
+                    "key": "recipient",
+                    "value": "0xC87cA3eA25359a3d537326427495876a7A63AAb1",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "tx_log",
+                "attributes": [
+                  {
+                    "key": "txLog",
+                    "value": "{\"address\":\"0xC87cA3eA25359a3d537326427495876a7A63AAb1\",\"topics\":[\"0x45d6caa131200843dfed430ff85c965501ce0c2e6d910bb141c27df68722713b\",\"0x0000000000000000000000000000000000000000000000000000000000000000\"],\"data\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPQUEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaxWPEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"blockNumber\"...(+211 chars)",
+                    "index": true
+                  }
+                ]
+              },
+              {
+                "type": "message",
+                "attributes": [
+                  {
+                    "key": "module",
+                    "value": "evm",
+                    "index": true
+                  },
+                  {
+                    "key": "sender",
+                    "value": "0x496d1b73bF7379cfeC8d81480BAc7CFc382f83ff",
+                    "index": true
+                  },
+                  {
+                    "key": "txType",
+                    "value": "0",
+                    "index": true
+                  }
+                ]
+              }
+            ],
+            "codespace": ""
+          },
+          "tx": "CsYICpIICh8vZXRoZXJtaW50LmV2bS52MS5Nc2dFdGhlcmV1bVR4Eu4HCqcHChovZXRoZXJtaW50LmV2bS52MS5MZWdhY3lUeBKIBwjwehIBNxilrwUiKjB4Qzg3Y0EzZUEyNTM1OWEzZDUzNzMyNjQyNzQ5NTg3NmE3QTYzQUFiMSoBMDKEBlgE2LYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABrFY8TAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD...(+1096 chars)"
+        }
+      }
+    },
+    {
+      "id": "rest POST simulate (SDK simulateGas path)",
+      "status": "PARTIALLY VERIFIED",
+      "summary": "HTTP 400: empty txBytes is not allowed — endpoint live; needs encoded Cosmos tx (no wallet used in audit)",
+      "evidence": {
+        "code": 3,
+        "message": "empty txBytes is not allowed",
+        "details": []
+      }
+    },
+    {
+      "id": "rest ethermint evm params",
+      "status": "LIVE VERIFIED",
+      "summary": "evm_denom umec, enable_call true, enable_create true, allow_unprotected_txs false, chain_config.london_block 0",
+      "evidence": {
+        "params": {
+          "evm_denom": "umec",
+          "enable_create": true,
+          "enable_call": true,
+          "extra_eips": [],
+          "chain_config": {
+            "homestead_block": "0",
+            "dao_fork_block": "0",
+            "dao_fork_support": true,
+            "eip150_block": "0",
+            "eip150_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "eip155_block": "0",
+            "eip158_block": "0",
+            "byzantium_block": "0",
+            "constantinople_block": "0",
+            "petersburg_block": "0",
+            "istanbul_block": "0",
+            "muir_glacier_block": "0",
+            "berlin_block": "0",
+            "london_block": "0",
+            "arrow_glacier_block": "0",
+            "gray_glacier_block": "0",
+            "merge_netsplit_block": "0",
+            "shanghai_block": "0",
+            "cancun_block": "0"
+          },
+          "allow_unprotected_txs": false
+        }
+      }
+    },
+    {
+      "id": "rest ethermint feemarket params",
+      "status": "LIVE VERIFIED",
+      "summary": "no_base_fee false, base_fee 7, min_gas_price 0.000000000000000000",
+      "evidence": {
+        "params": {
+          "no_base_fee": false,
+          "base_fee_change_denominator": 8,
+          "elasticity_multiplier": 2,
+          "enable_height": "0",
+          "base_fee": "7",
+          "min_gas_price": "0.000000000000000000",
+          "min_gas_multiplier": "0.500000000000000000"
+        }
+      }
+    },
+    {
+      "id": "rest ethermint trace_tx route",
+      "status": "NOT YET VERIFIED",
+      "summary": "HTTP 400: msg is required — gateway reachability only; a real TraceTx needs a fully-formed MsgEthereumTx + predecessors",
+      "evidence": {
+        "code": 3,
+        "message": "msg is required",
+        "details": []
+      }
+    },
+    {
+      "id": "rest cosmwasm codes",
+      "status": "LIVE VERIFIED",
+      "summary": "latest code_id 71, total 0",
+      "evidence": {
+        "code_infos": [
+          {
+            "code_id": "71",
+            "creator": "me1x9tzpcpt662m2sakahxufelflftl80xrwdvn5t",
+            "data_hash": "E16F91F7AEFC6C41613EB1CF75B591C1E7AF907DCA7430921C81CF712B9DF44B",
+            "instantiate_permission": {
+              "permission": "Everybody",
+              "addresses": []
+            }
+          }
+        ],
+        "pagination": {
+          "next_key": "AAAAAAAAAEY=",
+          "total": "0"
+        }
+      }
+    },
+    {
+      "id": "grpc endpoint (h2 handshake)",
+      "status": "UNAVAILABLE",
+      "summary": "https://beta-da-9090.explorer-testnet.me:9090: ENOTFOUND",
+      "evidence": {
+        "ms": 190
+      }
+    }
+  ]
+}

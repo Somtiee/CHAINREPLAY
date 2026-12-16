@@ -1,0 +1,110 @@
+{
+  "suite": "trace-probe",
+  "startedAt": "2026-12-06T16:39:21.483Z",
+  "finishedAt": "2026-12-06T16:39:25.047Z",
+  "config": {
+    "hubChainId": "mechain_400-1",
+    "expectedEvmChainId": 400,
+    "hubRpc": "http://118.175.0.249:26657",
+    "hubRest": "https://beta-hub-1317.explorer-testnet.me",
+    "hubGrpc": "https://beta-da-9090.explorer-testnet.me:9090",
+    "evmRpc": "http://118.175.0.249:8545",
+    "sdkEvmRpc": "http://118.175.0.249:8545",
+    "sdkHubRpc": "http://118.175.0.249:26657",
+    "sdkHubRest": "http://118.175.0.249:1317",
+    "timeoutMs": 20000
+  },
+  "probes": [
+    {
+      "id": "select-tx",
+      "status": "LIVE VERIFIED",
+      "summary": "0xdb5e0ea4814089e47d180cac8e53f3d05954b43d406e28a60dff692d6bbd218e @ 5195657 idx 0, receipt gasUsed 128445",
+      "evidence": {
+        "to": null,
+        "from": "0xc2dbe00719db1a36dff5bdd370cca71edb703cf1"
+      }
+    },
+    {
+      "id": "extract-msg",
+      "status": "LIVE VERIFIED",
+      "summary": "found original MsgEthereumTx bytes (575 B) at position 0 of 1 eth msgs in block",
+      "evidence": null
+    },
+    {
+      "id": "trace endpoint",
+      "status": "LIVE VERIFIED",
+      "summary": "using http://118.175.0.249:26657 for TraceTx",
+      "evidence": {
+        "tried": [
+          "http://118.175.0.249:26657"
+        ]
+      }
+    },
+    {
+      "id": "TraceTx[structLogger]",
+      "status": "LIVE VERIFIED",
+      "summary": "opcode trace returned: gas 128445, failed false, 17 steps (limit 200), first ops PUSH1,PUSH1,MSTORE,CALLVALUE,DUP1,ISZERO; gas MATCHES receipt",
+      "evidence": {
+        "gas": 128445,
+        "failed": false,
+        "returnValue": "608060405234801561001057600080fd5b50600436106100365760003560e01c806306661abd1461003b578063d09de08a14...(+596 chars)",
+        "firstSteps": [
+          {
+            "pc": 0,
+            "op": "PUSH1",
+            "gas": 69717,
+            "gasCost": 3,
+            "depth": 1,
+            "stack": []
+          },
+          {
+            "pc": 2,
+            "op": "PUSH1",
+            "gas": 69714,
+            "gasCost": 3,
+            "depth": 1,
+            "stack": [
+              "0x80"
+            ]
+          },
+          {
+            "pc": 4,
+            "op": "MSTORE",
+            "gas": 69711,
+            "gasCost": 12,
+            "depth": 1,
+            "stack": [
+              "0x80",
+              "0x40"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "TraceTx[callTracer]",
+      "status": "LIVE VERIFIED",
+      "summary": "call tree: root CREATE 0xfd98e13501d3bc63e82b2d739398b487a6f73d69 gasUsed 69717, 0 internal calls, error none",
+      "evidence": {
+        "type": "CREATE",
+        "from": "0xc2dbe00719db1a36dff5bdd370cca71edb703cf1",
+        "to": "0xfd98e13501d3bc63e82b2d739398b487a6f73d69",
+        "value": "0x0",
+        "gas": "0x11055",
+        "gasUsed": "0x11055",
+        "input": "0x6080604052348015600f57600080fd5b5061015c8061001f6000396000f3fe608060405234801561001057600080fd5b50600436106100365760003560e01c806306661abd1461003b578063d09de08a1461006c575b600080fd5b60005461004f9067...(+560 chars)",
+        "output": "0x608060405234801561001057600080fd5b50600436106100365760003560e01c806306661abd1461003b578063d09de08a1461006c575b600080fd5b60005461004f9067ffffffffffffffff1681565b60405167ffffffffffffffff90911681526020...(+498 chars)"
+      }
+    },
+    {
+      "id": "TraceTx[prestateTracer]",
+      "status": "LIVE VERIFIED",
+      "summary": "pre-state: 1 accounts, 0 storage slots — sufficient to seed a local EVM for faithful re-execution",
+      "evidence": {
+        "accounts": [
+          "0xc2dbe00719db1a36dff5bdd370cca71edb703cf1"
+        ]
+      }
+    }
+  ]
+}

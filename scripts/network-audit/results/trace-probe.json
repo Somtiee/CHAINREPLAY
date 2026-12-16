@@ -1,0 +1,141 @@
+{
+  "suite": "trace-probe",
+  "startedAt": "2026-12-06T16:39:03.636Z",
+  "finishedAt": "2026-12-06T16:39:07.964Z",
+  "config": {
+    "hubChainId": "mechain_400-1",
+    "expectedEvmChainId": 400,
+    "hubRpc": "http://118.175.0.249:26657",
+    "hubRest": "https://beta-hub-1317.explorer-testnet.me",
+    "hubGrpc": "https://beta-da-9090.explorer-testnet.me:9090",
+    "evmRpc": "http://118.175.0.249:8545",
+    "sdkEvmRpc": "http://118.175.0.249:8545",
+    "sdkHubRpc": "http://118.175.0.249:26657",
+    "sdkHubRest": "http://118.175.0.249:1317",
+    "timeoutMs": 20000
+  },
+  "probes": [
+    {
+      "id": "select-tx",
+      "status": "LIVE VERIFIED",
+      "summary": "0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f @ 5705856 idx 1, receipt gasUsed 70379",
+      "evidence": {
+        "to": "0xc87ca3ea25359a3d537326427495876a7a63aab1",
+        "from": "0x496d1b73bf7379cfec8d81480bac7cfc382f83ff"
+      }
+    },
+    {
+      "id": "extract-msg",
+      "status": "LIVE VERIFIED",
+      "summary": "found original MsgEthereumTx bytes (1006 B) at position 1 of 2 eth msgs in block",
+      "evidence": null
+    },
+    {
+      "id": "trace endpoint",
+      "status": "LIVE VERIFIED",
+      "summary": "using http://118.175.0.249:26657 for TraceTx",
+      "evidence": {
+        "tried": [
+          "http://118.175.0.249:26657"
+        ]
+      }
+    },
+    {
+      "id": "TraceTx[structLogger]",
+      "status": "LIVE VERIFIED",
+      "summary": "opcode trace returned: gas 70379, failed false, 200 steps (limit 200), first ops PUSH1,DUP1,PUSH1,MSTORE,PUSH1,CALLDATASIZE; gas MATCHES receipt",
+      "evidence": {
+        "gas": 70379,
+        "failed": false,
+        "returnValue": "",
+        "firstSteps": [
+          {
+            "pc": 0,
+            "op": "PUSH1",
+            "gas": 61209,
+            "gasCost": 3,
+            "depth": 1,
+            "stack": []
+          },
+          {
+            "pc": 2,
+            "op": "DUP1",
+            "gas": 61206,
+            "gasCost": 3,
+            "depth": 1,
+            "stack": [
+              "0x80"
+            ]
+          },
+          {
+            "pc": 3,
+            "op": "PUSH1",
+            "gas": 61203,
+            "gasCost": 3,
+            "depth": 1,
+            "stack": [
+              "0x80",
+              "0x80"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "TraceTx[callTracer]",
+      "status": "LIVE VERIFIED",
+      "summary": "call tree: root CALL 0xc87ca3ea25359a3d537326427495876a7a63aab1 gasUsed 43615, 3 internal calls, error none",
+      "evidence": {
+        "type": "CALL",
+        "from": "0x496d1b73bf7379cfec8d81480bac7cfc382f83ff",
+        "to": "0xc87ca3ea25359a3d537326427495876a7a63aab1",
+        "value": "0x0",
+        "gas": "0xef19",
+        "gasUsed": "0xaa5f",
+        "input": "0x5804d8b60000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b158f8e00000000000000000000000000000000000000000000000000000000000000...(+1346 chars)",
+        "output": "0x",
+        "calls": [
+          {
+            "type": "STATICCALL",
+            "from": "0xc87ca3ea25359a3d537326427495876a7a63aab1",
+            "to": "0x0000000000000000000000000000000000000001",
+            "gas": "0xbe81",
+            "gasUsed": "0xbb8",
+            "input": "0x9f73db5c1a15672d0d1297be1bb76b210ee801edaa019f234fb4dd3797c29f59000000000000000000000000000000000000000000000000000000000000001c74fcb6a1bdf6b5a4ce95348d3dfb254e9f2667b9b0582017caaf4872c4a826c76b27e5...(+58 chars)",
+            "output": "0x000000000000000000000000108d59aefd6071fa0fe5e3ebb34aee86660907fd"
+          },
+          {
+            "type": "STATICCALL",
+            "from": "0xc87ca3ea25359a3d537326427495876a7a63aab1",
+            "to": "0x0000000000000000000000000000000000000001",
+            "gas": "0xa345",
+            "gasUsed": "0xbb8",
+            "input": "0x145a5e531b5149420f298cad6e59b355ebe88a4112c89529364fe1f6f3010c0e000000000000000000000000000000000000000000000000000000000000001c18b4c45bcf868e3145aaa9e8cd521ed05a67196f5af9a955efcec3e3e1b212e0300b27...(+58 chars)",
+            "output": "0x000000000000000000000000e27f797e5c7e779591d88dac2cb50a2c2aa54622"
+          },
+          {
+            "type": "STATICCALL",
+            "from": "0xc87ca3ea25359a3d537326427495876a7a63aab1",
+            "to": "0x0000000000000000000000000000000000000001",
+            "gas": "0x864f",
+            "gasUsed": "0xbb8",
+            "input": "0xfd1e21729efb7f4dff11a19c143d08bafa2b7185c767fee55ba3ea399b97d07f000000000000000000000000000000000000000000000000000000000000001c9e5493beb3893a720a4c8b7c3e92bc2ebf062dc87fd47bed16386004464a6bcc68ae38...(+58 chars)",
+            "output": "0x000000000000000000000000f6732c4a14119ee8cd1418b6578b6bd856bf9664"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TraceTx[prestateTracer]",
+      "status": "LIVE VERIFIED",
+      "summary": "pre-state: 3 accounts, 8 storage slots — sufficient to seed a local EVM for faithful re-execution",
+      "evidence": {
+        "accounts": [
+          "0x0000000000000000000000000000000000000001",
+          "0x496d1b73bf7379cfec8d81480bac7cfc382f83ff",
+          "0xc87ca3ea25359a3d537326427495876a7a63aab1"
+        ]
+      }
+    }
+  ]
+}

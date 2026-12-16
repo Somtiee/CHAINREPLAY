@@ -1,0 +1,27 @@
+{
+  "suite": "sdk-probe",
+  "startedAt": "2026-12-06T16:31:12.075Z",
+  "finishedAt": "2026-12-06T16:31:17.492Z",
+  "config": {
+    "hubChainId": "mechain_400-1",
+    "expectedEvmChainId": 400,
+    "hubRpc": "https://beta-hub-26657.explorer-testnet.me",
+    "hubRest": "https://beta-hub-1317.explorer-testnet.me",
+    "hubGrpc": "https://beta-da-9090.explorer-testnet.me:9090",
+    "evmRpc": "https://beta-hub-8545.explorer-testnet.me",
+    "sdkEvmRpc": "http://118.175.0.249:8545",
+    "sdkHubRpc": "http://118.175.0.249:26657",
+    "sdkHubRest": "http://118.175.0.249:1317",
+    "timeoutMs": 20000
+  },
+  "probes": [
+    {
+      "id": "sdk-load",
+      "status": "UNAVAILABLE",
+      "summary": "import failed: Package subpath './to-string' is not defined by \"exports\" in C:\\Users\\USER\\AppData\\Local\\Temp\\claude\\s\\169006969746\\scratchpad\\src\\meta-earth-js-sdk\\node_modules\\uint8arrays\\package.json",
+      "evidence": {
+        "stack": "Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './to-string' is not defined by \"exports\" in C:\\Users\\USER\\AppData\\Local\\Temp\\claude\\s\\169006969746\\scratchpad\\src\\meta-earth-js-sdk\\node_modules\\uint8arrays\\package.json\n    at exportsNotFound (node:internal/modules/esm/resolve:313:10)\n    at packageExportsResolve (node:internal/modules/esm/resolve:604:13)\n    at resolveExports (node:internal...(+200 chars)"
+      }
+    }
+  ]
+}

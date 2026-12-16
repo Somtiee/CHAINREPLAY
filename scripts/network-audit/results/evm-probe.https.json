@@ -1,0 +1,831 @@
+{
+  "suite": "evm-probe",
+  "startedAt": "2026-12-06T16:25:58.049Z",
+  "finishedAt": "2026-12-06T16:26:37.749Z",
+  "config": {
+    "hubChainId": "mechain_400-1",
+    "expectedEvmChainId": 400,
+    "hubRpc": "https://beta-hub-26657.explorer-testnet.me",
+    "hubRest": "https://beta-hub-1317.explorer-testnet.me",
+    "hubGrpc": "https://beta-da-9090.explorer-testnet.me:9090",
+    "evmRpc": "https://beta-hub-8545.explorer-testnet.me",
+    "sdkEvmRpc": "http://118.175.0.249:8545",
+    "sdkHubRpc": "http://118.175.0.249:26657",
+    "sdkHubRest": "http://118.175.0.249:1317",
+    "timeoutMs": 20000
+  },
+  "probes": [
+    {
+      "id": "eth_chainId[https]",
+      "status": "LIVE VERIFIED",
+      "summary": "https://beta-hub-8545.explorer-testnet.me → 0x190 (= 400); expected 400; Hub chain-id is the different string mechain_400-1",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": "0x190",
+        "ms": 1316
+      }
+    },
+    {
+      "id": "eth_chainId[sdk-default-http]",
+      "status": "LIVE VERIFIED",
+      "summary": "http://118.175.0.249:8545 → 0x190 (= 400); expected 400; Hub chain-id is the different string mechain_400-1",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": "0x190",
+        "ms": 605
+      }
+    },
+    {
+      "id": "net_version",
+      "status": "LIVE VERIFIED",
+      "summary": "→ \"400\"",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": "400",
+        "ms": 284
+      }
+    },
+    {
+      "id": "web3_clientVersion",
+      "status": "LIVE VERIFIED",
+      "summary": "→ \"Version dev ()\\nCompiled at  using Go go1.24.11 (amd64)\"",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": "Version dev ()\nCompiled at  using Go go1.24.11 (amd64)",
+        "ms": 844
+      }
+    },
+    {
+      "id": "rpc_modules",
+      "status": "LIVE VERIFIED",
+      "summary": "→ {\"eth\":\"1.0\",\"net\":\"1.0\",\"rpc\":\"1.0\",\"web3\":\"1.0\"}",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": {
+          "eth": "1.0",
+          "net": "1.0",
+          "rpc": "1.0",
+          "web3": "1.0"
+        },
+        "ms": 284
+      }
+    },
+    {
+      "id": "eth_syncing",
+      "status": "LIVE VERIFIED",
+      "summary": "→ false",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": false,
+        "ms": 285
+      }
+    },
+    {
+      "id": "eth_gasPrice",
+      "status": "LIVE VERIFIED",
+      "summary": "→ \"0x7\"",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": "0x7",
+        "ms": 286
+      }
+    },
+    {
+      "id": "eth_maxPriorityFeePerGas",
+      "status": "LIVE VERIFIED",
+      "summary": "→ \"0x0\"",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": "0x0",
+        "ms": 286
+      }
+    },
+    {
+      "id": "eth_blockNumber",
+      "status": "LIVE VERIFIED",
+      "summary": "EVM head 5705699; Hub head 5705700 (Δ 1) — EVM blocks are Hub (CometBFT) blocks",
+      "evidence": {
+        "evmHead": 5705699,
+        "hubHeight": 5705700
+      }
+    },
+    {
+      "id": "eth_feeHistory",
+      "status": "LIVE VERIFIED",
+      "summary": "baseFee[0]=0x7",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": {
+          "oldestBlock": "0x570fe0",
+          "reward": [
+            [
+              "0x0",
+              "0x0"
+            ],
+            [
+              "0x0",
+              "0x0"
+            ],
+            [
+              "0x0",
+              "0x0"
+            ],
+            [
+              "0x0",
+              "0x0"
+            ],
+            [
+              "0x0",
+              "0x0"
+            ]
+          ],
+          "baseFeePerGas": [
+            "0x7",
+            "0x7",
+            "0x7",
+            "0x7",
+            "0x7",
+            "0x7"
+          ],
+          "gasUsedRatio": [
+            0.00001638079993808195,
+            0.00007155328059372336,
+            0.00008381181398495376,
+            0.00011437805372159417,
+            0.00011094869117041786
+          ]
+        },
+        "ms": 303
+      }
+    },
+    {
+      "id": "eth_getBlockByNumber(full)",
+      "status": "LIVE VERIFIED",
+      "summary": "scanned 150 recent blocks: 214 EVM txs (214 contract calls, 0 creations, 0 value transfers)",
+      "evidence": {
+        "scanned": {
+          "blocks": 150,
+          "txs": 214
+        },
+        "selectors": [
+          "0x678290f5",
+          "0x280fc205",
+          "0x5804d8b6",
+          "0x5d28560a",
+          "0x514fcac7",
+          "0x23bcd794",
+          "0x98856778",
+          "0x095ea7b3",
+          "0x729ca4c3",
+          "0x92cdbac5"
+        ],
+        "toAddresses": [
+          "0xd665213f41c2c605b8de7b675f9d58555850f044",
+          "0xb73cfb0ffd6d261aad86518088e8a7cf626793e7",
+          "0xc87ca3ea25359a3d537326427495876a7a63aab1",
+          "0xda1f02fbf59bc19a3ebd800b1bf030b3f9bf1bee",
+          "0x171a3bdcd3b309007aac7d619c545c728ae601d5",
+          "0xf2227962dfbe4211f14789d8fb9d916105b60db4",
+          "0xad1db4c17c4f66aab112d727e45da697f698b01e",
+          "0x6ea8d2fe893bf6fcbfe3c5cf94c26f04cde70210",
+          "0x2fec0b3292750c61128484810695892a41f3c482",
+          "0xfd1a0057b21bcb61e9e6d0d3395a93200145937b"
+        ]
+      }
+    },
+    {
+      "id": "eth_getTransactionReceipt",
+      "status": "LIVE VERIFIED",
+      "summary": "fetched 120 receipts: 120 success, 0 reverted",
+      "evidence": {
+        "sampleReceipt": {
+          "blockHash": "0x6ceef7c841ca868f58a7181a37e7495b922805f82872a8f008261f9f17af5432",
+          "blockNumber": "0x570fe2",
+          "contractAddress": null,
+          "cumulativeGasUsed": "0x9f03",
+          "effectiveGasPrice": "0x7",
+          "from": "0x18985631b3716f242b0296aca106c5bb679fdd89",
+          "gasUsed": "0x9f03",
+          "logs": [
+            {
+              "address": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+              "topics": [
+                "0x6ee8b20879ca214c3b91af26951c53c2131b86ff0dc1feabf6684281f4441b08",
+                "0x0000000000000000000000004b8c042e8f7eecd841db5b84278357cdbb3decce"
+              ],
+              "data": "0x00000000000000000000000000000000000000000000000000000441cb517aa0000000000000000000000000000000000000000000000000000000006b158c86",
+              "blockNumber": "0x570fe2",
+              "transactionHash": "0xc537d627100ba50a57c5a20560101329196eb6dda9e4df0f92141b4b7ac1415d",
+              "transactionIndex": "0x0",
+              "blockHash": "0x6ceef7c841ca868f58a7181a37e7495b922805f82872a8f008261f9f17af5432",
+              "logIndex": "0x0",
+              "removed": false
+            }
+          ],
+          "logsBloom": "0x00000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000010000000000000000000000000000000000080000800040000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000010000000...(+114 chars)",
+          "status": "0x1",
+          "to": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+          "transactionHash": "0xc537d627100ba50a57c5a20560101329196eb6dda9e4df0f92141b4b7ac1415d",
+          "transactionIndex": "0x0",
+          "type": "0x2"
+        }
+      }
+    },
+    {
+      "id": "eth_getBlockReceipts",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method eth_getBlockReceipts does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method eth_getBlockReceipts does not exist/is not available"
+        },
+        "ms": 282
+      }
+    },
+    {
+      "id": "eth_getTransactionByHash",
+      "status": "LIVE VERIFIED",
+      "summary": "sample 0xc537d627100ba50a57c5a20560101329196eb6dda9e4df0f92141b4b7ac1415d @ block 5705698 idx 0 type 0x2",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": {
+          "blockHash": "0x6ceef7c841ca868f58a7181a37e7495b922805f82872a8f008261f9f17af5432",
+          "blockNumber": "0x570fe2",
+          "from": "0x18985631b3716f242b0296aca106c5bb679fdd89",
+          "gas": "0x9f03",
+          "gasPrice": "0x7",
+          "maxFeePerGas": "0xe",
+          "maxPriorityFeePerGas": "0x0",
+          "hash": "0xc537d627100ba50a57c5a20560101329196eb6dda9e4df0f92141b4b7ac1415d",
+          "input": "0x678290f50000000000000000000000004b8c042e8f7eecd841db5b84278357cdbb3decce00000000000000000000000000000000000000000000000000000441cb517aa0000000000000000000000000000000000000000000000000000000006b158c860000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000004115afc3d8e989e5a6a43cbd10dd767e2849265a95719f878a3ffa2495db1e25742006e2...(+122 chars)",
+          "nonce": "0x2f34",
+          "to": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+          "transactionIndex": "0x0",
+          "value": "0x0",
+          "type": "0x2",
+          "accessList": [],
+          "chainId": "0x190",
+          "v": "0x1",
+          "r": "0xd0c06f88e4619428f75d48807eeffe7f5750b6a92890cb7f4692bcbbc7a315d0",
+          "s": "0x32e2467d7b820d62b2d9d22d4a3aaaba7706050160fe01b6dfcb95dadef040a4"
+        },
+        "ms": 284
+      }
+    },
+    {
+      "id": "receipt(sample)",
+      "status": "LIVE VERIFIED",
+      "summary": "status 0x1, gasUsed 40707, logs 1",
+      "evidence": {
+        "blockHash": "0x6ceef7c841ca868f58a7181a37e7495b922805f82872a8f008261f9f17af5432",
+        "blockNumber": "0x570fe2",
+        "contractAddress": null,
+        "cumulativeGasUsed": "0x9f03",
+        "effectiveGasPrice": "0x7",
+        "from": "0x18985631b3716f242b0296aca106c5bb679fdd89",
+        "gasUsed": "0x9f03",
+        "logs": [
+          {
+            "address": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+            "topics": [
+              "0x6ee8b20879ca214c3b91af26951c53c2131b86ff0dc1feabf6684281f4441b08",
+              "0x0000000000000000000000004b8c042e8f7eecd841db5b84278357cdbb3decce"
+            ],
+            "data": "0x00000000000000000000000000000000000000000000000000000441cb517aa0000000000000000000000000000000000000000000000000000000006b158c86",
+            "blockNumber": "0x570fe2",
+            "transactionHash": "0xc537d627100ba50a57c5a20560101329196eb6dda9e4df0f92141b4b7ac1415d",
+            "transactionIndex": "0x0",
+            "blockHash": "0x6ceef7c841ca868f58a7181a37e7495b922805f82872a8f008261f9f17af5432",
+            "logIndex": "0x0",
+            "removed": false
+          }
+        ],
+        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000010000000000000000000000000000000000080000800040000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000010000000...(+114 chars)",
+        "status": "0x1",
+        "to": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+        "transactionHash": "0xc537d627100ba50a57c5a20560101329196eb6dda9e4df0f92141b4b7ac1415d",
+        "transactionIndex": "0x0",
+        "type": "0x2"
+      }
+    },
+    {
+      "id": "eth_getLogs(single block)",
+      "status": "LIVE VERIFIED",
+      "summary": "3 logs in block 5705698",
+      "evidence": {
+        "count": 3,
+        "first": {
+          "address": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+          "topics": [
+            "0x6ee8b20879ca214c3b91af26951c53c2131b86ff0dc1feabf6684281f4441b08",
+            "0x0000000000000000000000004b8c042e8f7eecd841db5b84278357cdbb3decce"
+          ],
+          "data": "0x00000000000000000000000000000000000000000000000000000441cb517aa0000000000000000000000000000000000000000000000000000000006b158c86",
+          "blockNumber": "0x570fe2",
+          "transactionHash": "0xc537d627100ba50a57c5a20560101329196eb6dda9e4df0f92141b4b7ac1415d",
+          "transactionIndex": "0x0",
+          "blockHash": "0x6ceef7c841ca868f58a7181a37e7495b922805f82872a8f008261f9f17af5432",
+          "logIndex": "0x0",
+          "removed": false
+        }
+      }
+    },
+    {
+      "id": "eth_getLogs(range 1000, address filter)",
+      "status": "LIVE VERIFIED",
+      "summary": "142 logs in 875 ms",
+      "evidence": {
+        "ms": 875,
+        "count": 142
+      }
+    },
+    {
+      "id": "eth_getLogs(range 10000, address filter)",
+      "status": "LIVE VERIFIED",
+      "summary": "1396 logs in 3134 ms",
+      "evidence": {
+        "ms": 3134,
+        "count": 1396
+      }
+    },
+    {
+      "id": "eth_getLogs(range 100000, address filter)",
+      "status": "PARTIALLY VERIFIED",
+      "summary": "rejected: maximum [from, to] blocks distance: 10000",
+      "evidence": {
+        "ms": 286,
+        "error": {
+          "code": -32000,
+          "message": "maximum [from, to] blocks distance: 10000"
+        }
+      }
+    },
+    {
+      "id": "debug_traceTransaction",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method debug_traceTransaction does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method debug_traceTransaction does not exist/is not available"
+        },
+        "ms": 281
+      }
+    },
+    {
+      "id": "debug_traceTransaction(callTracer)",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method debug_traceTransaction does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method debug_traceTransaction does not exist/is not available"
+        },
+        "ms": 281
+      }
+    },
+    {
+      "id": "debug_traceCall",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method debug_traceCall does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method debug_traceCall does not exist/is not available"
+        },
+        "ms": 284
+      }
+    },
+    {
+      "id": "debug_traceBlockByNumber",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method debug_traceBlockByNumber does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method debug_traceBlockByNumber does not exist/is not available"
+        },
+        "ms": 282
+      }
+    },
+    {
+      "id": "trace_transaction",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method trace_transaction does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method trace_transaction does not exist/is not available"
+        },
+        "ms": 282
+      }
+    },
+    {
+      "id": "trace_replayTransaction",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method trace_replayTransaction does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method trace_replayTransaction does not exist/is not available"
+        },
+        "ms": 281
+      }
+    },
+    {
+      "id": "trace_call",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method trace_call does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method trace_call does not exist/is not available"
+        },
+        "ms": 281
+      }
+    },
+    {
+      "id": "txpool_status",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method txpool_status does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method txpool_status does not exist/is not available"
+        },
+        "ms": 281
+      }
+    },
+    {
+      "id": "historical-state-depth",
+      "status": "LIVE VERIFIED",
+      "summary": "state queries succeeded back to depth 5705697 (height 2); codeLen there 0",
+      "evidence": [
+        {
+          "depth": 0,
+          "height": 5705699,
+          "balanceOk": true,
+          "balance": "0x377bfc1007ae800",
+          "codeOk": true,
+          "codeLen": 3342,
+          "nonceOk": true,
+          "nonce": "0x2f36"
+        },
+        {
+          "depth": 1,
+          "height": 5705698,
+          "balanceOk": true,
+          "balance": "0x377bfc35486cc00",
+          "codeOk": true,
+          "codeLen": 3342,
+          "nonceOk": true,
+          "nonce": "0x2f35"
+        },
+        {
+          "depth": 100,
+          "height": 5705599,
+          "balanceOk": true,
+          "balance": "0x377c0410f08e400",
+          "codeOk": true,
+          "codeLen": 3342,
+          "nonceOk": true,
+          "nonce": "0x2eff"
+        },
+        {
+          "depth": 1000,
+          "height": 5704699,
+          "balanceOk": true,
+          "balance": "0x377c4c63a1e8800",
+          "codeOk": true,
+          "codeLen": 3342,
+          "nonceOk": true,
+          "nonce": "0x2d0e"
+        },
+        {
+          "depth": 10000,
+          "height": 5695699,
+          "balanceOk": true,
+          "balance": "0x377f272fb614000",
+          "codeOk": true,
+          "codeLen": 3342,
+          "nonceOk": true,
+          "nonce": "0x1970"
+        },
+        {
+          "depth": 100000,
+          "height": 5605699,
+          "balanceOk": true,
+          "balance": "0x0",
+          "codeOk": true,
+          "codeLen": 0,
+          "nonceOk": true,
+          "nonce": "0x0"
+        },
+        {
+          "depth": 1000000,
+          "height": 4705699,
+          "balanceOk": true,
+          "balance": "0x0",
+          "codeOk": true,
+          "codeLen": 0,
+          "nonceOk": true,
+          "nonce": "0x0"
+        },
+        {
+          "depth": 5705697,
+          "height": 2,
+          "balanceOk": true,
+          "balance": "0x0",
+          "codeOk": true,
+          "codeLen": 0,
+          "nonceOk": true,
+          "nonce": "0x0"
+        }
+      ]
+    },
+    {
+      "id": "eth_getStorageAt(historical)",
+      "status": "LIVE VERIFIED",
+      "summary": "slot0@5705697 = 0x0000000000000000000000000000000000000000000000000000000000000000",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "ms": 284
+      }
+    },
+    {
+      "id": "eth_getProof(historical)",
+      "status": "LIVE VERIFIED",
+      "summary": "proof nodes: account 2, storageHash 0x0000000000000000000000000000000000000000000000000000000000000000",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": {
+          "address": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+          "accountProof": [
+            "0x0ace050a1501d665213f41c2c605b8de7b675f9d58555850f0441298010a1e2f65746865726d696e742e74797065732e76312e4574684163636f756e7412760a300a296d653136656a6a7a303670637472717477783730646e346c3832633234763970757a79766a6630346518d40a200112423078373133376637303438393830643962666661336463663936393861666538303664626231366339663535653634303331363837356233616538396232373035381a0e0801180120012a060002b6bfb805222e...(+1044 chars)",
+            "0x0aa8020a036163631220ea3977e27f9d4e937a3e594b2667360257ff612d98a85a708815200bed7fd7271a090801180120012a0100222708011201011a20d4346c5e8f014c15507bc0413033f66682117ea6ef8f4de644495b81eba20c71222708011201011a20532ea5c09b1faf0a60e9f090e21664e90a5f2d0af90b244ebbc86a017659d316222708011201011a20e4ca5d4d02f4379be7bc12096a035f93908aa14869e1cca67b922abefd07b12b222708011201011a20c9149ce71e4f546550789b42ac0e...(+200 chars)"
+          ],
+          "balance": "0x0",
+          "codeHash": "0x7137f7048980d9bffa3dcf9698afe806dbb16c9f55e640316875b3ae89b27058",
+          "nonce": "0x1",
+          "storageHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "storageProof": [
+            {
+              "key": "0x0",
+              "value": "0x0",
+              "proof": [
+                "0x12c10f0a3502d665213f41c2c605b8de7b675f9d58555850f044000000000000000000000000000000000000000000000000000000000000000012c2070a3502d62d3cff6fb062d4962d7967cb6d68ca96e76374e88be5dded09ad13d40753dc57ab0caa20d890d1a0369a5b2725d7d97049060b1220000000000000000000000000000000640000000000000000000aa87bee5380001a0e0801180120012a060002eac3a405222c08011228020486e3b50520bb223cfc48d78a11563adbaece10c2b23b301cee...(+3578 chars)",
+                "0x0aa2020a0365766d1220093e3a89041888ec67b7e5431643e01252f71d55ff4aa8223af0d3e2baaed77a1a090801180120012a0100222508011221010842b5561422ad68d28682baffad7f99cd8a64a339d4bd62b72916894d3d9a19222708011201011a2035d7dac40e269fd3f270017085d04f9d92c3b08d7e51806a98aa82332388303022250801122101b0a955be0c3b05322014ff0faf7d57f02d84eead9b8ab8ad351e4f75a1a8edc1222508011221019257644ca40ef8a5936f380c4d4517dc84c246c3...(+188 chars)"
+              ]
+            }
+          ]
+        },
+        "ms": 287
+      }
+    },
+    {
+      "id": "eth_call re-exec @ parent [success sample]",
+      "status": "LIVE VERIFIED",
+      "summary": "0xc537d62710… block 5705698 idx 0; on-chain status 0x1; eth_call succeeded → outcome CONSISTENT with receipt (parent-state approximation, intra-block ordering ignored)",
+      "evidence": {
+        "request": {
+          "from": "0x18985631b3716f242b0296aca106c5bb679fdd89",
+          "to": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+          "data": "0x678290f50000000000000000000000004b8c042e8f7eecd841db5b84278357cdbb3decce0000000000000000000000000000000000000000000000...(+402 chars)",
+          "value": "0x0",
+          "gas": "0x9f03"
+        },
+        "response": {
+          "ok": true,
+          "httpStatus": 200,
+          "result": "0x",
+          "ms": 283
+        }
+      }
+    },
+    {
+      "id": "eth_estimateGas",
+      "status": "LIVE VERIFIED",
+      "summary": "@parent: 40707; @latest: rpc error: code = Unknown desc = execution reverted: old observation; receipt gasUsed 40707 (estimate ≠ replay)",
+      "evidence": {
+        "est": {
+          "ok": true,
+          "httpStatus": 200,
+          "result": "0x9f03",
+          "ms": 286
+        },
+        "estLatest": {
+          "ok": false,
+          "httpStatus": 200,
+          "error": {
+            "code": -32000,
+            "message": "rpc error: code = Unknown desc = execution reverted: old observation"
+          },
+          "ms": 284
+        }
+      }
+    },
+    {
+      "id": "eth_createAccessList",
+      "status": "UNAVAILABLE",
+      "summary": "-32601 the method eth_createAccessList does not exist/is not available",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": -32601,
+          "message": "the method eth_createAccessList does not exist/is not available"
+        },
+        "ms": 283
+      }
+    },
+    {
+      "id": "eth_call(stateOverride)",
+      "status": "PARTIALLY VERIFIED",
+      "summary": "3rd param accepted (call reverted in app logic: execution reverted: old observation); whether overrides are honoured is NOT yet proven",
+      "evidence": {
+        "ok": false,
+        "httpStatus": 200,
+        "error": {
+          "code": 3,
+          "message": "execution reverted: old observation",
+          "data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f6f6c64206f62736572766174696f6e0000000000000000000000000000000000"
+        },
+        "ms": 283
+      }
+    },
+    {
+      "id": "eth_call(stateOverride code)",
+      "status": "UNAVAILABLE",
+      "summary": "override not honoured: returned 0x",
+      "evidence": {
+        "ok": true,
+        "httpStatus": 200,
+        "result": "0x",
+        "ms": 283
+      }
+    },
+    {
+      "id": "hub-index → eth hash mapping",
+      "status": "LIVE VERIFIED",
+      "summary": "Hub REST tx search returns MsgEthereumTx with total=36989; Cosmos txhash ≠ Ethereum txhash (mapping via ethereum_tx.ethereumTxHash event)",
+      "evidence": [
+        {
+          "cosmosHash": "FDEB9DAB36CA73D3E415A04622FE2BC6C9F6F3B9C0BD7FF03AC6FCA814946A17",
+          "height": 940387,
+          "timestamp": "2026-03-25T09:31:16Z",
+          "cosmosCode": 0,
+          "ethHash": "0xc3adbc1c7f3ce4b97e3f95032373d1b16b7743af1b9bbd0f1fa83fb770e5473e",
+          "ethFailed": true
+        },
+        {
+          "cosmosHash": "AFDC43DB9C25CDC81334007216F6492B70627570E1CF216351E78206BBCF22A4",
+          "height": 940406,
+          "timestamp": "2026-03-25T09:32:57Z",
+          "cosmosCode": 0,
+          "ethHash": "0x152bfb85d322c9d52f16a03fbf942ca2fba46640ef2efbae7d327b702b8111dc",
+          "ethFailed": true
+        },
+        {
+          "cosmosHash": "812CE5E38824A455D7A1A61092A2E23B48EE019A72EC8ECF19C8372CC5870B69",
+          "height": 940407,
+          "timestamp": "2026-03-25T09:33:02Z",
+          "cosmosCode": 0,
+          "ethHash": "0x752d5069402665de400c48efac4727e7fbbfd2726e63dd36ba7e3c0b15728840",
+          "ethFailed": false
+        },
+        {
+          "cosmosHash": "2F3F35646026390C103C2F5F656CEBC14560C32EA40645D187C87D81FC18E0AD",
+          "height": 940418,
+          "timestamp": "2026-03-25T09:34:01Z",
+          "cosmosCode": 0,
+          "ethHash": "0x085492ac2923128cf620786f7d7f1106b20b30ad971a8403d0a59b34ca965010",
+          "ethFailed": true
+        },
+        {
+          "cosmosHash": "596D020752607F802076526A921F9102DD13CA1789F7EDDA5B84F5AA3A9A141A",
+          "height": 940453,
+          "timestamp": "2026-03-25T09:37:07Z",
+          "cosmosCode": 0,
+          "ethHash": "0x166914534ffc7e9f5fb7f28d50f3409e878f8ddd0a1c14f54a566cb382ea9476",
+          "ethFailed": false
+        },
+        {
+          "cosmosHash": "189EA924DEB9BDD1B1E48E15681E339ACDE84256847BA01D09D55C068E64BAE9",
+          "height": 940463,
+          "timestamp": "2026-03-25T09:38:00Z",
+          "cosmosCode": 0,
+          "ethHash": "0x37206f06fc9ab449f6740438ee4468cc030e33a0a296e30ca451d7a376a88820",
+          "ethFailed": false
+        },
+        {
+          "cosmosHash": "1C720548BA7089E2B6CEEAAAC2776CB8005C5838D42469800A9173CE1AB9DC09",
+          "height": 940464,
+          "timestamp": "2026-03-25T09:38:05Z",
+          "cosmosCode": 0,
+          "ethHash": "0x5bb25afd3e5fdbc640416acc1aecea1045dc80700f7453f98541942639c3f8f2",
+          "ethFailed": false
+        },
+        {
+          "cosmosHash": "27F94F1BA3DF72471C3D33AD4AA6151FC9C4516540F8BDD4BC86F5D6E233080D",
+          "height": 940465,
+          "timestamp": "2026-03-25T09:38:10Z",
+          "cosmosCode": 0,
+          "ethHash": "0xbf6c6d44e2bf6ffbdefd19bc50580626875826bf8f17dd74b842160ad6ade460",
+          "ethFailed": false
+        }
+      ]
+    },
+    {
+      "id": "eth_call re-exec @ parent [oldest EVM tx, depth 4765292]",
+      "status": "LIVE VERIFIED",
+      "summary": "0x752d506940… block 940407 idx 0; on-chain status undefined; eth_call succeeded → outcome DIVERGENT with receipt (parent-state approximation, intra-block ordering ignored)",
+      "evidence": {
+        "request": {
+          "from": "0x18985631b3716f242b0296aca106c5bb679fdd89",
+          "to": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+          "data": "0x678290f50000000000000000000000004b8c042e8f7eecd841db5b84278357cdbb3decce0000000000000000000000000000000000000000000000...(+402 chars)",
+          "value": "0x0",
+          "gas": "0x9f03"
+        },
+        "response": {
+          "ok": true,
+          "httpStatus": 200,
+          "result": "0x",
+          "ms": 411
+        }
+      }
+    },
+    {
+      "id": "eth_call re-exec @ parent [oldest EVM tx, depth 4765246]",
+      "status": "LIVE VERIFIED",
+      "summary": "0x166914534f… block 940453 idx 0; on-chain status undefined; eth_call succeeded → outcome DIVERGENT with receipt (parent-state approximation, intra-block ordering ignored)",
+      "evidence": {
+        "request": {
+          "from": "0x18985631b3716f242b0296aca106c5bb679fdd89",
+          "to": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+          "data": "0x678290f50000000000000000000000004b8c042e8f7eecd841db5b84278357cdbb3decce0000000000000000000000000000000000000000000000...(+402 chars)",
+          "value": "0x0",
+          "gas": "0x9f03"
+        },
+        "response": {
+          "ok": true,
+          "httpStatus": 200,
+          "result": "0x",
+          "ms": 424
+        }
+      }
+    },
+    {
+      "id": "eth_call re-exec @ parent [oldest EVM tx, depth 4765235]",
+      "status": "LIVE VERIFIED",
+      "summary": "0x5bb25afd3e… block 940464 idx 0; on-chain status undefined; eth_call succeeded → outcome DIVERGENT with receipt (parent-state approximation, intra-block ordering ignored)",
+      "evidence": {
+        "request": {
+          "from": "0x18985631b3716f242b0296aca106c5bb679fdd89",
+          "to": "0xd665213f41c2c605b8de7b675f9d58555850f044",
+          "data": "0x678290f50000000000000000000000004b8c042e8f7eecd841db5b84278357cdbb3decce0000000000000000000000000000000000000000000000...(+402 chars)",
+          "value": "0x0",
+          "gas": "0x9f03"
+        },
+        "response": {
+          "ok": true,
+          "httpStatus": 200,
+          "result": "0x",
+          "ms": 407
+        }
+      }
+    }
+  ]
+}

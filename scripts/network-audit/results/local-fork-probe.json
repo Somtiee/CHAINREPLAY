@@ -1,0 +1,132 @@
+{
+  "suite": "local-fork-probe",
+  "startedAt": "2026-12-06T16:40:18.102Z",
+  "finishedAt": "2026-12-06T16:40:25.577Z",
+  "config": {
+    "hubChainId": "mechain_400-1",
+    "expectedEvmChainId": 400,
+    "hubRpc": "https://beta-hub-26657.explorer-testnet.me",
+    "hubRest": "https://beta-hub-1317.explorer-testnet.me",
+    "hubGrpc": "https://beta-da-9090.explorer-testnet.me:9090",
+    "evmRpc": "https://beta-hub-8545.explorer-testnet.me",
+    "sdkEvmRpc": "http://118.175.0.249:8545",
+    "sdkHubRpc": "http://118.175.0.249:26657",
+    "sdkHubRest": "http://118.175.0.249:1317",
+    "timeoutMs": 20000
+  },
+  "probes": [
+    {
+      "id": "select-tx",
+      "status": "LIVE VERIFIED",
+      "summary": "0x429340bae453b8a2ec8374b446785ba675f183ff676ff45dc78b88b73fdf6e30 @ 5705870 idx 1; on-chain status 0x1 gasUsed 40683 logs 1",
+      "evidence": null
+    },
+    {
+      "id": "anvil fork start",
+      "status": "LIVE VERIFIED",
+      "summary": "anvil forked http://118.175.0.249:8545 at tx 0x429340ba… in 3260 ms; local chainId 400, head 5705869, hardfork london",
+      "evidence": {
+        "args": [
+          "--fork-url",
+          "http://118.175.0.249:8545",
+          "--fork-transaction-hash",
+          "0x429340bae453b8a2ec8374b446785ba675f183ff676ff45dc78b88b73fdf6e30",
+          "--hardfork",
+          "london",
+          "--port",
+          "8546",
+          "--no-mining",
+          "--silent",
+          "--retries",
+          "3",
+          "...(+2 items)"
+        ]
+      }
+    },
+    {
+      "id": "local re-execution vs on-chain receipt",
+      "status": "LIVE VERIFIED",
+      "summary": "local status 0x1 gasUsed 40683 logs 1 vs on-chain 0x1/40683/1 → {\"status\":true,\"gasUsed\":true,\"logCount\":true,\"logTopics\":true,\"logData\":true}",
+      "evidence": {
+        "local": {
+          "type": "0x0",
+          "status": "0x1",
+          "cumulativeGasUsed": "0x9eeb",
+          "logs": [
+            {
+              "address": "0x171a3bdcd3b309007aac7d619c545c728ae601d5",
+              "topics": [
+                "0x6ee8b20879ca214c3b91af26951c53c2131b86ff0dc1feabf6684281f4441b08",
+                "0x000000000000000000000000c156278cb00d63de563cf4174f31351f35fbf0d5"
+              ],
+              "data": "0x0000000000000000000000000000000000000000000000000000000005f494f8000000000000000000000000000000000000000000000000000000006b158fc3",
+              "blockHash": "0xe9a817787e46fa8eada4f5f8148dc3ab30f6140706d72d37a4778eaeb970536a",
+              "blockNumber": "0x57108e",
+              "blockTimestamp": "0x6b158fd5",
+              "transactionHash": "0xb4a3d0d8edf14ee1bac772da6e567796760365936cc893b18815919a55bdeee6",
+              "transactionIndex": "0x0",
+              "logIndex": "0x0",
+              "removed": false
+            }
+          ],
+          "logsBloom": "0x0100000000400000000000040000000000000000000040000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000...(+364 chars)",
+          "transactionHash": "0xb4a3d0d8edf14ee1bac772da6e567796760365936cc893b18815919a55bdeee6",
+          "transactionIndex": "0x0",
+          "blockHash": "0xe9a817787e46fa8eada4f5f8148dc3ab30f6140706d72d37a4778eaeb970536a",
+          "blockNumber": "0x57108e",
+          "gasUsed": "0x9eeb",
+          "effectiveGasPrice": "0x7",
+          "blobGasPrice": "0x1",
+          "from": "0x18985631b3716f242b0296aca106c5bb679fdd89",
+          "to": "0x171a3bdcd3b309007aac7d619c545c728ae601d5",
+          "contractAddress": null,
+          "blockTimestamp": 1796575189
+        },
+        "onchain": {
+          "blockHash": "0x362fa281b048c117531ae17d52d1ffc9974cc2d3562d5abeada7c834d3e4992d",
+          "blockNumber": "0x57108e",
+          "contractAddress": null,
+          "cumulativeGasUsed": "0x150da",
+          "effectiveGasPrice": "0x7",
+          "from": "0x18985631b3716f242b0296aca106c5bb679fdd89",
+          "gasUsed": "0x9eeb",
+          "logs": [
+            {
+              "address": "0x171a3bdcd3b309007aac7d619c545c728ae601d5",
+              "topics": [
+                "0x6ee8b20879ca214c3b91af26951c53c2131b86ff0dc1feabf6684281f4441b08",
+                "0x000000000000000000000000c156278cb00d63de563cf4174f31351f35fbf0d5"
+              ],
+              "data": "0x0000000000000000000000000000000000000000000000000000000005f494f8000000000000000000000000000000000000000000000000000000006b158fc3",
+              "blockNumber": "0x57108e",
+              "transactionHash": "0x429340bae453b8a2ec8374b446785ba675f183ff676ff45dc78b88b73fdf6e30",
+              "transactionIndex": "0x1",
+              "blockHash": "0x362fa281b048c117531ae17d52d1ffc9974cc2d3562d5abeada7c834d3e4992d",
+              "logIndex": "0x1",
+              "removed": false
+            }
+          ],
+          "logsBloom": "0x0100000000400000000000040000000000000000000040000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000...(+364 chars)",
+          "status": "0x1",
+          "to": "0x171a3bdcd3b309007aac7d619c545c728ae601d5",
+          "transactionHash": "0x429340bae453b8a2ec8374b446785ba675f183ff676ff45dc78b88b73fdf6e30",
+          "transactionIndex": "0x1",
+          "type": "0x2"
+        },
+        "elapsedMs": 5097
+      }
+    },
+    {
+      "id": "local what-if (modified calldata)",
+      "status": "LIVE VERIFIED",
+      "summary": "modified call reverted locally as expected: execution reverted",
+      "evidence": {
+        "rpc": {
+          "code": 3,
+          "message": "execution reverted",
+          "data": "0x"
+        }
+      }
+    }
+  ]
+}
