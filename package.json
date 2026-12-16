@@ -11,7 +11,8 @@
   },
   "scripts": {
     "typecheck": "pnpm -r --if-present run typecheck",
-    "test": "vitest run"
+    "test": "vitest run",
+    "contracts:check": "node scripts/contracts-check.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
