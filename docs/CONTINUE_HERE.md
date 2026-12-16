@@ -8,9 +8,9 @@ Written 2026-12-16 for the next AI model or developer. You have no access to ear
 - **Event:** MetaEarth HARBOR 2026 Hackathon, track "Developer Tools and Infrastructure".
 - **Team:** VINDIAMOND. **Team leader ME ID:** 2611291382035. Both go on every submitted material, spelled exactly like this.
 - **Hard deadline: 2026-12-21 15:59 UTC.** Our own target is to upload on Dec 20.
-- **State:** research, architecture and network probes are done. **No application code exists.** The folder is **not a git repo yet**.
+- **State:** research, architecture and network probes are done, and the pnpm workspace is scaffolded (Task 1, 2026-12-16). **No application feature code exists yet.** The folder is a git repository on `main` (initial commit `afb7f79`, scaffold commit `f9834b3`).
 - **Schedule:** building was planned to start Dec 7, so we are about 9 days behind. Use the reduced scope in section 6.
-- **Approval:** the owner has not yet explicitly approved the architecture or the reduced scope. Get a clear yes before writing application code.
+- **Approval:** on 2026-12-16 the owner approved the reduced scope in section 6 as authoritative: no accounts, no user workspaces, no GitHub Actions; one shared `packages/core`; file storage under `data/`. The ME Network and ReplayCapsule architecture is preserved.
 
 Read next, in this order: `docs/ME_CAPABILITY_MATRIX.md` (what the network can do), `docs/ARCHITECTURE.md` (design), `docs/THREAT_MODEL.md` (before any import, upload or Anvil code). The original product brief is `docs/briefs/PROMPT_01.md`.
 
@@ -141,7 +141,7 @@ Two gaps to fix when you port it: it does not set the original block timestamp, 
 
 Evidence files are in `scripts/network-audit/results/`.
 
-## 6. Reduced scope (recommended, needs the owner's approval)
+## 6. Reduced scope (approved 2026-12-16, authoritative)
 
 **Build:**
 1. Transaction inspection (tier A) with decoding
@@ -203,3 +203,4 @@ A vault transaction fails on ME testnet. Paste its hash (INSPECT). See the decod
 |---|---|---|---|
 | 2026-12-06 | Phase 01: research, architecture, probes | Done | Not committed |
 | 2026-12-16 | Wallet funded, submission method and testnet use confirmed | Done | Not committed |
+| 2026-12-16 | Task 1: `git init` on `main`, initial commit of docs and probes, pnpm workspace scaffold with strict TypeScript and `packages/core` placeholder | Done: `pnpm install`, `pnpm typecheck`, `pnpm test` pass (1 test) | Initial `afb7f79`; scaffold `f9834b3` |
