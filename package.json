@@ -1,0 +1,21 @@
+{
+  "name": "chainreplay",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CHAINREPLAY: transaction investigation, replay and release assurance for MetaEarth EVM contracts",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.30.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@chainreplay/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared CHAINREPLAY package: me-adapter, decoder, replay, capsule, releaseguard",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
