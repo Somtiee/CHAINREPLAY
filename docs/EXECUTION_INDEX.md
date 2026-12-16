@@ -8,7 +8,7 @@ Status key: **PASS** = committed, checks run and shown; **PENDING** = not starte
 |---|---|---|---|---|---|---|
 | 01 | `git init`, `.gitignore` check, initial docs/probes commit, pnpm workspace scaffold | Dec 16 | — | **PASS** | `pnpm install`, `pnpm typecheck`, `pnpm test` (1 test) pass; commits `afb7f79`, `f9834b3`, `10ab626` | — |
 | 02 | Contracts with `forge test`: `CapsuleRegistry`, `ReleaseAttestor`, `VaultV1`, `VaultV2Broken`, `VaultV2Fixed`; `evm_version = "paris"`; no `PUSH0` | Dec 16 | 01 | **PASS** | `node scripts\contracts-check.mjs` passes: 32 Forge tests, no executable PUSH0 in 22 streams, decoder self-test 7/7; commits `832af81`, `fcb675c` | — |
-| 03 | **Owner signs in Rabby:** deploy approved contracts, send good + failing vault txs; save `docs/RUN_RECORDS.md` | Dec 17 | 01, 02, **owner in Rabby** | **PENDING** | Needs owner approval per transaction; browser-wallet flow (`forge create --browser`) untested with Rabby on ME | `PROMPTS_REMAINING.md` §4 |
+| 03 | **Owner signs in Rabby:** deploy approved contracts, send good + failing vault txs; save `docs/RUN_RECORDS.md` | Dec 16 | 01, 02 | **PASS** | Deployed `CapsuleRegistry` `0x9085f251f2818af189d99F00891563B43aBaa388`, `ReleaseAttestor` `0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa`, `VaultV2Fixed` `0xf9Ac164420c6aCD08C921b68E1b1DE715023aFCc`; 4 vault txs, one reverted (`0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34`, status 0); live bytecode exact match and no PUSH0 for all three; owner declined `VaultV1`/`VaultV2Broken`. `node scripts\contracts-check.mjs` exit 0. See `docs/RUN_RECORDS.md`; commit `<pending>` | `PROMPTS_REMAINING.md` §4 |
 | 04 | `me-adapter`: EVM RPC, Hub REST/RPC, TraceTx port, failover, throttle, disk cache (+ tier-A inspection/decoder) | Dec 17 | 03 (fixtures/ABIs) | **PENDING** | Done when unit tests use recorded responses and one live run traces a known-good hash with matching gas | §5 |
 | 05 | `replay`: Anvil fork replay and receipt comparison | Dec 17 | 03 (reverted tx), 04 | **PENDING** | Done when it matches the known-good tx and our reverted tx | §6 |
 | 06 | Offline replay spike from `prestateTracer` on non-forked Anvil | Dec 17 | 04, 03/05 | **PENDING** | Done when same status, gas and logs with networking unused; otherwise remove all "offline" claims | §7 |
@@ -21,7 +21,12 @@ Status key: **PASS** = committed, checks run and shown; **PENDING** = not starte
 
 ## Next recommended action
 
-Run the **Task 03** prompt (`docs/PROMPTS_REMAINING.md` §4) with the owner present. The agent prepares and validates; the owner reviews network/contract/calldata/fee in Rabby and signs. Do **not** deploy `VaultV1` or `VaultV2Broken` unless the owner gives explicit written authorization for those vulnerable fixtures.
+**Task 03 is PASS.** The three approved contracts are deployed on ME testnet (chain 400) and verified
+byte-for-byte, and one reverted vault transaction exists. `VaultV1` and `VaultV2Broken` were not authorized
+and are not deployed; do not deploy them without a new explicit written authorization.
+
+**Next: Task 04** (`packages/core/me-adapter` and tier-A inspection/decoder). Use the deployed addresses and
+the reverted tx hash from `docs/RUN_RECORDS.md` as fixtures. Do not start Task 05 before Task 04's check.
 
 ## Owner-approval boundaries (never automated)
 

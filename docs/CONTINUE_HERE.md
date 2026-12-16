@@ -8,7 +8,7 @@ Written 2026-12-16 for the next AI model or developer. You have no access to ear
 - **Event:** MetaEarth HARBOR 2026 Hackathon, track "Developer Tools and Infrastructure".
 - **Team:** VINDIAMOND. **Team leader ME ID:** 2611291382035. Both go on every submitted material, spelled exactly like this.
 - **Hard deadline: 2026-12-21 15:59 UTC.** Our own target is to upload on Dec 20.
-- **State:** research, architecture and network probes are done, the pnpm workspace is scaffolded (Task 1, 2026-12-16), and the five Foundry contracts with tests and the Paris/no-PUSH0 check are in `contracts/` and `scripts/` (Task 2, 2026-12-16). **No application feature code exists yet.** The folder is a git repository on `main` (initial commit `afb7f79`, scaffold commit `f9834b3`).
+- **State:** research, architecture and network probes are done, the pnpm workspace is scaffolded (Task 1, 2026-12-16), and the five Foundry contracts with tests and the Paris/no-PUSH0 check are in `contracts/` and `scripts/` (Task 2, 2026-12-16). Task 3 (2026-12-16) deployed `CapsuleRegistry` `0x9085f251f2818af189d99F00891563B43aBaa388`, `ReleaseAttestor` `0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa` and `VaultV2Fixed` `0xf9Ac164420c6aCD08C921b68E1b1DE715023aFCc` to ME testnet chain 400 and recorded a reverted vault tx; `VaultV1`/`VaultV2Broken` were **not** authorized. See `docs/RUN_RECORDS.md`. **No application feature code exists yet.** The folder is a git repository on `main` (initial commit `afb7f79`, scaffold commit `f9834b3`).
 - **Schedule:** building was planned to start Dec 7, so we are about 9 days behind. Use the reduced scope in section 6.
 - **Approval:** on 2026-12-16 the owner approved the reduced scope in section 6 as authoritative: no accounts, no user workspaces, no GitHub Actions; one shared `packages/core`; file storage under `data/`. The ME Network and ReplayCapsule architecture is preserved.
 - **Vault fixture scenario (decided during Task 2; the Phase 01 docs named the vaults but not the bug mechanics):** `VaultV1` (deliberate bug) allows partial withdrawals but reverts on full-balance withdrawal, locking the last wei. `VaultV2Broken` allows full withdrawal but reverts on any partial withdrawal (regression). `VaultV2Fixed` allows both. See `contracts/README.md`.
@@ -137,9 +137,9 @@ Two gaps to fix when you port it: it does not set the original block timestamp, 
 | Reading txs, receipts, logs and historical state | Proven |
 | Node-produced historical traces | Proven on 2 transactions |
 | Exact local replay on Anvil | Proven on **1 transaction only**. Do not claim more until it is tested on at least 20 |
-| Replaying a **reverted** transaction | **Not proven.** None was found in our samples. Our own failing fixture tx will supply one |
+| Replaying a **reverted** transaction | A reverted ME tx now exists (`VaultV2Fixed.withdraw(0)`, status 0). Replay of it is **not tested yet** (Task 5) |
 | Offline capsule replay from prestate, with no network | **Not proven.** This is the riskiest assumption in the product |
-| Deploying a contract to ME testnet | **Not proven** |
+| Deploying a contract to ME testnet | **Proven 2026-12-16:** `CapsuleRegistry`, `ReleaseAttestor`, `VaultV2Fixed` deployed and bytecode-matched; see `docs/RUN_RECORDS.md` |
 | `run-all.mjs` end to end | Not run. Only its hub suite was |
 
 Evidence files are in `scripts/network-audit/results/`.
@@ -208,5 +208,6 @@ A vault transaction fails on ME testnet. Paste its hash (INSPECT). See the decod
 | 2026-12-16 | Wallet funded, submission method and testnet use confirmed | Done | Not committed |
 | 2026-12-16 | Task 1: `git init` on `main`, initial commit of docs and probes, pnpm workspace scaffold with strict TypeScript and `packages/core` placeholder | Done: `pnpm install`, `pnpm typecheck`, `pnpm test` pass (1 test) | Initial `afb7f79`; scaffold `f9834b3` |
 | 2026-12-16 | Task 2: Foundry contracts `CapsuleRegistry`, `ReleaseAttestor`, `VaultV1` (deliberate bug), `VaultV2Broken`, `VaultV2Fixed`; `evm_version = "paris"`; PUSH0 verifier | Done: `forge fmt --check`, `forge build` (Solc 0.8.24), `forge test -vvv` (32 passed, 0 failed), `node scripts\verify-no-push0.mjs` PASS (22 bytecode streams), decoder self-test 7/7. Negative control with `shanghai` correctly failed. Not deployed | `832af81` |
-| 2026-12-16 | Next: Task 3 (owner signs in Rabby; deploy contracts and send good + failing vault txs; save addresses and hashes in `docs/RUN_RECORDS.md`) | Not started | — |
+| 2026-12-16 | Task 3: deployed `CapsuleRegistry`, `ReleaseAttestor` and `VaultV2Fixed` to ME testnet (chain 400); sent `deposit()`, two `withdraw(0.001)` calls and a deliberate `withdraw(0)` revert; verified receipts and live bytecode read-only | Done: `node scripts\contracts-check.mjs` exit 0; 3 addresses and 4 vault txs in `docs/RUN_RECORDS.md`; one reverted tx (`0x64606111…2f34`, status 0); live bytecode exact match and no PUSH0 for all three; `VaultV1`/`VaultV2Broken` not authorized | `<pending>` |
+| 2026-12-16 | Next: Task 4 (`me-adapter` and tier-A inspection/decoder) | Not started | — |
 | 2026-12-16 | Prompt pack generation: `docs/PROMPTS_REMAINING.md` (Task 03–Task 12) and `docs/EXECUTION_INDEX.md` | Done: prompts only, no tasks executed; added links in §0 | `eb2b2d0` |
