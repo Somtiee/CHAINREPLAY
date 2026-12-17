@@ -12,7 +12,7 @@ Status key: **PASS** = committed, checks run and shown; **PENDING** = not starte
 | 04 | `me-adapter`: EVM RPC, Hub REST/RPC, TraceTx port, failover, throttle, disk cache (+ tier-A inspection/decoder) | Dec 17 | 03 (fixtures/ABIs) | **PASS** | `pnpm typecheck` exit 0; `pnpm test` 80 passed / 1 skipped (81; also passes with `CHAINREPLAY_OFFLINE=1`); contracts check PASS (32 Forge tests, no PUSH0); live TraceTx `0x57a8…9b2f` gas **70,379** = receipt at H−1. See `docs/TASK04_LIVE_CHECK.md`; commit `29bbc57` | `PROMPTS_REMAINING.md` §5 |
 | 05 | `replay`: Anvil fork replay and receipt comparison | Dec 17 | 03 (reverted tx), 04 | **PASS (with caveat)** | Fork replay + comparison implemented and tested offline (108 passed, 3 skipped; typecheck 0; contracts check PASS). Live: known-good `0x4293…6e30` **MATCH** (status, gasUsed 40,683, logs; timestamp/coinbase/base-fee set, no top-up). Reverted `0x6460…2f34` replays as `reverted` (0 logs) but on-chain gasUsed 1,000,000 vs local 21,455 → truthful **DIVERGENT** (`gas-used-mismatch` + `ethermint-failed-tx-gas-accounting`), not claimed as MATCH. See `docs/TASK05_FORK_REPLAY.md`; commit `8cf547d` | `PROMPTS_REMAINING.md` §6 |
 | 06 | Offline replay spike from `prestateTracer` on non-forked Anvil | Dec 17 | 04, 03/05 | **PASS (PROVEN)** | `offline-seed.ts`: non-forked Anvil, no `--fork-url`, `nodeForkUrl null`, seeded from `prestateTracer`. Live: `0x57a8…9b2f` MATCH (70,379 gas, 1 log), `0x4293…6e30` MATCH (40,683 gas, 1 log), `0x6460…2f34` DIVERGENT (reverted; gas accounting), recorded-fixture run MATCH with zero external fetch. Quirk: tracer sender nonce one lower than tx nonce → recorded `prestate-nonce-adjusted`. `pnpm test` 124 passed / 7 skipped; typecheck 0; contracts check PASS. See `docs/OFFLINE_REPLAY_RESULT.md`; commit `1d85fce` | §7 |
-| 07 | `capsule`: schema, RFC 8785 JCS, SHA-256 hash, Ed25519 signature, import limits, redaction | Dec 18 | 06 outcome, 05 | **PENDING** | Done when round trip verifies and changing one byte fails verification | §8 |
+| 07 | `capsule`: schema, RFC 8785 JCS, SHA-256 hash, Ed25519 signature, import limits, redaction | Dec 18 | 06 outcome, 05 | **PASS** | `packages/core/src/capsule/` (schema, jcs, hash, signatures, redaction, verify, capsule, storage). `pnpm typecheck` exit 0; `pnpm test` 167 passed / 7 skipped (174; 43 new); contracts check PASS. Round trip verifies; one-character/one-byte mutation changes `contentHash` and fails verification; gzip bombs, unknown fields, malformed base64, wrong signatures and prototype keys rejected. Format/redaction: `docs/TASK07_CAPSULE.md`; commit `feat(capsule): add ReplayCapsule schema, canonical hash, signatures and redaction` | §8 |
 | 08 | `releaseguard`: checks, differential replay, verdict, signed report | Dec 18 | 07, 05, 06, 03 | **PENDING** | Done when `VaultV2Broken` gives FAIL and `VaultV2Fixed` gives PASS | §9 |
 | 09 | CLI: `inspect`, `replay`, `capsule create/verify/replay`, `guard` | Dec 18 | 04–08 | **PENDING** | Done when all run in Windows cmd and `guard` exits non-zero on FAIL | §10 |
 | 10 | API and web UI: full demo, tier badges, anchor through Rabby; premium responsive UI | Dec 18–19 | 03, 04–09 | **PENDING** | Done when the full demo runs in the browser; screenshots required | §11 |
@@ -21,16 +21,17 @@ Status key: **PASS** = committed, checks run and shown; **PENDING** = not starte
 
 ## Next recommended action
 
-**Task 06 is PASS (PROVEN).** Offline replay from `prestateTracer` works on a non-forked Anvil seeded with
-`anvil_setCode/setStorageAt/setBalance/setNonce`: known-good `0x57a8…9b2f` and `0x4293…6e30` MATCH
-(status, exact gasUsed, logs); the recorded-fixture run proves zero external network during replay; the reverted
-vault tx `0x6460…2f34` replays as `reverted` with 0 logs and is truthfully DIVERGENT on gasUsed (Ethermint
-failed-tx accounting). Every run records `prestate-nonce-adjusted` because Ethermint's tracer reports the sender
-nonce one lower than the tx nonce. See `docs/OFFLINE_REPLAY_RESULT.md`.
+**Task 07 is PASS.** ReplayCapsule v1 is implemented in `packages/core/src/capsule/`: strict schema,
+RFC 8785 JCS canonicalisation, `sha256:<hex>` content hash over the body (everything except
+`integrity`), Ed25519 attestation signatures over the contentHash string (key in `.secrets/`, never
+a wallet key), verify-only EIP-191 author signatures, redaction pipeline that blocks export on
+high-confidence secrets, deterministic gzip `*.rcap.json.gz` export/import with 20 MB compressed /
+100 MB expanded / 1:20 ratio caps, and `data/capsules/<sha256>` storage helpers. See
+`docs/TASK07_CAPSULE.md` for the exact format and limits.
 
-**Next: Task 07** (`capsule` — schema, RFC 8785 JCS, SHA-256 hash, Ed25519 signature, import limits and redaction).
-Capsules must embed the validated prestate (`state.prestate`, `source: "B:prestateTracer"`). Do not start Task 07
-before committing Task 06 and reviewing the result doc.
+**Next: Task 08** (`releaseguard` — checks, differential replay, verdict, signed report). It can
+reuse `packages/core/src/capsule` hashing/JCS/signing/storage helpers. Do not start the build until
+the Task 07 commit is reviewed.
 
 ## Owner-approval boundaries (never automated)
 

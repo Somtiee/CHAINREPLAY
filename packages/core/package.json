@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./me-adapter": "./src/me-adapter/index.ts",
     "./decoder": "./src/decoder/index.ts",
-    "./replay": "./src/replay/index.ts"
+    "./replay": "./src/replay/index.ts",
+    "./capsule": "./src/capsule/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"
