@@ -13,7 +13,7 @@ Status key: **PASS** = committed, checks run and shown; **PENDING** = not starte
 | 05 | `replay`: Anvil fork replay and receipt comparison | Dec 17 | 03 (reverted tx), 04 | **PASS (with caveat)** | Fork replay + comparison implemented and tested offline (108 passed, 3 skipped; typecheck 0; contracts check PASS). Live: known-good `0x4293…6e30` **MATCH** (status, gasUsed 40,683, logs; timestamp/coinbase/base-fee set, no top-up). Reverted `0x6460…2f34` replays as `reverted` (0 logs) but on-chain gasUsed 1,000,000 vs local 21,455 → truthful **DIVERGENT** (`gas-used-mismatch` + `ethermint-failed-tx-gas-accounting`), not claimed as MATCH. See `docs/TASK05_FORK_REPLAY.md`; commit `8cf547d` | `PROMPTS_REMAINING.md` §6 |
 | 06 | Offline replay spike from `prestateTracer` on non-forked Anvil | Dec 17 | 04, 03/05 | **PASS (PROVEN)** | `offline-seed.ts`: non-forked Anvil, no `--fork-url`, `nodeForkUrl null`, seeded from `prestateTracer`. Live: `0x57a8…9b2f` MATCH (70,379 gas, 1 log), `0x4293…6e30` MATCH (40,683 gas, 1 log), `0x6460…2f34` DIVERGENT (reverted; gas accounting), recorded-fixture run MATCH with zero external fetch. Quirk: tracer sender nonce one lower than tx nonce → recorded `prestate-nonce-adjusted`. `pnpm test` 124 passed / 7 skipped; typecheck 0; contracts check PASS. See `docs/OFFLINE_REPLAY_RESULT.md`; commit `1d85fce` | §7 |
 | 07 | `capsule`: schema, RFC 8785 JCS, SHA-256 hash, Ed25519 signature, import limits, redaction | Dec 18 | 06 outcome, 05 | **PASS** | `packages/core/src/capsule/` (schema, jcs, hash, signatures, redaction, verify, capsule, storage). `pnpm typecheck` exit 0; `pnpm test` 167 passed / 7 skipped (174; 43 new); contracts check PASS. Round trip verifies; one-character/one-byte mutation changes `contentHash` and fails verification; gzip bombs, unknown fields, malformed base64, wrong signatures and prototype keys rejected. Format/redaction: `docs/TASK07_CAPSULE.md`; commit `f22f3d6` | §8 |
-| 08 | `releaseguard`: checks, differential replay, verdict, signed report | Dec 18 | 07, 05, 06, 03 | **PENDING** | Done when `VaultV2Broken` gives FAIL and `VaultV2Fixed` gives PASS | §9 |
+| 08 | `releaseguard`: checks, differential replay, verdict, signed report | Dec 18 | 07, 05, 06, 03 | **PASS** | `packages/core/src/releaseguard/` (artifact/bytecode/abi-diff/corpus/runner/guard/report). `pnpm typecheck` exit 0; `pnpm test` 203 passed / 8 skipped (211; 36 new); contracts check PASS. Real seeded Anvil (offline, tier D, `anvil_setCode`): `VaultV1` → `VaultV2Broken` = **FAIL** (partial-withdraw regressed success→revert), `VaultV1` → `VaultV2Fixed` = **PASS**; VaultV1→VaultV1 FAIL (`BUG_NOT_FIXED`); Shanghai-compiled artifact → FAIL with PUSH0 offsets; capsule store regression verified. Report JCS hash + Ed25519 signature verify; `ReleaseAttestor.attest` calldata builder. See `docs/TASK08_RELEASEGUARD.md`; commit `feat(releaseguard): add ME compatibility, ABI diff, differential replay and signed verdict` | §9 |
 | 09 | CLI: `inspect`, `replay`, `capsule create/verify/replay`, `guard` | Dec 18 | 04–08 | **PENDING** | Done when all run in Windows cmd and `guard` exits non-zero on FAIL | §10 |
 | 10 | API and web UI: full demo, tier badges, anchor through Rabby; premium responsive UI | Dec 18–19 | 03, 04–09 | **PENDING** | Done when the full demo runs in the browser; screenshots required | §11 |
 | 11 | Security pass, README, 20+ live tx replay match rate, SDK integration if time | Dec 19 | 01–10 | **PENDING** | Done when a fresh clone works by following the README | §12 |
@@ -21,17 +21,17 @@ Status key: **PASS** = committed, checks run and shown; **PENDING** = not starte
 
 ## Next recommended action
 
-**Task 07 is PASS.** ReplayCapsule v1 is implemented in `packages/core/src/capsule/`: strict schema,
-RFC 8785 JCS canonicalisation, `sha256:<hex>` content hash over the body (everything except
-`integrity`), Ed25519 attestation signatures over the contentHash string (key in `.secrets/`, never
-a wallet key), verify-only EIP-191 author signatures, redaction pipeline that blocks export on
-high-confidence secrets, deterministic gzip `*.rcap.json.gz` export/import with 20 MB compressed /
-100 MB expanded / 1:20 ratio caps, and `data/capsules/<sha256>` storage helpers. See
-`docs/TASK07_CAPSULE.md` for the exact format and limits.
+**Task 08 is PASS.** ReleaseGuard is implemented in `packages/core/src/releaseguard/`: untrusted
+artifact validation (1 MB artifact, 2,000 ABI entries, 48 KB bytecode caps), opcode-aware ME
+compatibility check (PUSH0 and post-London opcodes with exact offsets, metadata `evmVersion`),
+ABI diff, deterministic seeded non-forked Anvil differential replay (tier D, baseline vs
+candidate via `anvil_setCode`) for the vault scenario and tagged capsules, configurable verdict
+policy, deterministic JCS-hashed and Ed25519-signed report, gzip export/import, and
+`ReleaseAttestor.attest` calldata builder (no broadcast). `VaultV2Broken` → FAIL, `VaultV2Fixed`
+→ PASS. See `docs/TASK08_RELEASEGUARD.md`; demo: `node scripts\releaseguard-demo.mjs`.
 
-**Next: Task 08** (`releaseguard` — checks, differential replay, verdict, signed report). It can
-reuse `packages/core/src/capsule` hashing/JCS/signing/storage helpers. Do not start the build until
-the Task 07 commit is reviewed.
+**Next: Task 09** (CLI — `inspect`, `replay`, `capsule create/verify/replay`, `guard`; exit non-zero
+on FAIL). Do not start until the Task 08 commit is reviewed.
 
 ## Owner-approval boundaries (never automated)
 

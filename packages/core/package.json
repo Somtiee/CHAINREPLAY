@@ -9,7 +9,8 @@
     "./me-adapter": "./src/me-adapter/index.ts",
     "./decoder": "./src/decoder/index.ts",
     "./replay": "./src/replay/index.ts",
-    "./capsule": "./src/capsule/index.ts"
+    "./capsule": "./src/capsule/index.ts",
+    "./releaseguard": "./src/releaseguard/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"
