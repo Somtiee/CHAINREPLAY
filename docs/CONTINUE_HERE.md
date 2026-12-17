@@ -136,7 +136,7 @@ Two gaps to fix when you port it: it does not set the original block timestamp, 
 |---|---|
 | Reading txs, receipts, logs and historical state | Proven |
 | Node-produced historical traces | Proven on 2 transactions |
-| Exact local replay on Anvil | Proven on **2 transactions** (Task 04 known-good and Task 05 re-check of `0x4293…6e30`; still 1 distinct non-reverted tx). Reverted `0x6460…2f34` reproduces status+logs but diverges on gasUsed. Do not claim more until it is tested on at least 20 |
+| Exact local replay on Anvil | Proven on **1 non-reverted transaction** (`0x4293…6e30`, re-verified in Task 05 with exact timestamp). Reverted `0x6460…2f34` reproduces status+logs but diverges on gasUsed. Do not claim more until it is tested on at least 20 |
 | Replaying a **reverted** transaction | Replays locally as a reverted tx (status `0x0`, 0 logs) but **gasUsed diverges** (local 21,455 vs on-chain 1,000,000) — reported as DIVERGENT, not MATCH. Tested on `0x6460…2f34` (2026-12-17, Task 05) |
 | Offline capsule replay from prestate, with no network | **Not proven.** This is the riskiest assumption in the product |
 | Deploying a contract to ME testnet | **Proven 2026-12-16:** `CapsuleRegistry`, `ReleaseAttestor`, `VaultV2Fixed` deployed and bytecode-matched; see `docs/RUN_RECORDS.md` |
