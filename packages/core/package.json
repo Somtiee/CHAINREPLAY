@@ -5,9 +5,15 @@
   "type": "module",
   "description": "Shared CHAINREPLAY package: me-adapter, decoder, replay, capsule, releaseguard",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./me-adapter": "./src/me-adapter/index.ts",
+    "./decoder": "./src/decoder/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "viem": "2.58.13",
+    "zod": "4.6.7"
   }
 }

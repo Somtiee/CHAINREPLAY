@@ -12,6 +12,7 @@
   "scripts": {
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "vitest run",
+    "test:live-trace": "node scripts/live-trace-check.mjs",
     "contracts:check": "node scripts/contracts-check.mjs"
   },
   "devDependencies": {
