@@ -99,6 +99,7 @@ export const defaultReplaySemaphore = new ReplaySemaphore(envMaxConcurrency());
 
 export interface LocalRpcLike {
   request(method: string, params?: readonly unknown[]): Promise<unknown>;
+  requestBatch?(calls: readonly { readonly method: string; readonly params?: readonly unknown[] }[], batchSize?: number): Promise<unknown[]>;
   close?(): void;
 }
 

@@ -250,17 +250,29 @@ export interface StartAnvilOptions {
   readonly deadline?: number;
 }
 
+interface LaunchOptions {
+  readonly port: number;
+  readonly args: readonly string[];
+  readonly anvilBin?: string;
+  readonly readyTimeoutMs?: number;
+  readonly logs?: (message: string) => void;
+  readonly envExtra?: Readonly<Record<string, string>>;
+  readonly spawnImpl?: typeof spawn;
+  readonly probe?: (url: string) => Promise<boolean>;
+  readonly now?: () => number;
+}
+
 /**
- * Start Anvil forked at a transaction. Resolves only after the loopback RPC
- * answers `eth_chainId`; rejects with the captured stderr otherwise and always
- * cleans up the child and temp directory on failure.
+ * Shared Anvil launcher: argv array, loopback-only, minimal env, bounded
+ * readiness wait, reliable kill and temp-dir cleanup. Used by both the forked
+ * supervisor (`startAnvilFork`) and the non-forked offline seed node.
  */
-export async function startAnvilFork(options: AnvilProcessOptions, startOptions: StartAnvilOptions = {}): Promise<AnvilProcess> {
+async function launchAnvil(options: LaunchOptions, startOptions: StartAnvilOptions = {}): Promise<AnvilProcess> {
   const startedAt = Date.now();
   const readyTimeoutMs = options.readyTimeoutMs ?? DEFAULT_READY_TIMEOUT_MS;
   const tempDir = mkdtempSync(join(tmpdir(), "chainreplay-anvil-"));
   const cacheDir = startOptions.cacheDir ?? null;
-  const args = buildAnvilArgs(options);
+  const args = [...options.args];
   const url = localRpcUrl(options.port);
   const anvilBin = options.anvilBin ?? resolveAnvilBinary();
   const spawnImpl = options.spawnImpl ?? spawn;
@@ -371,6 +383,110 @@ export async function startAnvilFork(options: AnvilProcessOptions, startOptions:
     exited: () => exited,
     stop
   };
+}
+
+/**
+ * Start Anvil forked at a transaction. Resolves only after the loopback RPC
+ * answers `eth_chainId`; rejects with the captured stderr otherwise and always
+ * cleans up the child and temp directory on failure.
+ */
+export async function startAnvilFork(options: AnvilProcessOptions, startOptions: StartAnvilOptions = {}): Promise<AnvilProcess> {
+  return launchAnvil(
+    {
+      port: options.port,
+      args: buildAnvilArgs(options),
+      ...(options.anvilBin === undefined ? {} : { anvilBin: options.anvilBin }),
+      ...(options.readyTimeoutMs === undefined ? {} : { readyTimeoutMs: options.readyTimeoutMs }),
+      ...(options.logs === undefined ? {} : { logs: options.logs }),
+      ...(options.envExtra === undefined ? {} : { envExtra: options.envExtra }),
+      ...(options.spawnImpl === undefined ? {} : { spawnImpl: options.spawnImpl }),
+      ...(options.probe === undefined ? {} : { probe: options.probe }),
+      ...(options.now === undefined ? {} : { now: options.now })
+    },
+    startOptions
+  );
+}
+
+export interface AnvilNodeOptions {
+  readonly port: number;
+  readonly chainId?: number;
+  readonly hardfork?: string;
+  /** Genesis block number (Anvil `--number`). Default 0. */
+  readonly blockNumber?: number;
+  /** Genesis block timestamp (Anvil `--timestamp`). */
+  readonly timestamp?: number;
+  /** Base fee per gas for blocks (Anvil `--block-base-fee-per-gas`). */
+  readonly baseFeePerGas?: bigint;
+  /** Block gas limit (Anvil `--gas-limit`). */
+  readonly gasLimit?: bigint;
+  /** Keep the deterministic dev accounts. Default false (none funded). */
+  readonly devAccounts?: number;
+  readonly anvilBin?: string;
+  readonly readyTimeoutMs?: number;
+  readonly logs?: (message: string) => void;
+  readonly envExtra?: Readonly<Record<string, string>>;
+  readonly spawnImpl?: typeof spawn;
+  readonly probe?: (url: string) => Promise<boolean>;
+  readonly now?: () => number;
+}
+
+/**
+ * Build argv for a NON-FORKED Anvil node. There is deliberately no `--fork-url`
+ * (and no fork-only flags such as `--retries`/`--compute-units-per-second`,
+ * which Anvil 1.7.1 rejects without a fork URL).
+ */
+export function buildNonForkedAnvilArgs(options: AnvilNodeOptions): string[] {
+  const args = [
+    "--host",
+    ANVIL_LOOPBACK_HOST,
+    "--port",
+    String(options.port),
+    "--chain-id",
+    String(options.chainId ?? DEFAULT_CHAIN_ID),
+    "--hardfork",
+    options.hardfork ?? ANVIL_HARDFORK,
+    "--no-mining",
+    "--silent",
+    "--accounts",
+    String(options.devAccounts ?? 0)
+  ];
+  if (options.blockNumber !== undefined) {
+    if (!Number.isSafeInteger(options.blockNumber) || options.blockNumber < 0) {
+      throw new ReplayError("INVALID_INPUT", "blockNumber must be a non-negative safe integer");
+    }
+    args.push("--number", String(options.blockNumber));
+  }
+  if (options.timestamp !== undefined) {
+    if (!Number.isSafeInteger(options.timestamp) || options.timestamp < 0) {
+      throw new ReplayError("INVALID_INPUT", "timestamp must be a non-negative safe integer");
+    }
+    args.push("--timestamp", String(options.timestamp));
+  }
+  if (options.baseFeePerGas !== undefined) {
+    args.push("--block-base-fee-per-gas", options.baseFeePerGas.toString());
+  }
+  if (options.gasLimit !== undefined) {
+    args.push("--gas-limit", options.gasLimit.toString());
+  }
+  return args;
+}
+
+/** Start a non-forked Anvil node (offline replay). Never passes a fork URL. */
+export async function startAnvilNode(options: AnvilNodeOptions, startOptions: StartAnvilOptions = {}): Promise<AnvilProcess> {
+  return launchAnvil(
+    {
+      port: options.port,
+      args: buildNonForkedAnvilArgs(options),
+      ...(options.anvilBin === undefined ? {} : { anvilBin: options.anvilBin }),
+      ...(options.readyTimeoutMs === undefined ? {} : { readyTimeoutMs: options.readyTimeoutMs }),
+      ...(options.logs === undefined ? {} : { logs: options.logs }),
+      ...(options.envExtra === undefined ? {} : { envExtra: options.envExtra }),
+      ...(options.spawnImpl === undefined ? {} : { spawnImpl: options.spawnImpl }),
+      ...(options.probe === undefined ? {} : { probe: options.probe }),
+      ...(options.now === undefined ? {} : { now: options.now })
+    },
+    startOptions
+  );
 }
 
 export interface AnvilVersionInfo {

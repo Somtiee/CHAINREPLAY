@@ -35,7 +35,12 @@ export type DivergenceReasonCode =
   | "coinbase-adjusted"
   | "base-fee-adjusted"
   | "ethermint-failed-tx-gas-accounting"
-  | "fork-at-parent-block";
+  | "fork-at-parent-block"
+  | "block-number-adjusted"
+  | "prestate-unavailable"
+  | "prestate-invalid"
+  | "insufficient-prestate-balance"
+  | "prestate-nonce-adjusted";
 
 export type DivergenceReasonKind = "mismatch" | "not-comparable" | "environment";
 

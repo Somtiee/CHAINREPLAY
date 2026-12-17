@@ -65,6 +65,69 @@ export class LocalRpcClient {
     }
     return parsed.result;
   }
+
+  /**
+   * Send calls as JSON-RPC batches of `batchSize` (default 100). Results are
+   * returned in request order; the first error response fails the batch with a
+   * typed LocalRpcError naming the method.
+   */
+  async requestBatch(
+    calls: readonly { readonly method: string; readonly params?: readonly unknown[] }[],
+    batchSize = 100
+  ): Promise<unknown[]> {
+    assertLoopbackRpcUrl(this.url);
+    if (!Number.isSafeInteger(batchSize) || batchSize < 1 || batchSize > 1_000) {
+      throw new ReplayError("INVALID_INPUT", "batchSize must be between 1 and 1000");
+    }
+    const results: unknown[] = [];
+    for (let offset = 0; offset < calls.length; offset += batchSize) {
+      const chunk = calls.slice(offset, offset + batchSize);
+      const body: Record<string, unknown>[] = chunk.map((call, index) => {
+        if (typeof call.method !== "string" || call.method.length === 0 || call.method.length > 64) {
+          throw new ReplayError("INVALID_INPUT", "Local RPC method must be a non-empty string");
+        }
+        return { jsonrpc: "2.0", id: index + 1, method: call.method, params: call.params ?? [] };
+      });
+      let parsed: unknown;
+      try {
+        const response = await this.fetchImpl(this.url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(this.timeoutMs)
+        });
+        if (!response.ok) throw new LocalRpcError("batch", `HTTP ${response.status}`, null);
+        parsed = await response.json();
+      } catch (error) {
+        if (error instanceof LocalRpcError) throw error;
+        throw new LocalRpcError("batch", error instanceof Error ? error.message : String(error), null);
+      }
+      if (!Array.isArray(parsed) || parsed.length !== chunk.length) {
+        throw new LocalRpcError("batch", "Unexpected JSON-RPC batch response shape", null);
+      }
+      const byId = new Map<number, { result?: unknown; error?: { code?: unknown; message?: unknown; data?: unknown } }>();
+      for (const entry of parsed as unknown[]) {
+        if (entry !== null && typeof entry === "object") {
+          const record = entry as { id?: unknown; result?: unknown; error?: { code?: unknown; message?: unknown; data?: unknown } };
+          if (typeof record.id === "number") byId.set(record.id, record);
+        }
+      }
+      for (let index = 0; index < chunk.length; index += 1) {
+        const call = chunk[index];
+        const entry = byId.get(index + 1);
+        if (call === undefined || entry === undefined) {
+          throw new LocalRpcError("batch", "JSON-RPC batch response is missing an id", null);
+        }
+        if (entry.error !== undefined) {
+          const code = typeof entry.error.code === "number" ? entry.error.code : null;
+          const message = typeof entry.error.message === "string" ? entry.error.message : "unknown RPC error";
+          throw new LocalRpcError(call.method, message, code, entry.error.data);
+        }
+        results.push(entry.result);
+      }
+    }
+    return results;
+  }
 }
 
 export function toHexQuantity(value: bigint | number): string {
