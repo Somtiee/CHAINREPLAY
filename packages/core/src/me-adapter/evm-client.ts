@@ -304,6 +304,20 @@ export class EvmRpcClient {
     return modules;
   }
 
+  /** Latest block number (eth_blockNumber). Read-only; used to pin archive reads such as eth_getCode. */
+  async getBlockNumber(): Promise<number> {
+    await this.ensureChainId();
+    const result = await this.channel.request("eth_blockNumber", []);
+    if (typeof result !== "string" || !/^0x[0-9a-f]+$/i.test(result)) {
+      throw new MeAdapterError("RPC_ERROR", "eth_blockNumber returned an unexpected value");
+    }
+    const value = Number(BigInt(result));
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new MeAdapterError("RPC_ERROR", "eth_blockNumber is out of range");
+    }
+    return value;
+  }
+
   async getTransaction(hashInput: string): Promise<Transaction | null> {
     await this.ensureChainId();
     const hash = normalizeEthHash(hashInput) as Hash;

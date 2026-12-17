@@ -18,6 +18,16 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8))
 
+  apps/cli:
+    dependencies:
+      '@chainreplay/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+    devDependencies:
+      rolldown:
+        specifier: 1.5.0
+        version: 1.5.0
+
   packages/core:
     dependencies:
       viem:

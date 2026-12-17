@@ -6,3 +6,4 @@ export * from "./anvil.js";
 export * from "./rpc.js";
 export * from "./fork-replay.js";
 export * from "./offline-seed.js";
+export * from "./capsule-replay.js";

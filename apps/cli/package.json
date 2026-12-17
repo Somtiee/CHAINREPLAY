@@ -1,0 +1,23 @@
+{
+  "name": "@chainreplay/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CHAINREPLAY command line interface: inspect, replay, capsule and guard",
+  "bin": {
+    "chainreplay": "./dist/index.js"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@chainreplay/core": "workspace:*"
+  },
+  "devDependencies": {
+    "rolldown": "1.5.0"
+  }
+}

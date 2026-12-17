@@ -57,6 +57,22 @@ describe("EVM client over recorded fixtures", () => {
     expect(block?.hash?.toLowerCase()).toBe("0x618f05f72956137830b690d2b044d82ff832fc18207961e51fdfa7384574eb40");
   });
 
+  it("reads the latest block number via eth_blockNumber", async () => {
+    const evm = evmFrom([
+      { method: "eth_chainId", response: { jsonrpc: "2.0", id: 1, result: "0x190" } },
+      { method: "eth_blockNumber", response: { jsonrpc: "2.0", id: 1, result: "0x571080" } }
+    ]);
+    expect(await evm.getBlockNumber()).toBe(5_705_856);
+  });
+
+  it("rejects a malformed eth_blockNumber result", async () => {
+    const evm = evmFrom([
+      { method: "eth_chainId", response: { jsonrpc: "2.0", id: 1, result: "0x190" } },
+      { method: "eth_blockNumber", response: { jsonrpc: "2.0", id: 1, result: "not-hex" } }
+    ]);
+    await expect(evm.getBlockNumber()).rejects.toThrow();
+  });
+
   it("surfaces the ME legacy chain-100 receipt bug as a typed error", async () => {
     const evm = evmFrom(RECORDED_KNOWN_GOOD.calls);
     await expect(evm.getTransactionReceipt(LEGACY_HASH)).rejects.toBeInstanceOf(LegacyChain100ReceiptError);

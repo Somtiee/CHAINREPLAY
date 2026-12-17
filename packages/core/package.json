@@ -10,7 +10,8 @@
     "./decoder": "./src/decoder/index.ts",
     "./replay": "./src/replay/index.ts",
     "./capsule": "./src/capsule/index.ts",
-    "./releaseguard": "./src/releaseguard/index.ts"
+    "./releaseguard": "./src/releaseguard/index.ts",
+    "./me-adapter/recorded-fixtures": "./src/me-adapter/__fixtures__/recorded.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"
