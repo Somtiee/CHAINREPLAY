@@ -11,3 +11,4 @@ export const CORE_PACKAGE_VERSION = "0.0.0" as const;
 
 export * from "./me-adapter/index.js";
 export * from "./decoder/index.js";
+export * from "./replay/index.js";
