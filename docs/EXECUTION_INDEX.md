@@ -15,20 +15,21 @@ Status key: **PASS** = committed, checks run and shown; **PENDING** = not starte
 | 07 | `capsule`: schema, RFC 8785 JCS, SHA-256 hash, Ed25519 signature, import limits, redaction | Dec 18 | 06 outcome, 05 | **PASS** | `packages/core/src/capsule/` (schema, jcs, hash, signatures, redaction, verify, capsule, storage). `pnpm typecheck` exit 0; `pnpm test` 167 passed / 7 skipped (174; 43 new); contracts check PASS. Round trip verifies; one-character/one-byte mutation changes `contentHash` and fails verification; gzip bombs, unknown fields, malformed base64, wrong signatures and prototype keys rejected. Format/redaction: `docs/TASK07_CAPSULE.md`; commit `f22f3d6` | §8 |
 | 08 | `releaseguard`: checks, differential replay, verdict, signed report | Dec 18 | 07, 05, 06, 03 | **PASS** | `packages/core/src/releaseguard/` (artifact/bytecode/abi-diff/corpus/runner/guard/report). `pnpm typecheck` exit 0; `pnpm test` 203 passed / 8 skipped (211; 36 new); contracts check PASS. Real seeded Anvil (offline, tier D, `anvil_setCode`): `VaultV1` → `VaultV2Broken` = **FAIL** (partial-withdraw regressed success→revert), `VaultV1` → `VaultV2Fixed` = **PASS**; VaultV1→VaultV1 FAIL (`BUG_NOT_FIXED`); Shanghai-compiled artifact → FAIL with PUSH0 offsets; capsule store regression verified. Report JCS hash + Ed25519 signature verify; `ReleaseAttestor.attest` calldata builder. See `docs/TASK08_RELEASEGUARD.md`; commit `3065bfa` | §9 |
 | 09 | CLI: `inspect`, `replay`, `capsule create/verify/replay`, `guard` | Dec 18 | 04–08 | **PASS** | `apps/cli/` (`chainreplay`; rolldown bundle `apps/cli/dist/index.js`; root `pnpm cli:build` / `pnpm chainreplay`; core `replayCapsuleDocument`). `pnpm typecheck` exit 0; `pnpm test` 231 passed / 8 skipped (239; 25 new CLI tests); contracts check PASS. Real Windows cmd runs: `inspect` recorded + live; `replay` known-good **MATCH**, reverted vault **DIVERGENT**; `capsule create` → `verify` (signed, `hash valid, signed by CHAINREPLAY`) → tampered copy exit 1 → `capsule replay` offline **MATCH**; live reverted capsule replay **DIVERGENT**; `guard` `VaultV2Broken` → **FAIL exit 2**, `VaultV2Fixed` → **PASS exit 0**; `network health` OK. Docs: `apps/cli/README.md`; commit `8046745` | §10 |
-| 10 | API and web UI: full demo, tier badges, anchor through Rabby; premium responsive UI | Dec 18–19 | 03, 04–09 | **PENDING** | Done when the full demo runs in the browser; screenshots required | §11 |
+| 10 | API and web UI: full demo, tier badges, anchor through Rabby; premium responsive UI | Dec 18–19 | 03, 04–09 | **PASS** | `apps/api` (Fastify 5 + zod) and `apps/web` (React 19 + Vite 8) serving on `127.0.0.1:8787`; `pnpm typecheck` exit 0; `pnpm test` 245 passed / 8 skipped (253); `pnpm api:build` + `pnpm web:build` exit 0; `node scripts\web-demo-check.mjs` recorded inspect/capsule (signed, verify, offline replay MATCH 70,379) and ReleaseGuard broken FAIL / fixed PASS; live inspect tier A 70,379, live fork replay MATCH, live trace tier B; 19 Playwright screenshots at 320–1440 + light theme with zero horizontal overflow (`docs/screenshots/`). Visual review fixed tier-A decoding (API passes compiled VaultV2Fixed ABI) and the dark default theme. Rabby send itself not exercised (no browser wallet in test environment). See `docs/TASK10_WEB_API.md`; commit `e434b4a` | §11 |
 | 11 | Security pass, README, 20+ live tx replay match rate, SDK integration if time | Dec 19 | 01–10 | **PENDING** | Done when a fresh clone works by following the README | §12 |
 | 12 | Feature freeze, tag `harbor-2026-final`, push to GitHub, video, PDF, upload | Dec 19–20 | 01–11, owner actions | **PENDING** | Done when both files open correctly from the Drive folder | §13 |
 
 ## Next recommended action
 
-**Task 09 is PASS.** The `chainreplay` CLI lives in `apps/cli/` and is bundled with rolldown to
-`apps/cli/dist/index.js` (`pnpm cli:build`, or `pnpm chainreplay <command>`). Commands: `inspect`
-(tier-A, `--recorded` fixtures or live read-only), `replay` (fork replay; `--offline <capsule>`
-replays a verified capsule on a non-forked Anvil), `capsule create|verify|replay`, `guard`
-(ReleaseGuard; PASS/WARN exit 0, FAIL exit 2) and `network health`. See `apps/cli/README.md`.
+**Task 10 is PASS** (commit `e434b4a`). The API and web console
+live in `apps/api/` and `apps/web/`. Windows cmd: `pnpm api:build`, `pnpm web:build`,
+`pnpm web:start`, then open `http://127.0.0.1:8787/`; `node scripts\screenshots.mjs`
+captures visual QA screenshots; `node scripts\web-demo-check.mjs` runs the offline API
+demo flow. See `apps/api/README.md` and `docs/TASK10_WEB_API.md`.
 
-**Next: Task 10** (API and web UI — full demo, tier badges, anchor through Rabby). Do not start
-until the Task 09 commit is reviewed.
+**Next: Task 11** (security pass against `THREAT_MODEL.md`, root README, replay match rate
+on 20+ live txs, SDK integration if time). Do not start Task 11 until the Task 10 commit
+is reviewed.
 
 ## Owner-approval boundaries (never automated)
 
