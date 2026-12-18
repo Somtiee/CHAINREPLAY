@@ -158,7 +158,20 @@ export interface ReplayResult {
   readonly anvil: AnvilMetadata | null;
   readonly environment: BlockEnvironmentReport | null;
   readonly evidence: ReplayEvidence;
+  /**
+   * Local callTracer frame captured from the loopback Anvil (`debug_traceTransaction`)
+   * when `captureLocalTrace` was requested. Tier C local trace, never tier B.
+   */
+  readonly localTrace?: ReplayLocalTrace | null;
   readonly elapsedMs: number;
+}
+
+export interface ReplayLocalTrace {
+  readonly tracer: "callTracer";
+  readonly txHash: string;
+  /** Raw callTracer frame from the local Anvil (untrusted shape, normalised by the consumer). */
+  readonly frame: unknown;
+  readonly capturedAt: string;
 }
 
 /** Structural subset of `EvmRpcClient` used by fork replay (injectable in tests). */

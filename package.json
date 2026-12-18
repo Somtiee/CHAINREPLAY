@@ -14,6 +14,12 @@
     "test": "vitest run",
     "cli:build": "pnpm --filter @chainreplay/cli build",
     "chainreplay": "node apps/cli/dist/index.js",
+    "api:build": "pnpm --filter @chainreplay/api build",
+    "api:start": "node apps/api/dist/server.js",
+    "web:dev": "pnpm --filter @chainreplay/web dev",
+    "web:build": "pnpm --filter @chainreplay/web build",
+    "web:start": "node scripts/web-start.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "test:live-trace": "node scripts/live-trace-check.mjs",
     "contracts:check": "node scripts/contracts-check.mjs"
   },

@@ -122,6 +122,12 @@ export interface ForkReplayOptions {
   readonly semaphore?: ReplaySemaphore;
   /** Optional fork block/chain guard; default expects ME chain 400. */
   readonly expectedChainId?: number;
+  /**
+   * When true, capture a callTracer frame of the locally replayed transaction
+   * from the loopback Anvil (`debug_traceTransaction`) and return it as
+   * `localTrace` (tier C). Best effort: a failed trace never fails the replay.
+   */
+  readonly captureLocalTrace?: boolean;
   // ---- test seams (not used in production callers) ----
   readonly findPort?: () => Promise<number>;
   readonly startAnvil?: (options: AnvilProcessOptions, startOptions: StartAnvilOptions) => Promise<AnvilProcess>;
@@ -532,6 +538,19 @@ async function executeReplay(
       throw new ReplayError("LOCAL_RPC", "Local transcript did not return a valid receipt for the replayed transaction");
     }
 
+    // 6b. Optional tier-C local trace: callTracer on the loopback Anvil.
+    let localTrace: import("./types.js").ReplayLocalTrace | null = null;
+    if (options.captureLocalTrace === true) {
+      try {
+        const frame = await rpc.request("debug_traceTransaction", [localHash, { tracer: "callTracer" }]);
+        if (frame !== null && typeof frame === "object") {
+          localTrace = { tracer: "callTracer", txHash: localHash, frame, capturedAt: isoNow() };
+        }
+      } catch {
+        localTrace = null;
+      }
+    }
+
     // 7. Read back the mined block's environment to see what actually applied.
     let latestBlockRaw: unknown = null;
     try {
@@ -598,7 +617,8 @@ async function executeReplay(
       chainTx,
       localReceipt,
       anvil: anvilMeta,
-      environment
+      environment,
+      ...(options.captureLocalTrace === true ? { localTrace } : {})
     });
   } finally {
     if (!stopped) {
