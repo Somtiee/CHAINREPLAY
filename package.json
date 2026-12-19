@@ -19,6 +19,8 @@
     "web:dev": "pnpm --filter @chainreplay/web dev",
     "web:build": "pnpm --filter @chainreplay/web build",
     "web:start": "node scripts/web-start.mjs",
+    "dev": "node scripts/web-start.mjs",
+    "start": "node scripts/web-start.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "test:live-trace": "node scripts/live-trace-check.mjs",
     "contracts:check": "node scripts/contracts-check.mjs"
