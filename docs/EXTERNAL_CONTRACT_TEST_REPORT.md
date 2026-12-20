@@ -164,9 +164,11 @@ The CLI agrees: `capsule verify` gives `verdict: VALID` (exit 0) for the origina
 
 ## 4. Issues
 
-None of these were fixed during this test. Product code is unchanged.
+None of these were fixed during the test itself. Afterwards, at the owner's request, **I-1, I-2 and I-4 were fixed**; see section 7 for what changed and the re-check evidence. I-3 and I-5 to I-10 are still open.
 
 ### I-1 Web Inspect cannot decode third-party contracts
+
+**Status: FIXED** after the test (section 7).
 
 - **Module:** `apps/web` Inspect; `apps/api` inspect route (built-in ABI registry).
 - **Contract / network:** any external contract, chain 400. Example: s4 Meta Pay WMEC `0xffcb…f9b2`.
@@ -188,6 +190,8 @@ None of these were fixed during this test. Product code is unchanged.
   - A built-in set of standard event and function signatures (ERC-20, ERC-721, ERC-1155, WETH).
 
 ### I-2 Contract-creation transactions show init code as a function selector
+
+**Status: FIXED** after the test (section 7).
 
 - **Module:** `apps/web` Inspect overview.
 - **Contract / network:** s5 `0xc03d…c493` (Meta Pay router creation) and s6 `0xe162…7706` (OriginProof creation), chain 400.
@@ -212,6 +216,8 @@ None of these were fixed during this test. Product code is unchanged.
 - **Recommended fix:** add file inputs that post the artifact JSON to the existing endpoint, behind the same schema and size caps.
 
 ### I-4 ReleaseGuard rejects the official ME SDK artifact format
+
+**Status: FIXED** after the test (section 7).
 
 - **Module:** `packages/core/src/releaseguard` artifact schema.
 - **Contract / network:** `examples/react-demo/src/evm/ERC20Token.artifact.json` (official SDK; not deployed).
@@ -316,3 +322,75 @@ node artifacts\external-contract-tests\tools\verify.mjs artifacts\external-contr
 - `verify.mjs` keeps its cache in `.verify-work\` (or `CR_VERIFY_WORKDIR`). It needs `viem` from `packages/core`, so run `pnpm install` first.
 - Keep request volume low. The ME HTTPS proxy blocked this machine for over an hour after about 1,000 requests on an earlier day.
 - **Side effect:** creating capsules in the web app stores them under `data/capsules/`. The three made here were moved to `data/_archive-2026-12-20/capsules-external-tests/` afterwards (gitignored).
+
+## 7. Fixes after the test: I-1, I-2, I-4
+
+Re-checked on 2026-12-20 against a fresh build on a loopback server (`127.0.0.1:8797`), reading the same transactions live (about 12 read-only requests for the API re-check, plus the screenshots below). Evidence is in `artifacts/external-contract-tests/fixes/` and `screens/fix-*.png`.
+
+### I-1: ABI input and standard signatures
+
+**What changed:**
+- **Web Inspect, Decoded tab:** a "Decode with the contract's ABI" panel. Paste an ABI or a Foundry/Hardhat artifact, or choose a `.json` file (1 MB cap). It is posted to the new `POST /v1/tx/:hash/inspect`, used for that request only, and not stored. A "your ABI applied" badge shows which address it was bound to.
+- **Built-in standard signatures:** ERC-20, ERC-721, ERC-1155, WETH9, Ownable (EIP-173) and the EIP-6093 token errors. They are tried only after a supplied or registered ABI. Every match carries a `standard` label, shown as a "standard X" badge in the web app and "(standard X signature, not the contract's own ABI)" in the CLI.
+- **ERC-20 vs ERC-721 `Transfer`:** they share topic0 but differ in indexed layout. viem's strict topic decoding tells them apart, and a selector shared by both is labelled "ERC-20 or ERC-721" rather than guessed.
+
+**Re-check:**
+
+| Case | Before | After |
+|---|---|---|
+| s4 Meta Pay WMEC `0xffcb…f9b2` | `0xd0e30db0 selector not in ABI`; 2 UNKNOWN logs | `deposit()` [standard WETH9]; `Transfer` [standard ERC-20], `Deposit` [standard WETH9] |
+| s1 Succession forcedTransfer `0x491a…038c` | 1 UNKNOWN log | calldata still unknown (`0x9fc1d0e7` is not standard); `Transfer` [standard ERC-20] |
+| s7 `0x3fce…8fb2` | 4 UNKNOWN logs | 2 `Transfer` [standard ERC-20]; the 2 non-standard logs stay UNKNOWN |
+| s2 Ajo Circle `0xfee0…c009` + builder's `AjoCircle.abi.json` | no way to supply the ABI on the web | `contribute(uint256)` circleId 0; `Contributed` (circleId 0, member `0xF0eb…19a5`, round 1, amount 0.01 MEC) |
+
+**Evidence:** `fixes/api-recheck.txt`, `fixes/inspect-s*.json`, `screens/fix-I1-s4-decoded.png`, `screens/fix-I1-s4-decoded-390.png` (390 px, no horizontal overflow), `screens/fix-I1-s2-decoded-before.png`, `screens/fix-I1-s2-decoded-with-abi.png`.
+
+**Limit:** a standard label means the selector or event matched a standard signature. It does not prove the contract implements that standard. Example: VaultV2Fixed's `withdraw(uint256)` matches WETH9's and is labelled so when no ABI is known; the API's registered VaultV2Fixed ABI wins for its address.
+
+### I-2: contract creation
+
+**What changed:** when `to` is null, decoded calldata is `{kind: "creation", initCodeBytes, contractAddress}` from the receipt. It is never treated as a selector.
+- The web app shows FUNCTION "Contract creation" with the created address, and "The contract was created at …" in the banner.
+- The CLI prints `contract creation (N bytes of init code) -> <address>`.
+- The "No ABI supplied" notice is not raised for creations.
+
+**Re-check:**
+
+| Case | Before | After |
+|---|---|---|
+| s6 OriginProof `0xe162…7706` | `0x60806040 selector not in ABI` | creation, 13,121 B of init code → `0xbc6a84934ed39ab96259022ac80d18c4b3d143cc` |
+| s5 Meta Pay router `0xc03d…c493` | `0x60803461 selector not in ABI` | creation, 3,119 B → `0x66b0f06a3960f31b0c6a7132917ff12cd6e37eb2`; its `OwnershipTransferred` log decodes as [standard Ownable (EIP-173)] |
+
+**Evidence:** `fixes/inspect-s5.json`, `fixes/inspect-s6.json`, `fixes/cli-inspect-s6-creation.txt`, `screens/fix-I2-s6-overview.png`, `screens/fix-I2-s6-decoded.png`.
+
+### I-4: artifacts with creation bytecode only
+
+**What changed:**
+- **Accepted format:** an artifact with `abi` and creation `bytecode` but no `deployedBytecode` (the ME SDK's format). Top-level `evmVersion` and `compilerVersion` are read too.
+- **How the runtime code is derived:** ReleaseGuard runs the constructor with the arguments you pass. It uses a local, non-forked, loopback Anvil (chain 400, london, impersonated deployer, no key) and reads back `eth_getCode`.
+- **Where the arguments come from:** CLI `--candidate-args` / `--baseline-args` (a JSON array, inline or as a file); API `candidateConstructorArgs` / `baselineConstructorArgs`.
+- **What the report records:** `subject.candidate.creationCodeHash`, plus a warning that names the constructor signature and arguments and says the code "was not read from a deployment".
+- **No guessing:** if the constructor has inputs and no arguments are given, the guard stops with an error that names the constructor signature and the three ways forward. A constructor without inputs needs no arguments.
+
+**Re-check (CLI, offline, no network):**
+- **Without arguments:** the guard stops with exit 1 and `INVALID_ARTIFACT: Artifact has creation bytecode but no deployedBytecode. ReleaseGuard can derive the runtime code by running the constructor (string name_, string symbol_, uint8 decimals_, uint256 initialSupply) on local Anvil: …`. Evidence: `fixes/guard-sdk-no-args.txt`.
+- **With arguments:** baseline `["Demo Token","DEMO",18,"1000000000000000000000000"]`, candidate `["Other","OTH",6,"5"]` → **PASS**, exit 0.
+  - Both runtime codes derive to code hash `0xb3a3…f385` (2,448 B). The token keeps name, symbol and supply in storage, so they do not change the runtime code.
+  - `creationCodeHash` `0x8b39…289c`; two derivation warnings.
+  - Evidence: `fixes/guard-sdk-with-args.txt`, `fixes/sdk-erc20-derived.rguard.json.gz`.
+- **Tier:** this run used `--no-replay --allow-no-replay`, so it is static analysis of derived code (tier D). It is not a deployment check.
+
+**Proof the derivation is exact:** the real-Anvil test strips VaultV2Fixed's `deployedBytecode`, derives it again from the creation code, and requires a byte-for-byte match with the compiler's output and the known code hash.
+
+### Checks after the fixes
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 266 passed / 8 skipped (was 245 / 8) |
+| New tests | standard-signature decoding (8); creation-only artifacts (8); real-Anvil runtime derivation (1); API `POST /v1/tx/:hash/inspect` (supplied ABI wins, not stored, invalid ABI → 400 `ABI_INVALID`); CLI `--candidate-args`; inspect with standard fallback and creation |
+| `pnpm contracts:check` | exit 0 |
+| `pnpm build` | exit 0 |
+| `scripts/ui-check.mjs` (screenshots off, so committed shots are untouched) | 117 route/width/theme checks, 5 interaction checks, 0 failures (`fixes/ui-check-after-fixes.txt`) |
+| Fix captures | 0 console errors |
+

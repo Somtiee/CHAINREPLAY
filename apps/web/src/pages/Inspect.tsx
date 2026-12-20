@@ -1,6 +1,6 @@
 /** Transaction inspection: failure-first overview (tier A), decoded data, call tree (tier B/C), receipt logs. */
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { api, normalizeHashInput, type CallFrame, type DecodedLog, type DecodedRevert, type InspectResponse, type TierAInspection, type TraceResponse } from "../api.js";
 import { ERROR_EXPLANATIONS, EXAMPLES } from "../facts.js";
 import { useAsync } from "../hooks.js";
@@ -30,6 +30,8 @@ import {
   toNumber,
   weiToMec
 } from "../ui.js";
+
+const MAX_ABI_FILE_BYTES = 1024 * 1024;
 
 // ----------------------------------------------------------- failure summary
 
@@ -115,6 +117,16 @@ function SuccessBanner({ inspection }: { inspection: TierAInspection }): ReactNo
           <>
             <span className="mono">{calldata.name}</span> completed and emitted {events} event{events === 1 ? "" : "s"}.
           </>
+        ) : calldata?.kind === "creation" ? (
+          <>
+            The contract was created
+            {calldata.contractAddress !== null ? (
+              <>
+                {" "}at <span className="mono">{calldata.contractAddress}</span>
+              </>
+            ) : null}{" "}
+            and emitted {events} event{events === 1 ? "" : "s"}.
+          </>
         ) : (
           <>The call completed and emitted {events} log{events === 1 ? "" : "s"}.</>
         )}
@@ -125,6 +137,29 @@ function SuccessBanner({ inspection }: { inspection: TierAInspection }): ReactNo
 
 // ----------------------------------------------------------- overview
 
+/** The Function metric: decoded call, contract creation, plain transfer or an unknown selector. Never presents init code as a selector. */
+function FunctionMetric({ tx, decoded }: { tx: TierAInspection["tx"]; decoded: TierAInspection["decoded"] }): ReactNode {
+  const calldata = decoded?.calldata;
+  const creation = tx.to === null;
+  let value: string;
+  let sub: ReactNode;
+  if (calldata?.kind === "function") {
+    value = `${calldata.name}(${calldata.args.map((a) => formatValue(a.value)).join(", ")})`;
+    sub = calldata.standard !== undefined ? `${calldata.signature} · standard ${calldata.standard} signature` : calldata.signature;
+  } else if (creation || calldata?.kind === "creation") {
+    value = "Contract creation";
+    const address = calldata?.kind === "creation" ? calldata.contractAddress : null;
+    sub = address !== null ? <Hash value={address} prefix={8} suffix={6} label="created contract" explorer="address" /> : "created address unavailable";
+  } else if (calldata?.kind === "empty") {
+    value = "transfer";
+    sub = "no calldata";
+  } else {
+    value = tx.input.slice(0, 10) || "—";
+    sub = decoded === null ? "ABI not registered" : "selector not in ABI";
+  }
+  return <Metric k="Function" v={<span className="mono" style={{ fontSize: "0.9rem" }}>{value}</span>} s={sub} />;
+}
+
 function Overview({ inspection, onReplay, onCapsule }: { inspection: TierAInspection; onReplay: () => void; onCapsule: () => void }): ReactNode {
   const tx = inspection.tx;
   const receipt = inspection.receipt;
@@ -132,7 +167,6 @@ function Overview({ inspection, onReplay, onCapsule }: { inspection: TierAInspec
   const gasUsed = toNumber(receipt?.gasUsed ?? null);
   const gasLimit = toNumber(tx.gas);
   const reverted = receipt?.status === "reverted";
-  const fn = decoded?.calldata.kind === "function" ? decoded.calldata : null;
 
   return (
     <div className="stack">
@@ -177,7 +211,7 @@ function Overview({ inspection, onReplay, onCapsule }: { inspection: TierAInspec
         )}
 
         <div className="metrics">
-          <Metric k="Function" v={<span className="mono" style={{ fontSize: "0.9rem" }}>{fn !== null ? `${fn.name}(${fn.args.map((a) => formatValue(a.value)).join(", ")})` : decoded?.calldata.kind === "empty" ? "transfer" : (tx.input.slice(0, 10) || "—")}</span>} s={fn !== null ? fn.signature : decoded === null ? "ABI not registered" : "selector not in ABI"} />
+          <FunctionMetric tx={tx} decoded={decoded} />
           <Metric
             k="Gas used / limit"
             v={
@@ -313,6 +347,15 @@ function Overview({ inspection, onReplay, onCapsule }: { inspection: TierAInspec
   );
 }
 
+/** Marks values decoded from a built-in standard signature rather than the contract's own ABI. */
+function StandardBadge({ label }: { label: string }): ReactNode {
+  return (
+    <span title="Decoded with the standard's published signature, not this contract's own ABI. A match does not prove the contract implements the standard.">
+      <Badge tone="accent">standard {label}</Badge>
+    </span>
+  );
+}
+
 function EventList({ events, reverted }: { events: DecodedLog[]; reverted: boolean }): ReactNode {
   if (events.length === 0) return <EmptyState title={reverted ? "No events: a reverted call emits none" : "No events emitted"} icon="pulse" />;
   return (
@@ -322,8 +365,11 @@ function EventList({ events, reverted }: { events: DecodedLog[]; reverted: boole
           {event.kind === "event" ? (
             <>
               <div className="row-between">
-                <span className="mono small" style={{ fontWeight: 600 }}>
-                  {event.eventName}
+                <span className="row" style={{ gap: 6 }}>
+                  <span className="mono small" style={{ fontWeight: 600 }}>
+                    {event.eventName}
+                  </span>
+                  {event.standard !== undefined && <StandardBadge label={event.standard} />}
                 </span>
                 {event.logIndex !== null && <span className="xsmall muted">log {event.logIndex}</span>}
               </div>
@@ -357,24 +403,116 @@ function EventList({ events, reverted }: { events: DecodedLog[]; reverted: boole
 
 // ----------------------------------------------------------- decoded tab
 
-function DecodedTab({ inspection }: { inspection: TierAInspection }): ReactNode {
+function AbiPanel({ inspection, supplied, onDecoded }: { inspection: TierAInspection; supplied: string | null; onDecoded: (result: TierAInspection, label: string) => void }): ReactNode {
+  const target = inspection.tx.to ?? (inspection.decoded?.calldata.kind === "creation" ? inspection.decoded.calldata.contractAddress : null) ?? "";
+  const [text, setText] = useState("");
+  const [address, setAddress] = useState(target);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const onFile = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const file = event.target.files?.[0];
+    if (file === undefined) return;
+    if (file.size > MAX_ABI_FILE_BYTES) {
+      setError(`${file.name} is larger than 1 MB.`);
+      return;
+    }
+    setError(null);
+    setText(await file.text());
+  };
+
+  const decode = async (): Promise<void> => {
+    const trimmed = text.trim();
+    if (trimmed === "") {
+      setError("Paste an ABI or choose a JSON file first.");
+      return;
+    }
+    const addr = address.trim();
+    if (addr !== "" && !/^0x[0-9a-fA-F]{40}$/.test(addr)) {
+      setError("The address must be 0x followed by 40 hex characters, or empty to apply the ABI to every contract in this transaction.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await api.inspectWithAbi(inspection.tx.hash, inspection.evidence.recorded, trimmed, addr === "" ? null : addr.toLowerCase());
+      if (!result.ok) throw new Error(result.error.message);
+      onDecoded(result.inspection, addr === "" ? "all contracts" : addr.toLowerCase());
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Decoding failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <details className="card" open={supplied === null && inspection.decoded?.abiRegisteredForAddress !== true && inspection.tx.to !== null}>
+      <summary className="card-title" style={{ cursor: "pointer" }}>
+        <Icon name="code" /> Decode with the contract's ABI
+        {supplied !== null && <Badge tone="success">your ABI applied · {supplied === "all contracts" ? supplied : `${supplied.slice(0, 8)}…${supplied.slice(-4)}`}</Badge>}
+      </summary>
+      <div className="stack-sm mt-12">
+        <p className="small text-2">
+          Paste an ABI array or a Foundry / Hardhat artifact, or choose a .json file. It is sent to your local CHAINREPLAY server for this request only and is not stored.
+        </p>
+        <div className="field">
+          <label className="label" htmlFor="abi-text">
+            ABI or artifact JSON
+          </label>
+          <textarea id="abi-text" className="textarea mono" rows={5} placeholder='[{"type":"function","name":"transfer", …}]' value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
+        </div>
+        <div className="grid-2">
+          <div className="field">
+            <label className="label" htmlFor="abi-file">
+              Or a JSON file
+            </label>
+            <input id="abi-file" type="file" accept=".json,application/json" onChange={(e) => void onFile(e)} className="input sans" style={{ paddingTop: 8 }} />
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="abi-address">
+              Contract address the ABI belongs to
+            </label>
+            <input id="abi-address" className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="0x… (empty = every contract in this transaction)" spellCheck={false} autoComplete="off" />
+          </div>
+        </div>
+        {error !== null && (
+          <div className="notice small" role="alert">
+            {error}
+          </div>
+        )}
+        <div className="row">
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => void decode()} disabled={busy}>
+            {busy ? "Decoding…" : "Decode"}
+          </button>
+        </div>
+      </div>
+    </details>
+  );
+}
+
+function DecodedTab({ inspection, supplied, onDecoded }: { inspection: TierAInspection; supplied: string | null; onDecoded: (result: TierAInspection, label: string) => void }): ReactNode {
   const decoded = inspection.decoded;
+  const panel = <AbiPanel inspection={inspection} supplied={supplied} onDecoded={onDecoded} />;
   if (decoded === null) {
     return (
-      <EmptyState title="Not decoded" icon="code">
-        No ABI is registered for this transaction's target contract, so calldata, events and revert data were not decoded. CHAINREPLAY decodes only
-        against a known ABI for that exact address and never guesses.
-      </EmptyState>
+      <div className="stack">
+        {panel}
+        <EmptyState title="Not decoded" icon="code">
+          No ABI is registered for this transaction's target contract, so calldata, events and revert data were not decoded. CHAINREPLAY decodes only
+          against a known ABI for that exact address and never guesses.
+        </EmptyState>
+      </div>
     );
   }
   return (
     <div className="stack">
+      {panel}
       <section className="card">
         <div className="card-head">
           <h3 className="card-title">
             <Icon name="code" /> Calldata
           </h3>
-          {!decoded.abiRegisteredForAddress && <Badge tone="warning">ABI not registered for this address</Badge>}
+          {decoded.calldata.kind !== "creation" && !decoded.abiRegisteredForAddress && <Badge tone="warning">no ABI for this address</Badge>}
         </div>
         {decoded.calldata.kind === "function" ? (
           <div className="stack-sm">
@@ -383,6 +521,7 @@ function DecodedTab({ inspection }: { inspection: TierAInspection }): ReactNode 
                 {decoded.calldata.signature}
               </span>
               <Badge>selector {decoded.calldata.selector}</Badge>
+              {decoded.calldata.standard !== undefined && <StandardBadge label={decoded.calldata.standard} />}
             </div>
             {decoded.calldata.args.length > 0 && (
               <dl className="kv">
@@ -399,6 +538,11 @@ function DecodedTab({ inspection }: { inspection: TierAInspection }): ReactNode 
           </div>
         ) : decoded.calldata.kind === "empty" ? (
           <EmptyState title="No calldata">This is a plain value transfer.</EmptyState>
+        ) : decoded.calldata.kind === "creation" ? (
+          <EmptyState title="Contract creation">
+            The input is {fmtInt(decoded.calldata.initCodeBytes)} bytes of init code (constructor bytecode plus encoded arguments), not a function call.
+            {decoded.calldata.contractAddress !== null ? ` It created ${decoded.calldata.contractAddress}.` : " The created address is not available."}
+          </EmptyState>
         ) : (
           <EmptyState title={`Unknown selector ${decoded.calldata.selector ?? "n/a"}`}>{decoded.calldata.reason}</EmptyState>
         )}
@@ -519,12 +663,14 @@ export function InspectPage({ param, recordedParam = false }: { param?: string; 
   const [input, setInput] = useState(param ?? "");
   const [recorded, setRecorded] = useState(recordedParam);
   const [tab, setTab] = useState("overview");
+  const [withAbi, setWithAbi] = useState<{ inspection: TierAInspection; label: string } | null>(null);
   const hash = param !== undefined ? normalizeHashInput(param) : null;
 
   useEffect(() => {
     setInput(param ?? "");
     setRecorded(recordedParam);
     setTab("overview");
+    setWithAbi(null);
   }, [param, recordedParam]);
 
   const inspection = useAsync<InspectResponse | null>(async () => {
@@ -540,7 +686,8 @@ export function InspectPage({ param, recordedParam = false }: { param?: string; 
     if (normalized !== null) navigate(`/inspect/${normalized}${recorded ? "?recorded=1" : ""}`);
   };
 
-  const data = inspection.data?.ok === true ? inspection.data.inspection : null;
+  const fetched = inspection.data?.ok === true ? inspection.data.inspection : null;
+  const data = withAbi !== null && fetched !== null && withAbi.inspection.tx.hash === fetched.tx.hash ? withAbi.inspection : fetched;
   const logCount = data?.receipt?.logs.length ?? 0;
 
   return (
@@ -607,7 +754,7 @@ export function InspectPage({ param, recordedParam = false }: { param?: string; 
           />
           <TabPanel idPrefix="inspect" active={tab}>
             {tab === "overview" && <Overview inspection={data} onReplay={() => navigate(`/replay/${data.tx.hash}`)} onCapsule={() => navigate(`/capsules?tx=${data.tx.hash}`)} />}
-            {tab === "decoded" && <DecodedTab inspection={data} />}
+            {tab === "decoded" && <DecodedTab inspection={data} supplied={withAbi?.label ?? null} onDecoded={(result, label) => setWithAbi({ inspection: result, label })} />}
             {tab === "trace" && <TraceTab hash={data.tx.hash} />}
             {tab === "logs" && (
               <section className="card">

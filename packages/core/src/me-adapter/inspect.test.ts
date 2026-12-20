@@ -115,7 +115,8 @@ describe("tier-A inspection over recorded fixtures", () => {
 
   it("reads a complete tier-A record without inventing a decoded summary", async () => {
     const result = await inspectTransaction(KNOWN_GOOD_HASH, {
-      evm: evmFrom(RECORDED_KNOWN_GOOD.calls, RECORDED_KNOWN_GOOD.provenance.recordedAt)
+      evm: evmFrom(RECORDED_KNOWN_GOOD.calls, RECORDED_KNOWN_GOOD.provenance.recordedAt),
+      standardInterfaces: false
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -126,6 +127,53 @@ describe("tier-A inspection over recorded fixtures", () => {
     expect(inspection.decoded).toBeNull();
     expect(inspection.issues.some((issue) => issue.code === "ABI_NOT_SUPPLIED")).toBe(true);
     expect(inspection.evidence.label).toBe("RECORDED");
+  });
+
+  it("without an ABI, decodes only through standard signatures and labels them", async () => {
+    // VaultV2Fixed.withdraw(uint256) shares the WETH9 selector: decoded, but labelled as a standard signature.
+    const vault = await inspectTransaction(VAULT_HASH, {
+      evm: evmFrom(RECORDED_VAULT_REVERT.calls, RECORDED_VAULT_REVERT.provenance.recordedAt),
+      attemptParentRevertProbe: false
+    });
+    expect(vault.ok).toBe(true);
+    if (!vault.ok) return;
+    expect(vault.inspection.decoded?.calldata).toMatchObject({ kind: "function", name: "withdraw", standard: "WETH9" });
+    expect(vault.inspection.decoded?.abiRegisteredForAddress).toBe(false);
+    expect(vault.inspection.issues.find((item) => item.code === "ABI_NOT_SUPPLIED")?.message).toContain("standard");
+
+    // A selector and event outside the standard set stay unknown rather than guessed.
+    const other = await inspectTransaction(KNOWN_GOOD_HASH, {
+      evm: evmFrom(RECORDED_KNOWN_GOOD.calls, RECORDED_KNOWN_GOOD.provenance.recordedAt)
+    });
+    expect(other.ok).toBe(true);
+    if (!other.ok) return;
+    expect(other.inspection.decoded?.calldata).toMatchObject({ kind: "unknown", selector: "0x5804d8b6" });
+    expect(other.inspection.decoded?.events.every((event) => event.kind === "unknown")).toBe(true);
+  });
+
+  it("reports a contract creation as such, never as a function selector", async () => {
+    const created = "0xbc6a84934ed39ab96259022ac80d18c4b3d143cc";
+    const tx = {
+      hash: KNOWN_GOOD_HASH,
+      from: "0x43eef80bb4ac4d5157863e666ff49e822b1ec7b9",
+      to: null,
+      input: "0x6080604052348015600e575f80fd5b50",
+      value: 0n,
+      gas: 3_000_000n,
+      blockNumber: 10n,
+      blockHash: `0x${"11".repeat(32)}`
+    };
+    const evm = {
+      source: () => ({ component: "evm-rpc", endpoints: [], recorded: true, recordedAt: "2026-12-20T00:00:00.000Z" }),
+      getTransaction: async () => tx,
+      getTransactionReceipt: async () => ({ status: "success", gasUsed: 2_866_099n, logs: [], contractAddress: created }),
+      getBlockByNumber: async () => ({ number: 10n, hash: tx.blockHash, timestamp: 1n })
+    } as unknown as EvmRpcClient;
+    const result = await inspectTransaction(KNOWN_GOOD_HASH, { evm, registry: registry() });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.inspection.decoded?.calldata).toEqual({ kind: "creation", initCodeBytes: 16, contractAddress: created });
+    expect(result.inspection.issues.some((issue) => issue.code === "ABI_NOT_SUPPLIED")).toBe(false);
   });
 
   it("returns a typed not_found result for an unknown hash", async () => {

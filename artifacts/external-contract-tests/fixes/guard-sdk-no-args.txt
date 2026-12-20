@@ -1,0 +1,3 @@
+> guard SDK artifact without constructor args
+error: ReleaseGuard failed (INVALID_ARTIFACT): Artifact has creation bytecode but no deployedBytecode. ReleaseGuard can derive the runtime code by running the constructor (string name_, string symbol_, uint8 decimals_, uint256 initialSupply) on local Anvil: pass the constructor arguments (CLI --candidate-args / --baseline-args), or supply deployedBytecode, or compare against a deployed address.
+exit=1

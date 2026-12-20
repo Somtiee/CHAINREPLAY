@@ -19,6 +19,7 @@ import { keccak256, type Abi } from "viem";
 import { validateAbi, MAX_BYTECODE_BYTES, MAX_ABI_DOCUMENT_BYTES } from "../decoder/abi-registry.js";
 import { ReleaseGuardError } from "./errors.js";
 import type { CandidateArtifact } from "./types.js";
+import { creationOnlyArtifact, constructorSignature, type CreationOnlyArtifact } from "./creation.js";
 
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const MAX_BYTECODE_CHARS = 2 + MAX_BYTECODE_BYTES * 2;
@@ -122,11 +123,35 @@ function parseMetadataEvmVersion(record: Record<string, unknown>): { evmVersion?
   };
   readMeta(record["metadata"]);
   if (out.evmVersion === undefined && out.compilerVersion === undefined) readMeta(record["rawMetadata"]);
+  // Some formats (e.g. the ME SDK examples) put these at the top level. Read only when present.
+  const topEvm = record["evmVersion"];
+  if (out.evmVersion === undefined && typeof topEvm === "string" && /^[A-Za-z0-9]{1,32}$/.test(topEvm)) out.evmVersion = topEvm;
+  const topCompiler = record["compilerVersion"];
+  if (out.compilerVersion === undefined && typeof topCompiler === "string" && /^[0-9A-Za-z.+\-]{1,64}$/.test(topCompiler)) {
+    out.compilerVersion = topCompiler;
+  }
   return out;
 }
 
-/** Parse and validate an untrusted artifact object or JSON text. */
+/**
+ * Parse and validate an untrusted artifact object or JSON text. Requires
+ * runtime bytecode; for artifacts that may carry only creation bytecode use
+ * {@link parseArtifactSource}.
+ */
 export function parseArtifact(input: unknown, nameHint?: string): ParsedArtifact {
+  const parsed = parseArtifactSource(input, nameHint);
+  if ("kind" in parsed) {
+    fail(
+      `Artifact has creation bytecode but no deployedBytecode. ReleaseGuard can derive the runtime code by running the constructor ` +
+        `${constructorSignature(parsed.constructorInputs)} on local Anvil: pass the constructor arguments (CLI --candidate-args / --baseline-args), ` +
+        `or supply deployedBytecode, or compare against a deployed address.`
+    );
+  }
+  return parsed;
+}
+
+/** Parse an artifact that has runtime bytecode, or only creation bytecode. */
+export function parseArtifactSource(input: unknown, nameHint?: string): ParsedArtifact | CreationOnlyArtifact {
   const record = parseDocument(input);
   if (!Object.prototype.hasOwnProperty.call(record, "abi")) fail("Artifact is missing the abi field");
   let abi: Abi;
@@ -135,12 +160,9 @@ export function parseArtifact(input: unknown, nameHint?: string): ParsedArtifact
   } catch (error) {
     throw new ReleaseGuardError("INVALID_ARTIFACT", `Artifact ABI is invalid: ${error instanceof Error ? error.message.slice(0, 200) : "schema error"}`);
   }
-  const deployed = parseHexBytecode(record["deployedBytecode"], "deployedBytecode");
-  if (deployed === undefined || deployed.length <= 2) fail("Artifact is missing deployedBytecode");
+  const deployedRaw = parseHexBytecode(record["deployedBytecode"], "deployedBytecode");
   const creation = parseHexBytecode(record["bytecode"], "bytecode");
   const meta = parseMetadataEvmVersion(record);
-  const deployedBytes = Buffer.from(deployed.slice(2), "hex");
-  const codeHash = keccak256(deployed as `0x${string}`);
   const nameFromRecord = typeof record["contractName"] === "string"
     ? record["contractName"]
     : typeof record["name"] === "string"
@@ -166,6 +188,19 @@ export function parseArtifact(input: unknown, nameHint?: string): ParsedArtifact
   })();
   const safeName = nameHint ?? nameFromRecord ?? targetFromMetadata ?? "artifact";
   const name = /^[A-Za-z0-9_.\- ]{1,128}$/.test(safeName) ? safeName : "artifact";
+  if (deployedRaw === undefined || deployedRaw.length <= 2) {
+    if (creation === undefined || creation.length <= 2) fail("Artifact is missing deployedBytecode (and has no creation bytecode)");
+    return creationOnlyArtifact({
+      name,
+      abi: abi as unknown as readonly unknown[],
+      bytecode: creation,
+      ...(meta.evmVersion === undefined ? {} : { evmVersion: meta.evmVersion }),
+      ...(meta.compilerVersion === undefined ? {} : { compilerVersion: meta.compilerVersion })
+    });
+  }
+  const deployed = deployedRaw;
+  const deployedBytes = Buffer.from(deployed.slice(2), "hex");
+  const codeHash = keccak256(deployed as `0x${string}`);
   return {
     name,
     abi: abi as unknown as readonly unknown[],

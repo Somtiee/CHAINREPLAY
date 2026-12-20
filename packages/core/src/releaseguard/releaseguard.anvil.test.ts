@@ -20,7 +20,9 @@ import { runReleaseGuard } from "./guard.js";
 import { resolveAnvilBinary } from "../replay/anvil.js";
 import { VAULT_CONTRACT_ADDRESS, ZERO_AMOUNT_SELECTOR } from "./corpus.js";
 import type { ReleaseGuardResult } from "./types.js";
-import { TEST_SIGNER_SEED, vaultArtifactObject } from "./fixtures.js";
+import { EXPECTED_CODE_HASHES, TEST_SIGNER_SEED, vaultArtifactObject } from "./fixtures.js";
+import { parseArtifactSource } from "./artifact.js";
+import { deriveRuntimeFromCreation } from "./creation.js";
 
 function anvilAvailable(): boolean {
   const bin = resolveAnvilBinary();
@@ -312,6 +314,29 @@ describe.skipIf(skipReason !== null)("ReleaseGuard differential replay (real see
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe.skipIf(skipReason !== null)("Creation-only artifact: runtime derived on real non-forked Anvil (I-4)", () => {
+  it("reproduces the compiled runtime bytecode byte for byte, and the guard reports it", async () => {
+    const vault = vaultArtifactObject("VaultV2Fixed");
+    const expected = (vault["deployedBytecode"] as { object: string }).object.toLowerCase();
+    const creationOnly = { contractName: "VaultV2Fixed", abi: vault["abi"], bytecode: (vault["bytecode"] as { object: string }).object, evmVersion: "paris" };
+    const parsed = parseArtifactSource(creationOnly);
+    expect("kind" in parsed).toBe(true);
+    if (!("kind" in parsed)) return;
+    const derived = await deriveRuntimeFromCreation(parsed, []);
+    expect(derived.runtimeCode).toBe(expected);
+
+    const result = await runReleaseGuard(
+      { candidate: creationOnly, baseline: { kind: "artifact", artifact: vault }, includeVaultScenario: false, policy: { requireReplay: false }, generatedAt },
+      {}
+    );
+    logResult("creation-only VaultV2Fixed vs VaultV2Fixed", result);
+    expect(result.report.subject.candidate.codeHash).toBe(EXPECTED_CODE_HASHES.VaultV2Fixed);
+    expect(result.report.subject.candidate.creationCodeHash).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(result.warnings.some((text) => text.includes("had no deployedBytecode"))).toBe(true);
+    expect(result.diff).toEqual([]);
   });
 });
 

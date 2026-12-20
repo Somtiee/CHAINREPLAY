@@ -1,6 +1,26 @@
 # CHAINREPLAY handoff
 
-## Latest: external ecosystem compatibility test (2026-12-20)
+## Latest: fixes I-1, I-2, I-4 from the external test (2026-12-20)
+
+**Scope:** product fixes for three issues from the external test, at the owner's request. Nothing deployed or sent; no wallet connected. Not pushed.
+
+- **I-1, web Inspect decoding:**
+  - The Decoded tab has an ABI panel (paste or `.json` file). It posts to the new `POST /v1/tx/:hash/inspect`; the ABI is used for that request only and not stored.
+  - Built-in standard signatures (ERC-20/721/1155, WETH9, Ownable, EIP-6093) decode known selectors and events when no ABI is known. They are always labelled "standard X", never presented as the contract's own ABI.
+  - Code: `packages/core/src/decoder/standard-abis.ts` and `decode.ts`.
+- **I-2, contract creation:** creation txs decode as `{kind:"creation", initCodeBytes, contractAddress}` (web, API and CLI), never as a selector.
+- **I-4, creation-only artifacts:**
+  - ReleaseGuard accepts the ME SDK artifact format (`abi` + creation `bytecode`). It derives the runtime code by running the constructor on a local non-forked Anvil with `--candidate-args` / `--baseline-args`.
+  - The report records `creationCodeHash` and a warning that the code was derived, not read from a deployment.
+  - Constructor arguments are never guessed.
+  - Code: `packages/core/src/releaseguard/creation.ts`.
+- **Checks:** `pnpm typecheck` exit 0; `pnpm test` 266 passed, 8 skipped; `pnpm contracts:check` and `pnpm build` passed; `ui-check` 117 checks and 5 interactions, 0 failures (run with screenshots off).
+- **Live re-check:** [EXTERNAL_CONTRACT_TEST_REPORT.md](EXTERNAL_CONTRACT_TEST_REPORT.md) section 7; evidence in `artifacts/external-contract-tests/fixes/`.
+- **Still open:** I-3 (web ReleaseGuard upload), I-5 (skipped replay shown as PASS), I-6, I-7.
+
+---
+
+## Earlier: external ecosystem compatibility test (2026-12-20)
 
 **Scope:** testing and evidence only. No product code changed, nothing was deployed or sent, and no wallet was connected.
 

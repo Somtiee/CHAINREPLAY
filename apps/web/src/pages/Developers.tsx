@@ -58,6 +58,7 @@ const COMMANDS: { title: string; body: string; code: string }[] = [
 
 const ENDPOINTS: { method: string; path: string; body: string }[] = [
   { method: "GET", path: "/v1/tx/:hash?recorded=0|1", body: "Tier-A inspection with decoding" },
+  { method: "POST", path: "/v1/tx/:hash/inspect", body: "Inspect with your ABI { abi, abiAddress? }, not stored" },
   { method: "GET", path: "/v1/tx/:hash/trace", body: "Call tree: TraceTx (B) or local fallback (C)" },
   { method: "POST", path: "/v1/replays", body: "Fork replay and comparison { hash }" },
   { method: "GET", path: "/v1/capsules", body: "List stored capsules" },

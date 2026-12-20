@@ -109,6 +109,12 @@ export interface InspectionDeps {
   readonly cache?: DiskCacheStats;
   /** Probe the parent block with eth_call to recover revert data (approximate). Default true. */
   readonly attemptParentRevertProbe?: boolean;
+  /**
+   * Fall back to built-in standard interface signatures (ERC-20/721/1155,
+   * WETH9, Ownable, EIP-6093 errors) when the registry has no match. Results
+   * decoded this way carry a `standard` label. Default true.
+   */
+  readonly standardInterfaces?: boolean;
 }
 
 const LEGACY_EXPLANATION =
@@ -242,11 +248,22 @@ export async function inspectTransaction(hashInput: string, deps: InspectionDeps
 
   const logs = receipt?.logs ?? [];
   let decoded: DecodedSummary | null = null;
-  if (deps.registry !== undefined) {
+  const standard = deps.standardInterfaces !== false;
+  if (deps.registry !== undefined || standard) {
+    const createdAddress = receipt?.contractAddress ?? null;
+    const abiTarget = tx.to ?? createdAddress;
     const abiRegisteredForAddress =
-      tx.to !== null && deps.registry.entries().some((entry) => entry.address === tx.to?.toLowerCase());
-    const calldata = decodeCalldata(tx.input, deps.registry, tx.to === null ? {} : { address: tx.to });
-    const events = decodeLogs(logs, deps.registry);
+      deps.registry !== undefined && abiTarget !== null && deps.registry.entries().some((entry) => entry.address === abiTarget.toLowerCase());
+    // A contract creation has no function selector: its input is init code.
+    const calldata: DecodedCalldata =
+      tx.to === null
+        ? {
+            kind: "creation",
+            initCodeBytes: Math.max(0, (tx.input.length - 2) / 2),
+            contractAddress: createdAddress === null ? null : createdAddress.toLowerCase()
+          }
+        : decodeCalldata(tx.input, deps.registry, { address: tx.to, standard });
+    const events = decodeLogs(logs, deps.registry, { standard });
     let revert: DecodedRevert | null = null;
     let revertSource: DecodedSummary["revertSource"] = null;
     let revertApproximate = false;
@@ -273,7 +290,7 @@ export async function inspectTransaction(hashInput: string, deps: InspectionDeps
           };
         } catch (error) {
           if (error instanceof CallRevertedError && error.revertData !== undefined) {
-            revert = decodeRevert(error.revertData, deps.registry, { address: tx.to });
+            revert = decodeRevert(error.revertData, deps.registry, { address: tx.to, standard });
             revertSource = "parent-state-eth-call";
             revertApproximate = true;
           } else {
@@ -303,11 +320,14 @@ export async function inspectTransaction(hashInput: string, deps: InspectionDeps
       revertApproximate,
       abiRegisteredForAddress
     };
-  } else if (tx.input !== "0x") {
+  }
+  if (deps.registry === undefined && tx.input !== "0x" && tx.to !== null) {
     issues.push({
       code: "ABI_NOT_SUPPLIED",
       severity: "info",
-      message: "No ABI registry was supplied; calldata, events and revert data were not decoded"
+      message: standard
+        ? "No ABI was supplied; only built-in standard interface signatures were tried, and anything they match is labelled as standard"
+        : "No ABI registry was supplied; calldata, events and revert data were not decoded"
     });
   }
 

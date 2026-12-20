@@ -1,0 +1,40 @@
+URL: http://127.0.0.1:8797/inspect/0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009
+Captured: 2026-12-20T14:11:13.377Z
+
+INSPECT · TIER A
+Transaction
+Transaction hash
+Inspect
+Recorded fixtures only (no network)
+Example: revert
+Example: success
+Overview
+Decoded
+Call tree
+Logs1
+Decode with the contract's ABI
+your ABI applied · 0x21ef3f…a02a
+Calldata
+contribute(uint256)
+selector 0xc1cbbca7
+circleId
+uint256
+0
+Revert data
+Did not revert
+The receipt status is success.
+Events
+Contributed
+log 0
+circleId
+uint256
+0
+member
+address
+0xF0eb8A…19a5
+round
+uint256
+1
+amount
+uint256
+10000000000000000

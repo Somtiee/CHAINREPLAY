@@ -270,6 +270,32 @@ describe("guard command", () => {
     expect(missingFile.err.join("\n")).toContain("not found");
   });
 
+  it("passes --candidate-args / --baseline-args (inline JSON or a file) to ReleaseGuard", async () => {
+    const dir = tempDir();
+    const { baseline, candidate } = writeArtifacts(dir);
+    const argsFile = join(dir, "args.json");
+    writeFileSync(argsFile, JSON.stringify(["Base", "BSE", 18, "1"]));
+    let seen: { candidateConstructorArgs?: unknown; baseline?: { constructorArgs?: unknown } } = {};
+    const { io } = captureIO();
+    const code = await runGuardCommand(
+      ["--baseline", baseline, "--baseline-args", argsFile, "--candidate", candidate, "--candidate-args", '["Demo","DMO",18,"1000"]'],
+      io,
+      { runGuard: (async (input: typeof seen) => { seen = input; return sampleResult("PASS"); }) as never }
+    );
+    expect(code).toBe(0);
+    expect(seen.candidateConstructorArgs).toEqual(["Demo", "DMO", 18, "1000"]);
+    expect(seen.baseline?.constructorArgs).toEqual(["Base", "BSE", 18, "1"]);
+
+    const bad = captureIO();
+    expect(await runCli(["guard", "--baseline", baseline, "--candidate", candidate, "--candidate-args", "[not json"], bad.io)).toBe(2);
+    expect(bad.err.join("\n")).toContain("--candidate-args is not valid JSON");
+    const notArray = join(dir, "obj.json");
+    writeFileSync(notArray, JSON.stringify({ name: "x" }));
+    const obj = captureIO();
+    expect(await runCli(["guard", "--baseline", baseline, "--candidate", candidate, "--candidate-args", notArray], obj.io)).toBe(2);
+    expect(obj.err.join("\n")).toContain("must be a JSON array");
+  });
+
   it("passes an address baseline with --baseline-code", async () => {
     const dir = tempDir();
     const { candidate } = writeArtifacts(dir);

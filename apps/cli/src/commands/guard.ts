@@ -46,6 +46,14 @@ Options:
   --baseline-address <0x>  Treat the baseline as a deployed contract address
   --baseline-code <0x>     Runtime bytecode for an address baseline
                            (e.g. output of 'cast code <address> --rpc-url <url>')
+  --candidate-args <json|file>
+                           Constructor arguments as a JSON array, inline or in a
+                           .json file. Needed when the candidate artifact has only
+                           creation bytecode (e.g. ME SDK artifacts): its runtime
+                           code is then derived by running the constructor on a
+                           local, non-forked Anvil. Large integers as strings.
+  --baseline-args <json|file>
+                           The same for a creation-only baseline artifact
   --policy <file.json>     Policy overrides (ReleaseGuardPolicy fields)
   --signing-key <pem>      Ed25519 attestation key (default .secrets/ or env)
   --report-out <file>      Write the signed gzip report (*.rguard.json.gz)
@@ -63,6 +71,24 @@ Options:
 export interface GuardCommandDeps {
   /** Test seam: override the ReleaseGuard runner. */
   readonly runGuard?: typeof runReleaseGuard;
+}
+
+/** Constructor arguments: an inline JSON array (Windows cmd: "[\"Demo\",\"DMO\",18,\"1000\"]") or a path to a .json file holding one. */
+function readConstructorArgs(io: CliIO, value: string | undefined, flag: string): unknown[] | undefined {
+  if (value === undefined) return undefined;
+  const text = value.trim();
+  const parsedValue = text.startsWith("[") ? parseInlineJson(text, flag) : readJsonFile(io, text, 64 * 1024, `--${flag} file`);
+  if (!Array.isArray(parsedValue)) throw new CliError(2, `--${flag} must be a JSON array with one value per constructor input.`);
+  return parsedValue;
+}
+
+function parseInlineJson(text: string, flag: string): unknown {
+  if (text.length > 64 * 1024) throw new CliError(2, `--${flag} is longer than 64 KB; put it in a file.`);
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new CliError(2, `--${flag} is not valid JSON. In Windows cmd escape inner quotes as \\" or pass a .json file path.`);
+  }
 }
 
 function readJsonFile(io: CliIO, path: string, maxBytes: number, label: string): unknown {
@@ -114,7 +140,9 @@ export async function runGuardCommand(argv: readonly string[], io: CliIO, deps: 
         "baseline",
         "baseline-address",
         "baseline-code",
+        "baseline-args",
         "candidate",
+        "candidate-args",
         "policy",
         "signing-key",
         "report-out",
@@ -150,8 +178,14 @@ export async function runGuardCommand(argv: readonly string[], io: CliIO, deps: 
     }
     baseline = { kind: "address", address: baselineAddress.toLowerCase(), code };
   } else {
-    baseline = { kind: "artifact", artifact: readJsonFile(io, baselineArg as string, MAX_ARTIFACT_FILE_BYTES, "Baseline artifact") };
+    const baselineArgs = readConstructorArgs(io, oneValue(parsed, "baseline-args"), "baseline-args");
+    baseline = {
+      kind: "artifact",
+      artifact: readJsonFile(io, baselineArg as string, MAX_ARTIFACT_FILE_BYTES, "Baseline artifact"),
+      ...(baselineArgs === undefined ? {} : { constructorArgs: baselineArgs })
+    };
   }
+  const candidateArgs = readConstructorArgs(io, oneValue(parsed, "candidate-args"), "candidate-args");
 
   const policyPath = oneValue(parsed, "policy");
   let policy: Record<string, unknown> | undefined;
@@ -201,6 +235,7 @@ export async function runGuardCommand(argv: readonly string[], io: CliIO, deps: 
   try {
     result = await run({
       candidate,
+      ...(candidateArgs === undefined ? {} : { candidateConstructorArgs: candidateArgs }),
       baseline,
       ...(Object.keys(effectivePolicy).length === 0 ? {} : { policy: effectivePolicy as never }),
       ...(signer === undefined ? {} : { signer }),

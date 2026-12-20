@@ -27,6 +27,17 @@ const bytes32Schema = z.string().regex(/^0x[0-9a-f]{64}$/, "expected lowercase 0
 
 const replayBodySchema = z.object({ hash: z.string().regex(/^0x[0-9a-fA-F]{64}$/) }).strict();
 
+/** The ABI document itself is capped at 1 MB by the core validator; JSON escaping can add overhead. */
+const INSPECT_ABI_BODY_LIMIT = 2 * 1024 * 1024;
+const inspectAbiBodySchema = z
+  .object({
+    recorded: z.boolean().optional(),
+    /** ABI array, artifact object with an `abi` field, or either as JSON text. Validated strictly in core. */
+    abi: z.union([z.array(z.unknown()), z.record(z.string(), z.unknown()), z.string().max(2 * 1024 * 1024)]),
+    abiAddress: z.string().regex(/^0x[0-9a-fA-F]{40}$/, "expected a 0x-prefixed 20-byte address").optional()
+  })
+  .strict();
+
 const capsuleCreateSchema = z
   .object({
     txHash: z.string().regex(/^0x[0-9a-fA-F]{64}$/),
@@ -50,7 +61,10 @@ const guardRunSchema = z
     baseline: guardArtifactRefSchema,
     candidate: guardArtifactRefSchema,
     policy: z.record(z.string(), z.unknown()).optional(),
-    timeoutMs: z.number().int().min(1_000).max(600_000).optional()
+    timeoutMs: z.number().int().min(1_000).max(600_000).optional(),
+    /** Constructor arguments for creation-only artifacts (runtime code derived on local Anvil). */
+    baselineConstructorArgs: z.array(z.unknown()).max(64).optional(),
+    candidateConstructorArgs: z.array(z.unknown()).max(64).optional()
   })
   .strict();
 
@@ -142,6 +156,33 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     const query = request.query as Record<string, string | undefined>;
     const recorded = query["recorded"] === "1" || query["recorded"] === "true";
     const result = (await services.inspect(hash, { recorded })) as { ok?: boolean; error?: { kind: string; message: string } };
+    if (result.ok === false && result.error !== undefined) {
+      const status = result.error.kind === "invalid_input" ? 400 : result.error.kind === "not_found" ? 404 : 502;
+      sendError(reply, status, result.error.kind === "not_found" ? "NOT_FOUND" : result.error.kind === "invalid_input" ? "INVALID_INPUT" : "UPSTREAM_ERROR", result.error.message);
+      return;
+    }
+    return inspectionPayload(result as never);
+  });
+
+  // Same inspection with a caller-supplied ABI (or artifact) for this request only.
+  app.post("/v1/tx/:hash/inspect", { bodyLimit: INSPECT_ABI_BODY_LIMIT }, async (request: FastifyRequest, reply: FastifyReply) => {
+    const { hash: raw } = parseOrThrow(hashParamSchema, request.params);
+    const hash = normalizeHash(raw);
+    if (hash === null) throw apiError(400, "INVALID_INPUT", "Invalid transaction hash.");
+    const body = parseOrThrow(inspectAbiBodySchema, request.body);
+    let result: { ok?: boolean; error?: { kind: string; message: string } };
+    try {
+      result = (await services.inspect(hash, {
+        recorded: body.recorded === true,
+        abi: body.abi,
+        ...(body.abiAddress === undefined ? {} : { abiAddress: body.abiAddress.toLowerCase() })
+      })) as { ok?: boolean; error?: { kind: string; message: string } };
+    } catch (error) {
+      if ((error as { code?: unknown }).code === "ABI_INVALID") {
+        throw apiError(400, "ABI_INVALID", error instanceof Error ? error.message.slice(0, 300) : "Invalid ABI.");
+      }
+      throw error;
+    }
     if (result.ok === false && result.error !== undefined) {
       const status = result.error.kind === "invalid_input" ? 400 : result.error.kind === "not_found" ? 404 : 502;
       sendError(reply, status, result.error.kind === "not_found" ? "NOT_FOUND" : result.error.kind === "invalid_input" ? "INVALID_INPUT" : "UPSTREAM_ERROR", result.error.message);
@@ -327,8 +368,13 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     const candidateArtifact = artifactFromRef(body.candidate, cwd);
     try {
       const result = await services.runGuard({
-        baseline: { kind: "artifact", artifact: baselineArtifact },
+        baseline: {
+          kind: "artifact",
+          artifact: baselineArtifact,
+          ...(body.baselineConstructorArgs === undefined ? {} : { constructorArgs: body.baselineConstructorArgs })
+        },
         candidate: candidateArtifact,
+        ...(body.candidateConstructorArgs === undefined ? {} : { candidateConstructorArgs: body.candidateConstructorArgs }),
         ...(body.policy === undefined ? {} : { policy: body.policy }),
         ...(body.timeoutMs === undefined ? {} : { timeoutMs: body.timeoutMs })
       });

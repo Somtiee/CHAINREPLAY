@@ -80,19 +80,21 @@ export interface DecodedValue {
   value: unknown;
 }
 
+/** `standard` is set only when a built-in standard signature (e.g. "ERC-20") decoded the value, not the contract's own ABI. */
 export type DecodedCalldata =
-  | { kind: "function"; selector: string; name: string; signature: string; args: DecodedValue[] }
+  | { kind: "function"; selector: string; name: string; signature: string; args: DecodedValue[]; standard?: string }
   | { kind: "unknown"; selector: string | null; reason: string }
-  | { kind: "empty"; reason: string };
+  | { kind: "empty"; reason: string }
+  | { kind: "creation"; initCodeBytes: number; contractAddress: string | null };
 
 export type DecodedLog =
-  | { kind: "event"; address: string; topic0: string; logIndex: number | null; eventName: string; signature: string; args: DecodedValue[] }
+  | { kind: "event"; address: string; topic0: string; logIndex: number | null; eventName: string; signature: string; args: DecodedValue[]; standard?: string }
   | { kind: "unknown"; address: string; topic0: string | null; logIndex: number | null; reason: string };
 
 export type DecodedRevert =
   | { kind: "error-string"; message: string; signature: string }
   | { kind: "panic"; code: number; codeHex: string; description: string; signature: string }
-  | { kind: "custom"; selector: string; name: string; signature: string; args: DecodedValue[] }
+  | { kind: "custom"; selector: string; name: string; signature: string; args: DecodedValue[]; standard?: string }
   | { kind: "unknown"; selector: string | null; data: string; reason: string }
   | { kind: "none"; reason: string };
 
@@ -363,6 +365,12 @@ export interface NetworkHealthResponse {
 export const api = {
   meta: () => request<ApiMeta>("/v1/meta"),
   inspect: (hash: string, recorded: boolean) => request<InspectResponse>(`/v1/tx/${hash}?recorded=${recorded ? "1" : "0"}`),
+  /** Inspect with a caller-supplied ABI or artifact JSON text, used for this request only (never stored). */
+  inspectWithAbi: (hash: string, recorded: boolean, abiText: string, abiAddress: string | null) =>
+    request<InspectResponse>(`/v1/tx/${hash}/inspect`, {
+      method: "POST",
+      body: JSON.stringify({ recorded, abi: abiText, ...(abiAddress === null ? {} : { abiAddress }) })
+    }),
   trace: (hash: string) => request<TraceResponse>(`/v1/tx/${hash}/trace`),
   replay: (hash: string) => request<ReplayResponse>("/v1/replays", { method: "POST", body: JSON.stringify({ hash }) }),
   capsules: () => request<{ capsules: CapsuleSummary[] }>("/v1/capsules"),

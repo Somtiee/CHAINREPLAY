@@ -1,0 +1,30 @@
+[
+ {
+  "id": "m1",
+  "title": "Decoded tab with ABI panel at 390 px",
+  "steps": [
+   {
+    "nav": "/inspect/0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2"
+   },
+   {
+    "waitText": [
+     "Executed successfully",
+     "failed"
+    ],
+    "timeout": 90000
+   },
+   {
+    "click": "Decoded"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "JSON.stringify({scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth})"
+   },
+   {
+    "shot": "fix-I1-s4-decoded-390"
+   }
+  ]
+ }
+]

@@ -1,0 +1,18 @@
+> node apps/cli/dist/index.js inspect 0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706
+Tier A | LIVE | live | tx 0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706
+  from:    0x43eef80bb4ac4d5157863e666ff49e822b1ec7b9
+  to:      (contract creation)
+  value:   0 wei
+  nonce:   0  gas limit: 2866099  type: eip1559
+  input:   0x6080604052348015600f57600080fd5b506133228061001f6000396000f3fe6080604052... (13121 bytes)
+  block:   5502685  txIndex: 0  hash: 0x253500d9dc206a981f35718463da09ee2b02894bb4227d1a1f02341510f41604
+  block time: 1795575717  miner: 0x2d1600f4b4d06f376eb5f51d48ef97d84dddb5b2
+  status:  SUCCESS  gasUsed: 2866099  logs: 0  type: eip1559
+  cosmos:  found  hash C86696D84A2E5A5F5A3088A049B2666F4E11F9A2D8423571ECAC9BF16C8C1000  height 5502685
+  evidence sources:
+    - evm-rpc: LIVE https://beta-hub-8545.explorer-testnet.me (ep_4eaf2186e875e078), http://118.175.0.249:8545 (ep_8cf6a6292787b55e)
+    - hub-rest: LIVE https://beta-hub-1317.explorer-testnet.me (ep_005e58b93b4b5fdd)
+  decoded calldata: contract creation (13121 bytes of init code) -> 0xbc6a84934ed39ab96259022ac80d18c4b3d143cc
+  events: (none)
+  tier: A  status: complete  inspectedAt: 2026-12-20T14:07:19.547Z
+exit=0

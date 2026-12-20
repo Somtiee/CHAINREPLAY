@@ -63,6 +63,7 @@ Every response carries a strict CSP (`default-src 'self'`, `script-src 'self'`).
 | GET | `/healthz` | Liveness |
 | GET | `/v1/meta` | Chain 400 metadata, deployed contract addresses (from `docs/RUN_RECORDS.md`), wallet chain config, ABIs |
 | GET | `/v1/tx/:hash?recorded=0\|1` | Tier-A inspection (`recorded=1` uses recorded fixtures, labelled RECORDED) |
+| POST | `/v1/tx/:hash/inspect` `{abi, abiAddress?, recorded?}` | Same inspection, decoded with a caller-supplied ABI or Foundry/Hardhat artifact (2 MB cap) for this request only; nothing is stored. Invalid ABI → 400 `ABI_INVALID` |
 | GET | `/v1/tx/:hash/trace` | Call tree: tier B via TraceTx `callTracer`, falling back to tier C local fork trace; cached under `data/traces/` |
 | POST | `/v1/replays` `{hash}` | Fork replay (tier C); result stored under `data/replays/<hash>.json` |
 | GET | `/v1/replays/:hash` | Last stored replay result |

@@ -333,6 +333,41 @@ describe("default services decode tier-A inspection offline (recorded fixtures)"
     expect(result.inspection.decoded?.revertApproximate).toBe(true);
   });
 
+  it("POST /v1/tx/:hash/inspect decodes with a caller-supplied ABI for that request only", async () => {
+    const { createDefaultServices } = await import("./services.js");
+    const app = await buildApp({ config: testConfig(), services: createDefaultServices(testConfig()), serveWeb: false });
+    const url = "/v1/tx/0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34/inspect";
+    const abi = JSON.stringify([{ type: "function", name: "withdraw", stateMutability: "nonpayable", inputs: [{ name: "amountWei", type: "uint256" }], outputs: [] }]);
+    try {
+      const res = await app.inject({ method: "POST", url, payload: { recorded: true, abi, abiAddress: "0xf9Ac164420c6aCD08C921b68E1b1DE715023aFCc" } });
+      expect(res.statusCode).toBe(200);
+      const body = res.json() as { ok: boolean; inspection: { decoded: { abiRegisteredForAddress: boolean; calldata: { kind: string; standard?: string; args?: { name: string; value: unknown }[] } } } };
+      expect(body.ok).toBe(true);
+      // The supplied ABI wins over the built-in one for the same address (its argument name proves which was used).
+      expect(body.inspection.decoded.calldata.args?.[0]).toMatchObject({ name: "amountWei", value: "0" });
+      expect(body.inspection.decoded.calldata.standard).toBeUndefined();
+      expect(body.inspection.decoded.abiRegisteredForAddress).toBe(true);
+
+      // Not stored: a plain GET afterwards decodes with the built-in ABI again.
+      const plain = await app.inject({ method: "GET", url: "/v1/tx/0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34?recorded=1" });
+      expect((plain.json() as { inspection: { decoded: { calldata: { args: { name: string }[] } } } }).inspection.decoded.calldata.args[0]?.name).toBe("amount");
+
+      const invalid = await app.inject({ method: "POST", url, payload: { recorded: true, abi: '[{"type":"function","name":"x","inputs":[{"name":"a","type":"uint256;"}]}]' } });
+      expect(invalid.statusCode).toBe(400);
+      expect((invalid.json() as { error: { code: string } }).error.code).toBe("ABI_INVALID");
+      const notJson = await app.inject({ method: "POST", url, payload: { abi: "{not json" } });
+      expect((notJson.json() as { error: { code: string } }).error.code).toBe("ABI_INVALID");
+      const badAddress = await app.inject({ method: "POST", url, payload: { abi, abiAddress: "0x123" } });
+      expect(badAddress.statusCode).toBe(400);
+      const missing = await app.inject({ method: "POST", url, payload: { recorded: true } });
+      expect(missing.statusCode).toBe(400);
+      const extra = await app.inject({ method: "POST", url, payload: { abi, extra: 1 } });
+      expect(extra.statusCode).toBe(400);
+    } finally {
+      await app.close();
+    }
+  });
+
   it("still returns the tier-A record without decoding when the ABI does not match the target", async () => {
     const { createDefaultServices } = await import("./services.js");
     const services = createDefaultServices(testConfig());

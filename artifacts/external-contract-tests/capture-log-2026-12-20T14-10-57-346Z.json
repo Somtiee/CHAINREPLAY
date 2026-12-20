@@ -1,0 +1,65 @@
+{
+  "base": "http://127.0.0.1:8797",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "consoleErrors": [],
+  "log": [
+    {
+      "flow": "m1",
+      "step": {
+        "nav": "/inspect/0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2"
+      },
+      "ok": true,
+      "ms": 2503,
+      "note": ""
+    },
+    {
+      "flow": "m1",
+      "step": {
+        "waitText": [
+          "Executed successfully",
+          "failed"
+        ],
+        "timeout": 90000
+      },
+      "ok": true,
+      "ms": 314,
+      "note": "found \"Executed successfully\""
+    },
+    {
+      "flow": "m1",
+      "step": {
+        "click": "Decoded"
+      },
+      "ok": true,
+      "ms": 421,
+      "note": ""
+    },
+    {
+      "flow": "m1",
+      "step": {
+        "wait": 800
+      },
+      "ok": true,
+      "ms": 817,
+      "note": ""
+    },
+    {
+      "flow": "m1",
+      "step": {
+        "eval": "JSON.stringify({scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth})"
+      },
+      "ok": true,
+      "ms": 1,
+      "note": "\"{\\\"scrollWidth\\\":390,\\\"clientWidth\\\":390}\""
+    },
+    {
+      "flow": "m1",
+      "step": {
+        "shot": "fix-I1-s4-decoded-390"
+      },
+      "ok": true,
+      "ms": 135,
+      "note": "fix-I1-s4-decoded-390.png 390x1893"
+    }
+  ]
+}

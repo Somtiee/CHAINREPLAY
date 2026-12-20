@@ -1,0 +1,13 @@
+> node apps/cli/dist/index.js guard --baseline artifacts/external-contract-tests/releaseguard/sdk-react-demo-ERC20Token.artifact.json --baseline-args artifacts/external-contract-tests/fixes/sdk-erc20-args.json --candidate artifacts/external-contract-tests/releaseguard/sdk-react-demo-ERC20Token.artifact.json --candidate-args ["Other","OTH",6,"5"] --no-replay --allow-no-replay --report-out artifacts/external-contract-tests/fixes/sdk-erc20-derived.rguard.json.gz
+ReleaseGuard verdict: PASS (code 0, exit 0)
+  reportHash: sha256:533e00c51b81636f6a6599695d8da37a13df89d8687a8d3ce9d4df6179d5ae9f
+  signature: ed25519 ed25519:b3bcf29a5c0b6a00
+  checks:
+    - me-compatibility: PASS [static-analysis]
+    - abi-diff: PASS [static-analysis]
+    - differential-replay: PASS [D]
+  replay cases (tier D):
+  warnings:
+    - Candidate "ERC20Token" had no deployedBytecode. Its runtime code was derived by running its creation bytecode (0x8b39bdecba3512bde339068e673adad01d9eeafcba1549ca753e6685aa13289c) on a local non-forked Anvil (chain 400, london) with constructor arguments (string name_, string symbol_, uint8 decimals_, uint256 initialSupply) = ["Other","OTH",6,"5"]. It was not read from a deployment.
+    - Baseline "ERC20Token" had no deployedBytecode. Its runtime code was derived by running its creation bytecode (0x8b39bdecba3512bde339068e673adad01d9eeafcba1549ca753e6685aa13289c) on a local non-forked Anvil (chain 400, london) with constructor arguments (string name_, string symbol_, uint8 decimals_, uint256 initialSupply) = ["Demo Token","DEMO",18,"1000000000000000000000000"]. It was not read from a deployment.
+exit=0

@@ -1,0 +1,21 @@
+Re-check after fixes I-1/I-2 (GET /v1/tx/:hash, live, local server 127.0.0.1:8797), 2026-12-20T14:07:01.454Z
+s4 0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2 HTTP 200
+  calldata: deposit() [standard WETH9]
+  events: Transfer(address,address,uint256) [standard ERC-20]; Deposit(address,uint256) [standard WETH9]
+s5 0xc03d68c04137e3219850a6a0c9619207107da14ffa7684ae80afb82fcd9cc493 HTTP 200
+  calldata: creation 3119B -> 0x66b0f06a3960f31b0c6a7132917ff12cd6e37eb2
+  events: OwnershipTransferred(address,address) [standard Ownable (EIP-173)]
+s6 0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706 HTTP 200
+  calldata: creation 13121B -> 0xbc6a84934ed39ab96259022ac80d18c4b3d143cc
+  events: (none)
+s1 0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c HTTP 200
+  calldata: unknown 0x9fc1d0e7
+  events: Transfer(address,address,uint256) [standard ERC-20]
+s7 0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2 HTTP 200
+  calldata: unknown 0x98856778
+  events: UNKNOWN(0x40e9cecb); Transfer(address,address,uint256) [standard ERC-20]; Transfer(address,address,uint256) [standard ERC-20]; UNKNOWN(0xa97facdb)
+s2 0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009 POST with AjoCircle ABI HTTP 200
+  calldata: contribute(uint256)
+  events: Contributed(uint256,address,uint256,uint256)
+  args: [["circleId","0"]]  abiRegisteredForAddress=true
+  event args: [["circleId","0"],["member","0xF0eb8Af75d07ef16b112fA22D4AD58155fFF19a5"],["round","1"],["amount","10000000000000000"]]

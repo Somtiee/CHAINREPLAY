@@ -402,6 +402,12 @@ export interface ReleaseGuardResult {
 export interface ReleaseGuardInput {
   /** Candidate artifact JSON object or JSON text (untrusted). */
   readonly candidate: unknown;
+  /**
+   * Constructor arguments (JSON values, one per constructor input) used when the
+   * candidate artifact has only creation bytecode: the runtime code is then
+   * derived by running the constructor on a local non-forked Anvil.
+   */
+  readonly candidateConstructorArgs?: readonly unknown[];
   /** Baseline artifact JSON/text or an address on ME chain 400. */
   readonly baseline: ReleaseBaselineInput;
   readonly policy?: ReleaseGuardPolicyInput;
@@ -433,5 +439,5 @@ export interface ReleaseGuardInput {
 }
 
 export type ReleaseBaselineInput =
-  | { readonly kind: "artifact"; readonly name?: string; readonly artifact: unknown }
+  | { readonly kind: "artifact"; readonly name?: string; readonly artifact: unknown; readonly constructorArgs?: readonly unknown[] }
   | { readonly kind: "address"; readonly address: string; readonly code: string; readonly name?: string };

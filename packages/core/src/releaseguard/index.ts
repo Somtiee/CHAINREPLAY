@@ -8,6 +8,7 @@
 export * from "./errors.js";
 export * from "./types.js";
 export * from "./artifact.js";
+export * from "./creation.js";
 export * from "./bytecode.js";
 export * from "./abi-diff.js";
 export * from "./corpus.js";

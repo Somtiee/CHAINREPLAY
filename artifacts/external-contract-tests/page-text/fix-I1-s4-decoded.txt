@@ -1,0 +1,52 @@
+URL: http://127.0.0.1:8797/inspect/0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2
+Captured: 2026-12-20T14:10:28.105Z
+
+INSPECT · TIER A
+Transaction
+Transaction hash
+Inspect
+Recorded fixtures only (no network)
+Example: revert
+Example: success
+Overview
+Decoded
+Call tree
+Logs2
+Decode with the contract's ABI
+
+Paste an ABI array or a Foundry / Hardhat artifact, or choose a .json file. It is sent to your local CHAINREPLAY server for this request only and is not stored.
+
+ABI or artifact JSON
+Or a JSON file
+Contract address the ABI belongs to
+Decode
+Calldata
+no ABI for this address
+deposit()
+selector 0xd0e30db0
+standard WETH9
+Revert data
+Did not revert
+The receipt status is success.
+Events
+Transfer
+standard ERC-20
+log 0
+from
+address
+0x000000…0000
+to
+address
+0xaa4750…10c0
+value
+uint256
+500000000000000000
+Deposit
+standard WETH9
+log 1
+dst
+address
+0xaa4750…10c0
+wad
+uint256
+500000000000000000

@@ -1,0 +1,76 @@
+URL: http://127.0.0.1:8797/inspect/0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2
+Captured: 2026-12-20T14:10:26.628Z
+
+INSPECT · TIER A
+Transaction
+Transaction hash
+Inspect
+Recorded fixtures only (no network)
+Example: revert
+Example: success
+Overview
+Decoded
+Call tree
+Logs2
+Success
+Transaction 0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2
+0xffcbd769df…4da9f9b2
+Tier A
+LIVE
+Executed successfully
+deposit completed and emitted 2 events.
+FUNCTION
+deposit()
+deposit() · standard WETH9 signature
+GAS USED / LIMIT
+68,951 / 68,951
+VALUE
+0.5 MEC
+nonce 12
+BLOCK
+#5,543,394
+2026-11-27 10:39:56 UTC
+Replay on local fork
+Create capsule
+View on ME explorer
+Transaction details
+From
+0xaa47500f…d510c0
+To
+0x73bc53fb…81893e
+Block
+#5,543,394
+index 0
+Block hash
+0x2d0ae4fc…a3d923
+Type
+eip1559
+Gas price
+8 wei
+Cosmos tx
+829C0E9495…5BF825
+height 5,543,394
+Events
+2 emitted
+Transfer
+standard ERC-20
+log 0
+from
+address
+0x000000…0000
+to
+address
+0xaa4750…10c0
+value
+uint256
+500000000000000000
+Deposit
+standard WETH9
+log 1
+dst
+address
+0xaa4750…10c0
+wad
+uint256
+500000000000000000
+Evidence sources

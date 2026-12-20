@@ -40,6 +40,10 @@ decoded calldata/events/revert (with `--abi <file>` or artifact JSON), and the
 ME legacy chain-100 receipt flag. `--recorded` uses recorded fixtures only (no
 network; output is labelled RECORDED). `--no-revert-probe` skips the
 approximate parent-state `eth_call`. `--abi-address <0x>` associates an ABI.
+Without an ABI, known selectors and events from a small built-in set (ERC-20,
+ERC-721, ERC-1155, WETH9, Ownable, EIP-6093 errors) are decoded and marked
+"standard X signature, not the contract's own ABI". A contract-creation tx is
+shown as `contract creation (N bytes of init code) -> <address>`.
 
 ### replay
 
@@ -100,7 +104,11 @@ Exit codes: **PASS 0, WARN 0, FAIL 2** (non-zero on FAIL only; WARN is shown in
 the output and `verdictCode` 1 in `--json`).
 
 Options: `--baseline-address <0x> --baseline-code <hex>` for an address
-baseline, `--policy <file.json>` to override policy fields, `--signing-key`,
+baseline, `--candidate-args` / `--baseline-args <json-array|file.json>` for an
+artifact that has creation `bytecode` but no `deployedBytecode` (SDK and
+Remix exports: the constructor runs on a local non-forked Anvil to derive the
+runtime code, and the report records `creationCodeHash` and a warning saying
+so), `--policy <file.json>` to override policy fields, `--signing-key`,
 `--report-out <file.rguard.json.gz>`, `--attest-release-id <0x32> [--attestor
 <0x>]` to print `ReleaseAttestor.attest` calldata (not sent), `--no-replay`,
 `--allow-no-replay`, `--generated-at <iso>`, `--timeout-ms`, `--anvil-bin`,

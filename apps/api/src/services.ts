@@ -137,7 +137,12 @@ export class ApiErrorLike extends Error {
 
 export interface ApiServices {
   readonly config: ApiConfig;
-  inspect(hash: string, options: { readonly recorded?: boolean }): Promise<unknown>;
+  /**
+   * Tier-A inspection. `abi` is an untrusted ABI array or artifact JSON used
+   * for this request only (validated, never stored); `abiAddress` limits it to
+   * one contract address.
+   */
+  inspect(hash: string, options: { readonly recorded?: boolean; readonly abi?: unknown; readonly abiAddress?: string }): Promise<unknown>;
   trace(hash: string): Promise<TraceResult>;
   replay(hash: string): Promise<ReplayResult>;
   createCapsule(input: { readonly hash: string; readonly title: string; readonly description: string; readonly tags: readonly string[]; readonly recorded?: boolean }): Promise<CreateCapsuleOutcome>;
@@ -146,7 +151,13 @@ export interface ApiServices {
   listCapsules(): Promise<readonly CapsuleListEntry[]>;
   getCapsule(id: string): Promise<{ readonly document: CapsuleDocument; readonly verification: unknown } | null>;
   replayCapsule(id: string): Promise<unknown>;
-  runGuard(input: { readonly baseline: unknown; readonly candidate: unknown; readonly policy?: unknown; readonly timeoutMs?: number }): Promise<ReleaseGuardResult>;
+  runGuard(input: {
+    readonly baseline: unknown;
+    readonly candidate: unknown;
+    readonly candidateConstructorArgs?: readonly unknown[];
+    readonly policy?: unknown;
+    readonly timeoutMs?: number;
+  }): Promise<ReleaseGuardResult>;
   getGuardRun(id: string): Promise<ReleaseGuardResult | null>;
   listGuardRuns(): Promise<readonly GuardRunSummary[]>;
   anchorState(kind: "capsule" | "attestation", bytes32: `0x${string}`): Promise<AnchorState>;
@@ -513,10 +524,21 @@ export function createDefaultServices(config: ApiConfig, deps: ServiceDeps = {})
     inspect: async (hash, options) => {
       const clients = await clientsFor(hash, options.recorded === true);
       if (decoderRegistry === undefined) decoderRegistry = loadDecoderRegistry() ?? null;
+      let registry: AbiRegistry | null = decoderRegistry;
+      if (options.abi !== undefined) {
+        // Per-request registry: the caller's ABI first (it wins over a built-in one for the same address), then the
+        // built-in entries. Validated here and discarded after the request; nothing is stored.
+        const perRequest = new AbiRegistry();
+        perRequest.addArtifact(options.abi, { ...(options.abiAddress === undefined ? {} : { address: options.abiAddress }), name: "supplied" });
+        for (const entry of decoderRegistry?.entries() ?? []) {
+          perRequest.addAbi(entry.abi, { ...(entry.address === undefined ? {} : { address: entry.address }), ...(entry.name === undefined ? {} : { name: entry.name }) });
+        }
+        registry = perRequest;
+      }
       return inspectTransaction(hash, {
         evm: clients.evm,
         ...(clients.hub === null ? {} : { hub: clients.hub }),
-        ...(decoderRegistry === null ? {} : { registry: decoderRegistry }),
+        ...(registry === null ? {} : { registry }),
         cache: clients.cache.statsSnapshot()
       });
     },
@@ -645,6 +667,7 @@ export function createDefaultServices(config: ApiConfig, deps: ServiceDeps = {})
       const keyPath = signingKeyPath();
       const result = await runReleaseGuardCore({
         candidate: input.candidate,
+        ...(input.candidateConstructorArgs === undefined ? {} : { candidateConstructorArgs: input.candidateConstructorArgs }),
         baseline: input.baseline as never,
         ...(input.policy === undefined ? {} : { policy: input.policy as never }),
         ...(keyPath === null ? {} : { signer: { privateKey: loadAttestationKey({ path: keyPath }).privateKey } }),

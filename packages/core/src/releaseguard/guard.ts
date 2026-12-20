@@ -18,7 +18,8 @@
  */
 
 import type { KeyObject } from "node:crypto";
-import { parseArtifact, validateRuntimeBytecode } from "./artifact.js";
+import { parseArtifact, parseArtifactSource, validateRuntimeBytecode } from "./artifact.js";
+import { artifactFromDerivation, deriveRuntimeFromCreation, derivationWarning, type DerivedRuntime, type DeriveRuntimeOptions, type CreationOnlyArtifact } from "./creation.js";
 import { checkMeCompatibility } from "./bytecode.js";
 import { diffAbis } from "./abi-diff.js";
 import { buildCorpus, loadCapsuleDocuments } from "./corpus.js";
@@ -53,12 +54,39 @@ function severityToVerdict(severity: SeveritySetting): Verdict {
   return severity === "FAIL" ? "FAIL" : severity === "WARN" ? "WARN" : "PASS";
 }
 
-function parseBaseline(input: ReleaseGuardInput["baseline"]): { baseline: ReleaseBaseline; runtimeCode: string } {
+interface ResolvedArtifact {
+  readonly artifact: CandidateArtifact;
+  /** Set when the runtime code was derived from creation bytecode. */
+  readonly derived: { readonly source: CreationOnlyArtifact; readonly result: DerivedRuntime } | null;
+}
+
+/** Parse an artifact; when it has only creation bytecode, derive its runtime code on local Anvil. */
+async function resolveArtifact(
+  input: unknown,
+  nameHint: string | undefined,
+  constructorArgs: readonly unknown[] | undefined,
+  derive: (artifact: CreationOnlyArtifact, args: unknown) => Promise<DerivedRuntime>
+): Promise<ResolvedArtifact> {
+  const parsed = parseArtifactSource(input, nameHint);
+  if (!("kind" in parsed)) return { artifact: parsed, derived: null };
+  if (constructorArgs === undefined && parsed.constructorInputs.length > 0) {
+    // Never guess constructor arguments: parseArtifact throws with the constructor signature and the options.
+    parseArtifact(input, nameHint);
+  }
+  const result = await derive(parsed, constructorArgs ?? []);
+  return { artifact: artifactFromDerivation(parsed, result), derived: { source: parsed, result } };
+}
+
+async function parseBaseline(
+  input: ReleaseGuardInput["baseline"],
+  derive: (artifact: CreationOnlyArtifact, args: unknown) => Promise<DerivedRuntime>
+): Promise<{ baseline: ReleaseBaseline; runtimeCode: string; derived: ResolvedArtifact["derived"] }> {
   if (input.kind === "artifact") {
-    const artifact = parseArtifact(input.artifact, input.name);
+    const { artifact, derived } = await resolveArtifact(input.artifact, input.name, input.constructorArgs, derive);
     return {
       baseline: { kind: "artifact", name: artifact.name, artifact },
-      runtimeCode: artifact.deployedBytecode
+      runtimeCode: artifact.deployedBytecode,
+      derived
     };
   }
   if (input.kind === "address") {
@@ -75,13 +103,14 @@ function parseBaseline(input: ReleaseGuardInput["baseline"]): { baseline: Releas
         address,
         chainId: 400
       },
-      runtimeCode: code
+      runtimeCode: code,
+      derived: null
     };
   }
   throw new ReleaseGuardError("INVALID_INPUT", "Baseline must be an artifact or an address with code");
 }
 
-function subjectOf(candidate: CandidateArtifact, baseline: ReleaseBaseline): ReportSubject {
+function subjectOf(candidate: CandidateArtifact, baseline: ReleaseBaseline, candidateCreationCodeHash: string | null): ReportSubject {
   const baseArtifact = baseline.artifact;
   return {
     candidate: {
@@ -89,7 +118,7 @@ function subjectOf(candidate: CandidateArtifact, baseline: ReleaseBaseline): Rep
       codeHash: candidate.codeHash,
       deployedBytecodeSha256: candidate.deployedBytecodeSha256,
       deployedBytecodeBytes: candidate.deployedBytecodeBytes,
-      creationCodeHash: null,
+      creationCodeHash: candidateCreationCodeHash,
       evmVersion: candidate.evmVersion ?? null,
       compilerVersion: candidate.compilerVersion ?? null
     },
@@ -114,6 +143,9 @@ export function composeVerdict(checks: readonly ReleaseGuardCheck[], diff: reado
 
 export interface RunOptions {
   readonly now?: () => Date;
+  /** Test seam / Anvil options for deriving runtime code from creation-only artifacts. */
+  readonly deriveRuntime?: (artifact: CreationOnlyArtifact, args: unknown) => Promise<DerivedRuntime>;
+  readonly deriveOptions?: DeriveRuntimeOptions;
 }
 
 /**
@@ -122,9 +154,15 @@ export interface RunOptions {
  */
 export async function runReleaseGuard(input: ReleaseGuardInput, runOptions: RunOptions = {}): Promise<ReleaseGuardResult> {
   const policy: ReleaseGuardPolicy = resolvePolicy(input.policy ?? {});
-  const candidate = parseArtifact(input.candidate);
-  // Re-validate the candidate name (parseArtifact sanitizes it, but keep the label stable for reports).
-  const { baseline, runtimeCode: baselineCode } = parseBaseline(input.baseline);
+  const deriveOptions: DeriveRuntimeOptions = {
+    ...(input.replay?.anvilBin === undefined ? {} : { anvilBin: input.replay.anvilBin }),
+    ...(input.replay?.timeoutMs === undefined ? {} : { timeoutMs: input.replay.timeoutMs }),
+    ...(runOptions.deriveOptions ?? {})
+  };
+  const derive = runOptions.deriveRuntime ?? ((artifact: CreationOnlyArtifact, args: unknown) => deriveRuntimeFromCreation(artifact, args, deriveOptions));
+  const resolvedCandidate = await resolveArtifact(input.candidate, undefined, input.candidateConstructorArgs, derive);
+  const candidate = resolvedCandidate.artifact;
+  const { baseline, runtimeCode: baselineCode, derived: baselineDerived } = await parseBaseline(input.baseline, derive);
   const generatedAt = input.generatedAt ?? (runOptions.now ?? (() => new Date()))().toISOString();
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(generatedAt)) {
     throw new ReleaseGuardError("INVALID_INPUT", "generatedAt must be an ISO-8601 UTC timestamp");
@@ -189,6 +227,8 @@ export async function runReleaseGuard(input: ReleaseGuardInput, runOptions: RunO
   // ---------------------------------------------------------------- 3. Differential replay
   const warnings: string[] = [];
   const failures: string[] = [];
+  if (resolvedCandidate.derived !== null) warnings.push(derivationWarning("Candidate", resolvedCandidate.derived.source, resolvedCandidate.derived.result));
+  if (baselineDerived !== null) warnings.push(derivationWarning("Baseline", baselineDerived.source, baselineDerived.result));
   let replayCases: ReportReplayCase[] = [];
   let replayMode: ReplayModeInfo = { mode: "not-run", anvil: null, networkUsedForExecution: false, codeInstallMethod: "anvil_setCode" };
   let replayCheck: ReleaseGuardCheck = {
@@ -329,7 +369,7 @@ export async function runReleaseGuard(input: ReleaseGuardInput, runOptions: RunO
     verdictCode,
     exitCode,
     tools,
-    subject: subjectOf(candidate, baseline),
+    subject: subjectOf(candidate, baseline, resolvedCandidate.derived === null ? null : resolvedCandidate.derived.result.creationCodeHash),
     policy,
     checks,
     diff,

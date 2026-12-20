@@ -1,0 +1,33 @@
+URL: http://127.0.0.1:8797/inspect/0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009
+Captured: 2026-12-20T14:11:12.009Z
+
+INSPECT · TIER A
+Transaction
+Transaction hash
+Inspect
+Recorded fixtures only (no network)
+Example: revert
+Example: success
+Overview
+Decoded
+Call tree
+Logs1
+Decode with the contract's ABI
+
+Paste an ABI array or a Foundry / Hardhat artifact, or choose a .json file. It is sent to your local CHAINREPLAY server for this request only and is not stored.
+
+ABI or artifact JSON
+Or a JSON file
+Contract address the ABI belongs to
+Decode
+Calldata
+no ABI for this address
+Unknown selector 0xc1cbbca7
+selector is not in the ABI registry or the built-in standard interfaces
+Revert data
+Did not revert
+The receipt status is success.
+Events
+UNKNOWN LOG
+topic0 is not in the ABI registry or the built-in standard interfaces
+topic0 0xdcfa71ee125a676f843733d9d39dce2c918ecf9e92f96db4f24bdb5244ed68a0

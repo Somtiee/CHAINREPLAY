@@ -50,8 +50,19 @@ function describeCalldata(decoded: DecodedSummary): string[] {
   if (calldata.kind === "unknown") {
     return [`decoded calldata: UNKNOWN selector ${calldata.selector ?? "n/a"} (${calldata.reason})`];
   }
+  if (calldata.kind === "creation") {
+    return [`decoded calldata: contract creation (${calldata.initCodeBytes} bytes of init code) -> ${calldata.contractAddress ?? "address unavailable"}`];
+  }
   const args = calldata.args.map((arg) => `${arg.name || "_"}: ${arg.type} = ${formatValue(arg.value)}`).join(", ");
-  return [`decoded calldata: ${calldata.signature}  [selector ${calldata.selector}]`, `  args: ${args === "" ? "(none)" : args}`];
+  return [
+    `decoded calldata: ${calldata.signature}  [selector ${calldata.selector}]${standardNote(calldata.standard)}`,
+    `  args: ${args === "" ? "(none)" : args}`
+  ];
+}
+
+/** Results decoded from built-in standard signatures are always marked as such. */
+function standardNote(standard: string | undefined): string {
+  return standard === undefined ? "" : `  (standard ${standard} signature, not the contract's own ABI)`;
 }
 
 function describeEvent(event: DecodedLog): string {
@@ -59,7 +70,7 @@ function describeEvent(event: DecodedLog): string {
     return `event: UNKNOWN log at ${event.address} topic0 ${event.topic0 ?? "n/a"} (${event.reason})`;
   }
   const args = event.args.map((arg) => `${arg.name || "_"}: ${arg.type} = ${formatValue(arg.value)}`).join(", ");
-  return `event: ${event.signature} at ${event.address}${args === "" ? "" : ` [${args}]`}`;
+  return `event: ${event.signature} at ${event.address}${args === "" ? "" : ` [${args}]`}${standardNote(event.standard)}`;
 }
 
 function describeRevert(revert: DecodedRevert, decoded: DecodedSummary): string[] {
@@ -71,7 +82,7 @@ function describeRevert(revert: DecodedRevert, decoded: DecodedSummary): string[
       return [`revert: Panic(${revert.code}) ${revert.description}${approx}`];
     case "custom": {
       const args = revert.args.map((arg) => `${arg.name || "_"}: ${arg.type} = ${formatValue(arg.value)}`).join(", ");
-      return [`revert: ${revert.signature}  [custom error ${revert.selector}]${args === "" ? "" : ` (${args})`}${approx}`];
+      return [`revert: ${revert.signature}  [custom error ${revert.selector}]${args === "" ? "" : ` (${args})`}${standardNote(revert.standard)}${approx}`];
     }
     case "unknown":
       return [`revert: unknown data ${revert.data.slice(0, 138)} (${revert.reason})${approx}`];

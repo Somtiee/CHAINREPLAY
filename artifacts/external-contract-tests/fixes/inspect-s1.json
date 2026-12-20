@@ -1,0 +1,216 @@
+{
+ "ok": true,
+ "inspection": {
+  "requestedHash": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+  "tier": "A",
+  "status": "complete",
+  "tx": {
+   "blockHash": "0xcf7bec95bb66dc39e0c5f53e455eae0c8bb9f24fb0cf67dcca5edf5a3b227aa6",
+   "blockNumber": "5282209",
+   "from": "0xac3a34cb9d7cebba4e0f84d088bf876ac1e5ca57",
+   "gas": "77958",
+   "gasPrice": "7",
+   "maxFeePerGas": "8",
+   "maxPriorityFeePerGas": "0",
+   "hash": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+   "input": "0x9fc1d0e7000000000000000000000000df36ac44794683b189fb61961e43fa906ad2a99e000000000000000000000000a47da2e28e613a4980b902a59c91d0d113de13630000000000000000000000000000000000000000000000000000000000002328",
+   "nonce": 3,
+   "to": "0x793680f434797ae150f5aaa88072d80bc60129aa",
+   "transactionIndex": 0,
+   "value": "0",
+   "type": "eip1559",
+   "accessList": [],
+   "chainId": 400,
+   "v": "0",
+   "r": "0x229dfb4af0ea9ec5eb1f8eae86b9c05e097de8284f0d7cfea175dceaccd9bf24",
+   "s": "0x3eb41c6f083c4e399e04a01c9a76ba64ed57ea6b34736c177a3cf323876b6fc5",
+   "typeHex": "0x2",
+   "yParity": 0
+  },
+  "receipt": {
+   "blockHash": "0xcf7bec95bb66dc39e0c5f53e455eae0c8bb9f24fb0cf67dcca5edf5a3b227aa6",
+   "blockNumber": "5282209",
+   "contractAddress": null,
+   "cumulativeGasUsed": "77958",
+   "effectiveGasPrice": "7",
+   "from": "0xac3a34cb9d7cebba4e0f84d088bf876ac1e5ca57",
+   "gasUsed": "77958",
+   "logs": [
+    {
+     "address": "0x793680f434797ae150f5aaa88072d80bc60129aa",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x000000000000000000000000df36ac44794683b189fb61961e43fa906ad2a99e",
+      "0x000000000000000000000000a47da2e28e613a4980b902a59c91d0d113de1363"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000002328",
+     "blockNumber": "5282209",
+     "transactionHash": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+     "transactionIndex": 0,
+     "blockHash": "0xcf7bec95bb66dc39e0c5f53e455eae0c8bb9f24fb0cf67dcca5edf5a3b227aa6",
+     "logIndex": 0,
+     "removed": false
+    }
+   ],
+   "logsBloom": "0x00000000000000000000000000000002000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000008010000000000000000008000000000000000000000008000000000000000000000200000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000010000000000000010000000000000000000000000000000000000000000000000000000000000000000000",
+   "status": "success",
+   "to": "0x793680f434797ae150f5aaa88072d80bc60129aa",
+   "transactionHash": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+   "transactionIndex": 0,
+   "type": "eip1559"
+  },
+  "logs": [
+   {
+    "address": "0x793680f434797ae150f5aaa88072d80bc60129aa",
+    "topics": [
+     "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+     "0x000000000000000000000000df36ac44794683b189fb61961e43fa906ad2a99e",
+     "0x000000000000000000000000a47da2e28e613a4980b902a59c91d0d113de1363"
+    ],
+    "data": "0x0000000000000000000000000000000000000000000000000000000000002328",
+    "blockNumber": "5282209",
+    "transactionHash": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+    "transactionIndex": 0,
+    "blockHash": "0xcf7bec95bb66dc39e0c5f53e455eae0c8bb9f24fb0cf67dcca5edf5a3b227aa6",
+    "logIndex": 0,
+    "removed": false
+   }
+  ],
+  "block": {
+   "baseFeePerGas": "7",
+   "difficulty": "0",
+   "extraData": "0x",
+   "gasLimit": "4294967295",
+   "gasUsed": "77958",
+   "hash": "0xcf7bec95bb66dc39e0c5f53e455eae0c8bb9f24fb0cf67dcca5edf5a3b227aa6",
+   "logsBloom": "0x00000000000000000000000000000002000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000008010000000000000000008000000000000000000000008000000000000000000000200000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000010000000000000010000000000000000000000000000000000000000000000000000000000000000000000",
+   "miner": "0xbf6527a34bedaa744351acb903ecf7b21e18f598",
+   "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "nonce": "0x0000000000000000",
+   "number": "5282209",
+   "parentHash": "0x95db4e75edf61e369bbac97a253fcf0411807112aafcc6bb4818833f865a0d9a",
+   "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+   "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+   "size": "1378",
+   "stateRoot": "0x9666425f7cefb911d6a04687ca6937d2e3d7ca967bb901a893df1ede8cf95807",
+   "timestamp": "1794491173",
+   "totalDifficulty": "0",
+   "transactions": [
+    "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c"
+   ],
+   "transactionsRoot": "0xe7bfa2b442afc88452d8871e06df5f9469797aed57fb9aff016a68eb6fb48f54",
+   "uncles": []
+  },
+  "cosmos": {
+   "status": "found",
+   "message": "Cosmos wrapper found via the ethereum_tx.ethereumTxHash event",
+   "cosmosTxHash": "95EACD10306111861F1A815371FF50FCE2D79107685236FC1BE0EDF23B9B8589",
+   "ethTxHash": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+   "height": 5282209,
+   "txIndex": 0,
+   "gasUsed": "77958",
+   "code": 0,
+   "source": {
+    "component": "hub-rest",
+    "endpoints": [
+     {
+      "id": "hub-rest-https",
+      "host": "beta-hub-1317.explorer-testnet.me",
+      "transport": "https",
+      "fingerprint": "ep_005e58b93b4b5fdd"
+     }
+    ],
+    "recorded": false
+   }
+  },
+  "legacyReceiptBug": null,
+  "issues": [],
+  "decoded": {
+   "calldata": {
+    "kind": "unknown",
+    "selector": "0x9fc1d0e7",
+    "reason": "selector is not in the ABI registry or the built-in standard interfaces"
+   },
+   "events": [
+    {
+     "kind": "event",
+     "address": "0x793680f434797ae150f5aaa88072d80bc60129aa",
+     "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+     "logIndex": 0,
+     "eventName": "Transfer",
+     "signature": "Transfer(address,address,uint256)",
+     "args": [
+      {
+       "name": "from",
+       "type": "address",
+       "value": "0xDf36aC44794683b189fb61961E43Fa906aD2A99E"
+      },
+      {
+       "name": "to",
+       "type": "address",
+       "value": "0xA47Da2E28E613a4980b902A59C91d0D113dE1363"
+      },
+      {
+       "name": "value",
+       "type": "uint256",
+       "value": "9000"
+      }
+     ],
+     "standard": "ERC-20"
+    }
+   ],
+   "revert": null,
+   "revertSource": null,
+   "revertApproximate": false,
+   "abiRegisteredForAddress": false
+  },
+  "evidence": {
+   "tier": "A",
+   "txHash": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+   "blockNumber": 5282209,
+   "blockHash": "0xcf7bec95bb66dc39e0c5f53e455eae0c8bb9f24fb0cf67dcca5edf5a3b227aa6",
+   "inspectedAt": "2026-12-20T14:07:06.961Z",
+   "recorded": false,
+   "label": null,
+   "sources": [
+    {
+     "component": "evm-rpc",
+     "endpoints": [
+      {
+       "id": "evm-https",
+       "host": "beta-hub-8545.explorer-testnet.me",
+       "transport": "https",
+       "fingerprint": "ep_4eaf2186e875e078"
+      },
+      {
+       "id": "evm-rawip",
+       "host": "118.175.0.249:8545",
+       "transport": "http",
+       "fingerprint": "ep_8cf6a6292787b55e"
+      }
+     ],
+     "recorded": false
+    },
+    {
+     "component": "hub-rest",
+     "endpoints": [
+      {
+       "id": "hub-rest-https",
+       "host": "beta-hub-1317.explorer-testnet.me",
+       "transport": "https",
+       "fingerprint": "ep_005e58b93b4b5fdd"
+      }
+     ],
+     "recorded": false
+    }
+   ],
+   "cache": {
+    "hits": 9,
+    "misses": 0,
+    "writes": 0,
+    "pruned": 0,
+    "errors": 0
+   }
+  }
+ }
+}

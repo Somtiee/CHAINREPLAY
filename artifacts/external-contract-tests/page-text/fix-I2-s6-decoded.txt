@@ -1,0 +1,23 @@
+URL: http://127.0.0.1:8797/inspect/0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706
+Captured: 2026-12-20T14:10:33.142Z
+
+INSPECT · TIER A
+Transaction
+Transaction hash
+Inspect
+Recorded fixtures only (no network)
+Example: revert
+Example: success
+Overview
+Decoded
+Call tree
+Logs0
+Decode with the contract's ABI
+Calldata
+Contract creation
+The input is 13,121 bytes of init code (constructor bytecode plus encoded arguments), not a function call. It created 0xbc6a84934ed39ab96259022ac80d18c4b3d143cc.
+Revert data
+Did not revert
+The receipt status is success.
+Events
+No events emitted

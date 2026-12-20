@@ -1,0 +1,112 @@
+[
+ {
+  "id": "f1",
+  "title": "I-1 Meta Pay WMEC: standard signatures",
+  "steps": [
+   {
+    "nav": "/inspect/0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2"
+   },
+   {
+    "waitText": [
+     "Executed successfully",
+     "Reverted",
+     "failed"
+    ],
+    "timeout": 90000
+   },
+   {
+    "shot": "fix-I1-s4-overview"
+   },
+   {
+    "click": "Decoded"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "shot": "fix-I1-s4-decoded"
+   }
+  ]
+ },
+ {
+  "id": "f2",
+  "title": "I-2 OriginProof creation",
+  "steps": [
+   {
+    "nav": "/inspect/0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706"
+   },
+   {
+    "waitText": [
+     "Executed successfully",
+     "Reverted",
+     "failed"
+    ],
+    "timeout": 90000
+   },
+   {
+    "shot": "fix-I2-s6-overview"
+   },
+   {
+    "click": "Decoded"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "shot": "fix-I2-s6-decoded"
+   }
+  ]
+ },
+ {
+  "id": "f3",
+  "title": "I-1 Ajo Circle with the builder's ABI",
+  "steps": [
+   {
+    "nav": "/inspect/0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009"
+   },
+   {
+    "waitText": [
+     "Executed successfully",
+     "Reverted",
+     "failed"
+    ],
+    "timeout": 90000
+   },
+   {
+    "click": "Decoded"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "shot": "fix-I1-s2-decoded-before"
+   },
+   {
+    "type": [
+     "#abi-text",
+     "[\n {\n  \"type\": \"function\",\n  \"name\": \"addVerifiedMember\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"member\",\n    \"type\": \"address\",\n    \"internalType\": \"address\"\n   }\n  ],\n  \"outputs\": [],\n  \"stateMutability\": \"nonpayable\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"contribute\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"outputs\": [],\n  \"stateMutability\": \"payable\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"createCircle\",\n  \"inputs\": [\n   {\n    \"name\": \"name\",\n    \"type\": \"string\",\n    \"internalType\": \"string\"\n   },\n   {\n    \"name\": \"contribution\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"roundDuration\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"maxMembers\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"outputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"stateMutability\": \"nonpayable\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"getCircle\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"outputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"tuple\",\n    \"internalType\": \"struct AjoCircle.Circle\",\n    \"components\": [\n     {\n      \"name\": \"creator\",\n      \"type\": \"address\",\n      \"internalType\": \"address\"\n     },\n     {\n      \"name\": \"name\",\n      \"type\": \"string\",\n      \"internalType\": \"string\"\n     },\n     {\n      \"name\": \"contribution\",\n      \"type\": \"uint256\",\n      \"internalType\": \"uint256\"\n     },\n     {\n      \"name\": \"roundDuration\",\n      \"type\": \"uint256\",\n      \"internalType\": \"uint256\"\n     },\n     {\n      \"name\": \"maxMembers\",\n      \"type\": \"uint256\",\n      \"internalType\": \"uint256\"\n     },\n     {\n      \"name\": \"members\",\n      \"type\": \"address[]\",\n      \"internalType\": \"address[]\"\n     },\n     {\n      \"name\": \"currentRound\",\n      \"type\": \"uint256\",\n      \"internalType\": \"uint256\"\n     },\n     {\n      \"name\": \"roundDeadline\",\n      \"type\": \"uint256\",\n      \"internalType\": \"uint256\"\n     },\n     {\n      \"name\": \"pot\",\n      \"type\": \"uint256\",\n      \"internalType\": \"uint256\"\n     },\n     {\n      \"name\": \"active\",\n      \"type\": \"bool\",\n      \"internalType\": \"bool\"\n     },\n     {\n      \"name\": \"createdAt\",\n      \"type\": \"uint256\",\n      \"internalType\": \"uint256\"\n     }\n    ]\n   }\n  ],\n  \"stateMutability\": \"view\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"getMembers\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"outputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"address[]\",\n    \"internalType\": \"address[]\"\n   }\n  ],\n  \"stateMutability\": \"view\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"hasPaidThisRound\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"member\",\n    \"type\": \"address\",\n    \"internalType\": \"address\"\n   }\n  ],\n  \"outputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"bool\",\n    \"internalType\": \"bool\"\n   }\n  ],\n  \"stateMutability\": \"view\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"isMember\",\n  \"inputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"\",\n    \"type\": \"address\",\n    \"internalType\": \"address\"\n   }\n  ],\n  \"outputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"bool\",\n    \"internalType\": \"bool\"\n   }\n  ],\n  \"stateMutability\": \"view\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"isVerified\",\n  \"inputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"\",\n    \"type\": \"address\",\n    \"internalType\": \"address\"\n   }\n  ],\n  \"outputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"bool\",\n    \"internalType\": \"bool\"\n   }\n  ],\n  \"stateMutability\": \"view\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"joinCircle\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"outputs\": [],\n  \"stateMutability\": \"nonpayable\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"nextCircleId\",\n  \"inputs\": [],\n  \"outputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"stateMutability\": \"view\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"nextRecipient\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"outputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"address\",\n    \"internalType\": \"address\"\n   }\n  ],\n  \"stateMutability\": \"view\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"paidRounds\",\n  \"inputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"\",\n    \"type\": \"address\",\n    \"internalType\": \"address\"\n   }\n  ],\n  \"outputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"stateMutability\": \"view\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"payoutRound\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"outputs\": [],\n  \"stateMutability\": \"nonpayable\"\n },\n {\n  \"type\": \"function\",\n  \"name\": \"roundPaidCount\",\n  \"inputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"outputs\": [\n   {\n    \"name\": \"\",\n    \"type\": \"uint256\",\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"stateMutability\": \"view\"\n },\n {\n  \"type\": \"event\",\n  \"name\": \"CircleCreated\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"indexed\": true,\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"creator\",\n    \"type\": \"address\",\n    \"indexed\": true,\n    \"internalType\": \"address\"\n   },\n   {\n    \"name\": \"name\",\n    \"type\": \"string\",\n    \"indexed\": false,\n    \"internalType\": \"string\"\n   },\n   {\n    \"name\": \"contribution\",\n    \"type\": \"uint256\",\n    \"indexed\": false,\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"roundDuration\",\n    \"type\": \"uint256\",\n    \"indexed\": false,\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"maxMembers\",\n    \"type\": \"uint256\",\n    \"indexed\": false,\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"anonymous\": false\n },\n {\n  \"type\": \"event\",\n  \"name\": \"Contributed\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"indexed\": true,\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"member\",\n    \"type\": \"address\",\n    \"indexed\": true,\n    \"internalType\": \"address\"\n   },\n   {\n    \"name\": \"round\",\n    \"type\": \"uint256\",\n    \"indexed\": true,\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"amount\",\n    \"type\": \"uint256\",\n    \"indexed\": false,\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"anonymous\": false\n },\n {\n  \"type\": \"event\",\n  \"name\": \"Joined\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"indexed\": true,\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"member\",\n    \"type\": \"address\",\n    \"indexed\": true,\n    \"internalType\": \"address\"\n   }\n  ],\n  \"anonymous\": false\n },\n {\n  \"type\": \"event\",\n  \"name\": \"MemberVerified\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"indexed\": true,\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"member\",\n    \"type\": \"address\",\n    \"indexed\": true,\n    \"internalType\": \"address\"\n   }\n  ],\n  \"anonymous\": false\n },\n {\n  \"type\": \"event\",\n  \"name\": \"Payout\",\n  \"inputs\": [\n   {\n    \"name\": \"circleId\",\n    \"type\": \"uint256\",\n    \"indexed\": true,\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"recipient\",\n    \"type\": \"address\",\n    \"indexed\": true,\n    \"internalType\": \"address\"\n   },\n   {\n    \"name\": \"round\",\n    \"type\": \"uint256\",\n    \"indexed\": true,\n    \"internalType\": \"uint256\"\n   },\n   {\n    \"name\": \"amount\",\n    \"type\": \"uint256\",\n    \"indexed\": false,\n    \"internalType\": \"uint256\"\n   }\n  ],\n  \"anonymous\": false\n }\n]"
+    ]
+   },
+   {
+    "click": "Decode"
+   },
+   {
+    "waitText": [
+     "your ABI applied",
+     "YOUR ABI APPLIED",
+     "failed"
+    ],
+    "timeout": 90000
+   },
+   {
+    "eval": "window.scrollTo(0,0)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "shot": "fix-I1-s2-decoded-with-abi"
+   }
+  ]
+ }
+]

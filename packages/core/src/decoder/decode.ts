@@ -21,6 +21,7 @@ import {
   type Hex
 } from "viem";
 import type { AbiRegistry } from "./abi-registry.js";
+import { STANDARD_INTERFACES } from "./standard-abis.js";
 import { MeAdapterError } from "../me-adapter/errors.js";
 import { assertHexData } from "../me-adapter/validation.js";
 
@@ -45,6 +46,11 @@ export interface DecodedFunction {
   readonly name: string;
   readonly signature: string;
   readonly args: readonly DecodedValue[];
+  /**
+   * Present only when decoded with a built-in standard signature rather than
+   * the contract's own ABI: the standard's label, e.g. "ERC-20".
+   */
+  readonly standard?: string;
 }
 
 export interface DecodedUnknownCalldata {
@@ -58,7 +64,28 @@ export interface DecodedEmpty {
   readonly reason: string;
 }
 
-export type DecodedCalldata = DecodedFunction | DecodedUnknownCalldata | DecodedEmpty;
+/** A contract-creation transaction: the input is init code, not a function call. */
+export interface DecodedCreation {
+  readonly kind: "creation";
+  /** Length of the init code (constructor bytecode plus encoded arguments). */
+  readonly initCodeBytes: number;
+  /** Address created, from the receipt; null when the receipt is unavailable. */
+  readonly contractAddress: string | null;
+}
+
+export type DecodedCalldata = DecodedFunction | DecodedUnknownCalldata | DecodedEmpty | DecodedCreation;
+
+/** Decoding options. */
+export interface AbiDecodeOptions {
+  /** Address used to prefer address-specific ABIs. */
+  readonly address?: string;
+  /**
+   * When nothing in the supplied ABI matches, try the built-in standard
+   * interfaces (ERC-20/721/1155, WETH9, Ownable, EIP-6093 errors). Results are
+   * labelled with `standard`. Default false.
+   */
+  readonly standard?: boolean;
+}
 
 export interface DecodedEvent {
   readonly kind: "event";
@@ -68,6 +95,8 @@ export interface DecodedEvent {
   readonly eventName: string;
   readonly signature: string;
   readonly args: readonly DecodedValue[];
+  /** Present only when decoded with a built-in standard signature. */
+  readonly standard?: string;
 }
 
 export interface DecodedUnknownLog {
@@ -100,6 +129,8 @@ export interface DecodedCustomError {
   readonly name: string;
   readonly signature: string;
   readonly args: readonly DecodedValue[];
+  /** Present only when decoded with a built-in standard signature. */
+  readonly standard?: string;
 }
 
 export interface DecodedUnknownRevert {
@@ -246,7 +277,31 @@ function collect(abis: readonly Abi[], type: "function" | "event" | "error"): Ab
 }
 
 /** Decode calldata against the registry/ABI, impersonally and without throwing on unknown selectors. */
-export function decodeCalldata(input: string, source?: AbiSource | AbiLikeSource, options: { address?: string } = {}): DecodedCalldata {
+function tryFunctions(items: readonly AbiFunction[], data: string, selector: string, standard?: string): DecodedFunction | null {
+  for (const item of items) {
+    if (selectorOfSignature(functionSignature(item)) !== selector) continue;
+    try {
+      const decoded = decodeFunctionData({ abi: [item] as unknown as Abi, data: data as Hex });
+      return {
+        kind: "function",
+        selector,
+        name: item.name,
+        signature: functionSignature(item),
+        args: decodedArgs(item.inputs, decoded.args as readonly unknown[] | undefined),
+        ...(standard === undefined ? {} : { standard })
+      };
+    } catch {
+      // Try the next overload/ABI.
+    }
+  }
+  return null;
+}
+
+function standardItems(type: "function" | "event" | "error"): Array<{ label: string; items: Abi[number][] }> {
+  return STANDARD_INTERFACES.map((iface) => ({ label: iface.label, items: collect([iface.abi], type) }));
+}
+
+export function decodeCalldata(input: string, source?: AbiSource | AbiLikeSource, options: AbiDecodeOptions = {}): DecodedCalldata {
   let data: string;
   try {
     data = assertHexData(input, "calldata");
@@ -260,24 +315,23 @@ export function decodeCalldata(input: string, source?: AbiSource | AbiLikeSource
   const selector = data.slice(0, 10);
   const { functions } = resolveSources(source, options.address);
   const candidates = functions.filter((item) => selectorOfSignature(functionSignature(item)) === selector);
-  for (const item of candidates) {
-    try {
-      const decoded = decodeFunctionData({ abi: [item] as unknown as Abi, data: data as Hex });
-      return {
-        kind: "function",
-        selector,
-        name: item.name,
-        signature: functionSignature(item),
-        args: decodedArgs(item.inputs, decoded.args as readonly unknown[] | undefined)
-      };
-    } catch {
-      // Try the next overload/ABI.
+  const fromAbi = tryFunctions(candidates, data, selector);
+  if (fromAbi !== null) return fromAbi;
+  if (options.standard === true) {
+    for (const iface of standardItems("function")) {
+      const fromStandard = tryFunctions(iface.items as AbiFunction[], data, selector, iface.label);
+      if (fromStandard !== null) return fromStandard;
     }
   }
   return {
     kind: "unknown",
     selector,
-    reason: candidates.length === 0 ? "selector is not in the ABI registry" : "selector matched but decoding failed"
+    reason:
+      candidates.length > 0
+        ? "selector matched but decoding failed"
+        : options.standard === true
+          ? "selector is not in the ABI registry or the built-in standard interfaces"
+          : "selector is not in the ABI registry"
   };
 }
 
@@ -298,7 +352,40 @@ function toLogIndex(value: bigint | number | null | undefined): number | null {
 }
 
 /** Decode a log against events in the registry/ABI. Unknown events are labelled, never guessed. */
-export function decodeLog(log: LogLike, source?: AbiSource | AbiLikeSource, options: { address?: string } = {}): DecodedLog {
+function tryEvents(
+  items: readonly AbiEvent[],
+  log: LogLike,
+  data: string,
+  meta: { address: string; topic0: string; logIndex: number | null },
+  standard?: string
+): DecodedEvent | null {
+  for (const item of items) {
+    if (item.anonymous === true || topicOfSignature(eventSignature(item)) !== meta.topic0) continue;
+    try {
+      const decoded = decodeEventLog({
+        abi: [item] as unknown as Abi,
+        eventName: item.name,
+        topics: log.topics as unknown as [Hex, ...Hex[]],
+        data: data as Hex
+      }) as unknown as { args: readonly unknown[] | Readonly<Record<string, unknown>> | undefined };
+      return {
+        kind: "event",
+        address: meta.address,
+        topic0: meta.topic0,
+        logIndex: meta.logIndex,
+        eventName: item.name,
+        signature: eventSignature(item),
+        args: decodedArgs(item.inputs, decoded.args),
+        ...(standard === undefined ? {} : { standard })
+      };
+    } catch {
+      // Try the next event with the same topic (e.g. ERC-20 vs ERC-721 Transfer).
+    }
+  }
+  return null;
+}
+
+export function decodeLog(log: LogLike, source?: AbiSource | AbiLikeSource, options: AbiDecodeOptions = {}): DecodedLog {
   const address = typeof log.address === "string" ? log.address.toLowerCase() : "";
   const topic0 = log.topics[0]?.toLowerCase();
   const logIndex = toLogIndex(log.logIndex);
@@ -313,25 +400,13 @@ export function decodeLog(log: LogLike, source?: AbiSource | AbiLikeSource, opti
   }
   const { events } = resolveSources(source, options.address ?? address);
   const candidates = events.filter((item) => item.anonymous !== true && topicOfSignature(eventSignature(item)) === topic0);
-  for (const item of candidates) {
-    try {
-      const decoded = decodeEventLog({
-        abi: [item] as unknown as Abi,
-        eventName: item.name,
-        topics: log.topics as unknown as [Hex, ...Hex[]],
-        data: data as Hex
-      }) as unknown as { args: readonly unknown[] | Readonly<Record<string, unknown>> | undefined };
-      return {
-        kind: "event",
-        address,
-        topic0,
-        logIndex,
-        eventName: item.name,
-        signature: eventSignature(item),
-        args: decodedArgs(item.inputs, decoded.args)
-      };
-    } catch {
-      // Try the next event with the same selector.
+  const meta = { address, topic0, logIndex };
+  const fromAbi = tryEvents(candidates, log, data, meta);
+  if (fromAbi !== null) return fromAbi;
+  if (options.standard === true) {
+    for (const iface of standardItems("event")) {
+      const fromStandard = tryEvents(iface.items as AbiEvent[], log, data, meta, iface.label);
+      if (fromStandard !== null) return fromStandard;
     }
   }
   return {
@@ -339,20 +414,25 @@ export function decodeLog(log: LogLike, source?: AbiSource | AbiLikeSource, opti
     address,
     topic0,
     logIndex,
-    reason: candidates.length === 0 ? "topic0 is not in the ABI registry" : "topic0 matched but decoding failed"
+    reason:
+      candidates.length > 0
+        ? "topic0 matched but decoding failed"
+        : options.standard === true
+          ? "topic0 is not in the ABI registry or the built-in standard interfaces"
+          : "topic0 is not in the ABI registry"
   };
 }
 
 export function decodeLogs(
   logs: readonly LogLike[],
   source?: AbiSource | AbiLikeSource,
-  options: { address?: string } = {}
+  options: AbiDecodeOptions = {}
 ): DecodedLog[] {
   return logs.map((log) => decodeLog(log, source, options));
 }
 
 /** Decode revert data: Error(string), Panic(uint256), or a registered custom error. */
-export function decodeRevert(dataInput: unknown, source?: AbiSource | AbiLikeSource, options: { address?: string } = {}): DecodedRevert {
+export function decodeRevert(dataInput: unknown, source?: AbiSource | AbiLikeSource, options: AbiDecodeOptions = {}): DecodedRevert {
   if (dataInput === undefined || dataInput === null) {
     return { kind: "none", reason: "No revert data was supplied" };
   }
@@ -404,18 +484,31 @@ export function decodeRevert(dataInput: unknown, source?: AbiSource | AbiLikeSou
 
   const { errors } = resolveSources(source, options.address);
   const candidates = errors.filter((item) => selectorOfSignature(errorSignature(item)) === selector);
-  for (const item of candidates) {
-    try {
-      const decoded = decodeErrorResult({ abi: [item] as unknown as Abi, data: data as Hex });
-      return {
-        kind: "custom",
-        selector,
-        name: item.name,
-        signature: errorSignature(item),
-        args: decodedArgs(item.inputs, decoded.args as readonly unknown[] | undefined)
-      };
-    } catch {
-      // Try another ABI with the same custom-error selector.
+  const tryErrors = (items: ReadonlyArray<{ name: string; inputs: readonly AbiParameter[] }>, standard?: string): DecodedCustomError | null => {
+    for (const item of items) {
+      if (selectorOfSignature(errorSignature(item)) !== selector) continue;
+      try {
+        const decoded = decodeErrorResult({ abi: [item] as unknown as Abi, data: data as Hex });
+        return {
+          kind: "custom",
+          selector,
+          name: item.name,
+          signature: errorSignature(item),
+          args: decodedArgs(item.inputs, decoded.args as readonly unknown[] | undefined),
+          ...(standard === undefined ? {} : { standard })
+        };
+      } catch {
+        // Try another ABI with the same custom-error selector.
+      }
+    }
+    return null;
+  };
+  const fromAbi = tryErrors(candidates);
+  if (fromAbi !== null) return fromAbi;
+  if (options.standard === true) {
+    for (const iface of standardItems("error")) {
+      const fromStandard = tryErrors(iface.items as unknown as Array<{ name: string; inputs: readonly AbiParameter[] }>, iface.label);
+      if (fromStandard !== null) return fromStandard;
     }
   }
   return {
