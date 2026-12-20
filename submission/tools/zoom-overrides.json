@@ -1,0 +1,6 @@
+{
+  "_note": "Hand-picked zoom regions (1920-wide device px) where the automatic element pick framed the wrong card. Keyed by clip/zoom name.",
+  "s3/divergent-table": [342, 218, 1540, 712],
+  "s5/fail-table": [342, 285, 1540, 700],
+  "s5/pass-table": [342, 307, 1540, 656]
+}

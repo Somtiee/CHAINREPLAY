@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CHAINREPLAY cards</title>
+<style>
+  :root { --bg:#0a0b0e; --s1:#111317; --s2:#16181d; --b:#23262d; --t:#ededef; --t2:#b2b5bd; --mu:#80848e; --ac:#8b8fff; --ok:#2ec4ae; --bad:#f2686c; --warn:#f0b35a;
+    --sans:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; --mono:"Cascadia Mono","Cascadia Code",Consolas,monospace; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:100%; height:100%; background:var(--bg); color:var(--t); font-family:var(--sans); overflow:hidden; }
+  body { background: radial-gradient(1200px 700px at 20% 0%, rgba(139,143,255,.13), transparent 60%), radial-gradient(900px 600px at 100% 100%, rgba(46,196,174,.08), transparent 60%), var(--bg); }
+  .card { display:none; position:absolute; inset:0; padding:88px 110px; flex-direction:column; justify-content:center; }
+  .card.on { display:flex; }
+  .in { opacity:0; transform:translateY(18px); animation:in .8s cubic-bezier(.2,.7,.2,1) forwards; animation-delay:var(--d,0s); }
+  @keyframes in { to { opacity:1; transform:none; } }
+  .eyebrow { font-family:var(--mono); color:var(--ac); letter-spacing:.18em; font-size:17px; text-transform:uppercase; margin-bottom:22px; }
+  h1 { font-size:68px; font-weight:700; letter-spacing:-.02em; line-height:1.05; }
+  h2 { font-size:46px; font-weight:650; letter-spacing:-.015em; line-height:1.15; }
+  p.lede { font-size:25px; color:var(--t2); margin-top:20px; max-width:1100px; line-height:1.45; }
+  .code { margin-top:34px; background:var(--s1); border:1px solid var(--b); border-radius:14px; padding:26px 30px; font-family:var(--mono); font-size:21px; line-height:1.6; color:var(--t2); max-width:1180px; box-shadow:0 30px 80px rgba(0,0,0,.45); }
+  .code .k { color:#9aa0ff; } .code .s { color:#c9d1d9; } .code .bad { color:var(--bad); font-weight:700; } .code .dim { color:var(--mu); }
+  .src { margin-top:16px; font-family:var(--mono); font-size:15px; color:var(--mu); }
+  .hl { background:rgba(242,104,108,.16); outline:1px solid rgba(242,104,108,.5); border-radius:5px; padding:0 6px; }
+  .row { display:flex; gap:26px; margin-top:40px; }
+  .tile { flex:1; background:var(--s1); border:1px solid var(--b); border-radius:16px; padding:30px 32px; }
+  .tile .n { font-family:var(--mono); color:var(--mu); font-size:16px; letter-spacing:.12em; }
+  .tile h3 { font-size:30px; margin-top:12px; font-weight:650; }
+  .tile p { font-size:21px; color:var(--t2); margin-top:12px; line-height:1.45; }
+  .logo { display:flex; align-items:center; gap:22px; }
+  .logo svg { width:84px; height:84px; }
+  .brand { font-size:76px; font-weight:750; letter-spacing:.01em; }
+  .tag { font-size:34px; color:var(--t2); margin-top:26px; }
+  .tag b { color:var(--t); font-weight:650; }
+  .facts { margin-top:48px; display:grid; grid-template-columns:220px 1fr; row-gap:14px; font-size:24px; }
+  .facts .k { color:var(--mu); font-family:var(--mono); font-size:18px; letter-spacing:.08em; text-transform:uppercase; padding-top:5px; }
+  .facts .v { color:var(--t); font-family:var(--mono); }
+  .check { display:flex; gap:18px; align-items:flex-start; font-size:30px; margin-top:26px; line-height:1.35; }
+  .check .i { width:40px; height:40px; border-radius:10px; display:grid; place-items:center; font-weight:800; font-size:24px; flex:none; margin-top:1px; }
+  .yes .i { background:rgba(46,196,174,.15); color:var(--ok); border:1px solid rgba(46,196,174,.45); }
+  .no .i { background:rgba(242,104,108,.12); color:var(--bad); border:1px solid rgba(242,104,108,.45); }
+  .note { margin-top:40px; font-size:21px; color:var(--mu); }
+  .pill { display:inline-block; font-family:var(--mono); font-size:16px; letter-spacing:.12em; padding:6px 12px; border-radius:8px; border:1px solid var(--b); color:var(--t2); margin-right:10px; }
+</style>
+</head>
+<body>
+<!-- Every response shown on these cards is a real ME testnet response captured 2026-12-20 (submission/tools/work/real/). -->
+<section class="card" id="s1a">
+  <div class="eyebrow in">The problem</div>
+  <h1 class="in" style="--d:.15s">A transaction failed.<br />The chain does not say why.</h1>
+  <div class="code in" style="--d:.7s">
+    <div class="dim">// eth_getTransactionReceipt · MetaEarth testnet, chain 400</div>
+    <div>{ <span class="k">"transactionHash"</span>: <span class="s">"0x64606111…758b2f34"</span>,</div>
+    <div>&nbsp;&nbsp;<span class="k">"status"</span>: <span class="bad hl">"0x0"</span>,&nbsp; <span class="k">"gasUsed"</span>: <span class="s">"0xf4240"</span>,</div>
+    <div>&nbsp;&nbsp;<span class="k">"logs"</span>: <span class="s">[]</span>,&nbsp; <span class="dim">… no revert reason anywhere …</span> }</div>
+  </div>
+  <div class="src in" style="--d:1s">Real response from https://beta-hub-8545.explorer-testnet.me</div>
+</section>
+
+<section class="card" id="s1b">
+  <div class="eyebrow in">The problem</div>
+  <h1 class="in" style="--d:.15s">No debug or trace RPC.</h1>
+  <div class="code in" style="--d:.6s">
+    <div class="dim">→ debug_traceTransaction("0x64606111…758b2f34")</div>
+    <div>← { <span class="k">"code"</span>: <span class="bad">-32601</span>, <span class="k">"message"</span>: <span class="bad hl">"the method debug_traceTransaction does not exist/is not available"</span> }</div>
+  </div>
+  <p class="lede in" style="--d:1.3s">And <span style="font-family:var(--mono);color:var(--t)">eth_call</span> state overrides are silently ignored, so what-if checks return the unmodified result.</p>
+</section>
+
+<section class="card" id="s1c">
+  <div class="eyebrow in">The problem</div>
+  <h1 class="in" style="--d:.15s">Bugs can't be reproduced.<br />Fixes break other paths.</h1>
+  <div class="row">
+    <div class="tile in" style="--d:.8s"><div class="n">BUG REPORT</div><h3>A hash and a screenshot</h3><p>Nobody can re-run it, check it, or prove the evidence was not edited.</p></div>
+    <div class="tile in" style="--d:1.6s"><div class="n">RELEASE</div><h3>One fix, a new regression</h3><p>The full-withdraw bug is fixed, and partial withdrawals quietly start to revert.</p></div>
+  </div>
+</section>
+
+<section class="card" id="s6c">
+  <div class="eyebrow in">Trust model</div>
+  <h2 class="in" style="--d:.1s">What an on-chain record proves</h2>
+  <div class="check yes in" style="--d:.6s"><div class="i">✓</div><div>This address submitted this hash, at this block, on chain 400.</div></div>
+  <div class="check no in" style="--d:1.4s"><div class="i">✕</div><div>Who authored the capsule or the report.</div></div>
+  <div class="check no in" style="--d:2s"><div class="i">✕</div><div>That the underlying data is true, or that the contract is secure.</div></div>
+  <div class="note in" style="--d:2.6s">CHAINREPLAY shows this caveat next to every anchor and attestation.</div>
+</section>
+
+<section class="card" id="end">
+  <div class="logo in"><svg viewBox="0 0 32 32"><rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8" fill="#16181d" stroke="#31353e" stroke-width="1.5"/><path d="M9 11.2 16 7.7l7 3.5-7 3.5z" fill="#8b8fff"/><path d="M9 15.9 16 12.4l7 3.5-7 3.5z" fill="#8b8fff" opacity=".55"/><path d="M9 20.6 16 17.1l7 3.5-7 3.5z" fill="#2ec4ae"/></svg><div class="brand">CHAINREPLAY</div></div>
+  <div class="tag in" style="--d:.4s"><b>Inspect.</b> Replay. Resolve. Ship with confidence.</div>
+  <div class="facts in" style="--d:1s">
+    <div class="k">Live demo</div><div class="v">https://chainreplay.onrender.com</div>
+    <div class="k">Code</div><div class="v">https://github.com/Somtiee/CHAINREPLAY</div>
+    <div class="k">Network</div><div class="v">MetaEarth testnet · EVM chain 400</div>
+    <div class="k">Team</div><div class="v">VINDIAMOND · HARBOR 2026 · Developer Tools &amp; Infrastructure</div>
+  </div>
+</section>
+
+<script>
+  const id = new URLSearchParams(location.search).get("c") || location.hash.slice(1) || "s1a";
+  document.getElementById(id)?.classList.add("on");
+</script>
+</body>
+</html>

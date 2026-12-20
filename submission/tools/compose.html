@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CHAINREPLAY compositor</title>
+<style>html,body{margin:0;background:#000;overflow:hidden} canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+(async () => {
+  const W = 1920, H = 1080;
+  const cv = document.getElementById("c");
+  const g = cv.getContext("2d", { alpha: false });
+  const TL = await (await fetch("work/timeline.json")).json();
+  const Q = new URLSearchParams(location.search);
+  const START = Number(Q.get("start") ?? 0);
+  const END = Q.has("dur") ? Math.min(TL.total, START + Number(Q.get("dur"))) : TL.total;
+  const SANS = '"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif';
+  const MONO = '"Cascadia Mono","Cascadia Code",Consolas,monospace';
+  await document.fonts.load(`600 30px ${SANS}`).catch(() => {});
+  await document.fonts.load(`500 16px ${MONO}`).catch(() => {});
+
+  // ---- static layers ----
+  const WIN = { x: 160, y: 22, w: 1600, bar: 40 };
+  WIN.ph = Math.round(WIN.w * 864 / 1536); // 900
+  WIN.h = WIN.bar + WIN.ph;
+  const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
+  { const b = bg.getContext("2d");
+    b.fillStyle = "#07080a"; b.fillRect(0, 0, W, H);
+    let r = b.createRadialGradient(380, 0, 0, 380, 0, 1100); r.addColorStop(0, "rgba(139,143,255,0.16)"); r.addColorStop(1, "rgba(139,143,255,0)"); b.fillStyle = r; b.fillRect(0, 0, W, H);
+    r = b.createRadialGradient(1700, 1080, 0, 1700, 1080, 900); r.addColorStop(0, "rgba(46,196,174,0.10)"); r.addColorStop(1, "rgba(46,196,174,0)"); b.fillStyle = r; b.fillRect(0, 0, W, H);
+    b.save(); b.shadowColor = "rgba(0,0,0,0.65)"; b.shadowBlur = 60; b.shadowOffsetY = 18; rr(b, WIN.x, WIN.y, WIN.w, WIN.h, 14); b.fillStyle = "#0f1115"; b.fill(); b.restore();
+  }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+  // ---- frames ----
+  const cache = new Map(); // key -> ImageBitmap | Promise
+  const keyOf = (clip, i) => clip + "/" + i;
+  function want(clip, i) {
+    const k = keyOf(clip, i);
+    if (cache.has(k)) return;
+    const f = TL.clips[clip].frames[i];
+    const p = fetch(`work/clips/${clip}/${f.f}`).then((r) => r.blob()).then((b) => createImageBitmap(b)).then((bm) => { cache.set(k, bm); return bm; });
+    cache.set(k, p);
+  }
+  function have(clip, i) { const v = cache.get(keyOf(clip, i)); return v instanceof ImageBitmap ? v : null; }
+  function frameIndex(clip, st) {
+    const fr = TL.clips[clip].frames; let lo = 0, hi = fr.length - 1;
+    if (st <= fr[0].t) return 0;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fr[mid].t <= st) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
+  function lineAt(T) { let l = TL.lines[0]; for (const x of TL.lines) { if (x.start <= T) l = x; else break; } return l; }
+  function srcAt(line, T) {
+    for (const p of line.pieces) if (T >= p.o0 && T < p.o1) {
+      if (p.kind === "hold") return { st: p.s1, piece: p };
+      return { st: p.s0 + (T - p.o0) / (p.o1 - p.o0) * (p.s1 - p.s0), piece: p };
+    }
+    const p = line.pieces[line.pieces.length - 1]; return { st: p.s1, piece: p };
+  }
+  function prefetch(T) {
+    for (let dt = 0; dt <= 1.6; dt += 1 / 30) {
+      const t = T + dt; if (t > TL.total) break;
+      const l = lineAt(t); const { st } = srcAt(l, t); want(l.scene, frameIndex(l.scene, st));
+    }
+    // evict
+    if (cache.size > 160) {
+      const keep = new Set();
+      for (let dt = -0.5; dt <= 1.8; dt += 1 / 30) { const t = T + dt; if (t < 0 || t > TL.total) continue; const l = lineAt(t); keep.add(keyOf(l.scene, frameIndex(l.scene, srcAt(l, t).st))); }
+      for (const [k, v] of cache) if (!keep.has(k) && v instanceof ImageBitmap) { v.close(); cache.delete(k); }
+    }
+  }
+
+  // ---- zoom camera ----
+  const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+  function camFor(z) {
+    const k = 1536 / 1920; // rect units are 1920-wide device px; frames are 1536 wide
+    let [x, y, w, h] = z.rect.map((v) => v * k);
+    const minW = 1536 / 1.6; // cap zoom at 1.6x
+    const cx = x + w / 2, cy = y + h / 2;
+    if (w / h > 16 / 9) h = w * 9 / 16; else w = h * 16 / 9;
+    if (w < minW) { w = minW; h = w * 9 / 16; }
+    if (w > 1536) { w = 1536; h = 864; }
+    x = Math.min(Math.max(0, cx - w / 2), 1536 - w); y = Math.min(Math.max(0, cy - h / 2), 864 - h);
+    return { x, y, w, h };
+  }
+  const FULLCAM = { x: 0, y: 0, w: 1536, h: 864 };
+  function camAt(T) {
+    const D = 0.65;
+    let cam = FULLCAM;
+    for (const z of TL.zooms) {
+      if (T < z.start || T > z.end + D) continue;
+      const zc = camFor(z);
+      const inP = ease((T - z.start) / D);
+      const outP = T > z.end ? ease((T - z.end) / D) : 0;
+      const p = inP * (1 - outP);
+      // blend from whatever camera we had (supports zoom -> zoom)
+      cam = { x: cam.x + (zc.x - cam.x) * p, y: cam.y + (zc.y - cam.y) * p, w: cam.w + (zc.w - cam.w) * p, h: cam.h + (zc.h - cam.h) * p };
+    }
+    return cam;
+  }
+
+  // ---- text helpers ----
+  function wrap(text, font, maxW) {
+    g.font = font; const words = text.split(" "); const out = []; let cur = "";
+    for (const w of words) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }
+    if (cur) out.push(cur); return out;
+  }
+  function pill(x, y, text, font, fg, bgc, border, padX = 12, h = 28, align = "left") {
+    g.font = font; const w = g.measureText(text).width + padX * 2; const X = align === "right" ? x - w : x;
+    rr(g, X, y, w, h, 8); g.fillStyle = bgc; g.fill(); if (border) { g.strokeStyle = border; g.lineWidth = 1; g.stroke(); }
+    g.fillStyle = fg; g.textBaseline = "middle"; g.fillText(text, X + padX, y + h / 2 + 1); return w;
+  }
+
+  let lastBm = null, lastScene = null, late = 0, drawn = 0;
+  function draw(T) {
+    const line = lineAt(T);
+    const { st, piece } = srcAt(line, T);
+    const idx = frameIndex(line.scene, st);
+    let bm = have(line.scene, idx);
+    if (!bm) { // nearest earlier decoded frame of this clip
+      for (let j = idx - 1; j >= Math.max(0, idx - 40) && !bm; j--) bm = have(line.scene, j);
+      if (!bm && lastScene === line.scene) bm = lastBm;
+      late++;
+    }
+    if (bm) { lastBm = bm; lastScene = line.scene; }
+    const cam = camAt(T);
+    if (line.mode === "full") {
+      g.fillStyle = "#0a0b0e"; g.fillRect(0, 0, W, H);
+      if (bm) g.drawImage(bm, cam.x, cam.y, cam.w, cam.h, 0, 0, W, H);
+    } else {
+      g.drawImage(bg, 0, 0);
+      // window bar
+      g.save(); rr(g, WIN.x, WIN.y, WIN.w, WIN.h, 14); g.clip();
+      g.fillStyle = "#16181d"; g.fillRect(WIN.x, WIN.y, WIN.w, WIN.bar);
+      g.fillStyle = "#23262d"; g.fillRect(WIN.x, WIN.y + WIN.bar - 1, WIN.w, 1);
+      ["#f2686c", "#f0b35a", "#2ec4ae"].forEach((c, i) => { g.beginPath(); g.arc(WIN.x + 22 + i * 20, WIN.y + 20, 6, 0, 7); g.fillStyle = c; g.globalAlpha = 0.85; g.fill(); g.globalAlpha = 1; });
+      const url = "https://chainreplay.onrender.com" + (line.path ?? "/");
+      g.font = `500 15px ${MONO}`; const uw = Math.max(520, g.measureText(url).width + 60);
+      rr(g, WIN.x + WIN.w / 2 - uw / 2, WIN.y + 7, uw, 26, 7); g.fillStyle = "#0a0b0e"; g.fill();
+      g.fillStyle = "#2ec4ae"; g.font = `600 13px ${SANS}`; g.textBaseline = "middle"; g.fillText("🔒", WIN.x + WIN.w / 2 - uw / 2 + 12, WIN.y + 21);
+      g.fillStyle = "#b2b5bd"; g.font = `500 15px ${MONO}`; g.fillText(url, WIN.x + WIN.w / 2 - uw / 2 + 34, WIN.y + 21);
+      if (bm) g.drawImage(bm, cam.x, cam.y, cam.w, cam.h, WIN.x, WIN.y + WIN.bar, WIN.w, WIN.ph);
+      g.restore();
+      g.strokeStyle = "#31353e"; g.lineWidth = 1; rr(g, WIN.x + 0.5, WIN.y + 0.5, WIN.w - 1, WIN.h - 1, 14); g.stroke();
+      // evidence label (top right of bar)
+      if (line.label) {
+        const live = /^LIVE/.test(line.label);
+        const col = live ? "#2ec4ae" : "#f0b35a";
+        g.font = `600 13px ${MONO}`; const tw = g.measureText(line.label).width + 40; const X = WIN.x + WIN.w - 14 - tw;
+        rr(g, X, WIN.y + 8, tw, 24, 7); g.fillStyle = live ? "rgba(46,196,174,0.14)" : "rgba(240,179,90,0.13)"; g.fill(); g.strokeStyle = live ? "rgba(46,196,174,0.5)" : "rgba(240,179,90,0.5)"; g.stroke();
+        g.beginPath(); g.arc(X + 15, WIN.y + 20, 4.5, 0, 7); g.fillStyle = col; g.fill();
+        g.fillStyle = col; g.textBaseline = "middle"; g.fillText(line.label, X + 28, WIN.y + 21);
+      }
+      // fast-forward note
+      if (piece && piece.kind === "ff" && piece.real) {
+        pill(WIN.x + 18, WIN.y + WIN.bar + 16, `⏩  live request · ${piece.real.toFixed(1)} s real time, shortened`, `600 17px ${SANS}`, "#ededef", "rgba(10,11,14,0.86)", "rgba(139,143,255,0.6)", 14, 34);
+      }
+    }
+    // chapter lower-third (first 3.2 s of each scene after the first)
+    for (const ch of TL.chapters) {
+      if (ch.n === 1) continue;
+      const a = T - ch.start; if (a < 0 || a > 3.4) continue;
+      const alpha = Math.min(1, a / 0.35, (3.4 - a) / 0.4);
+      g.save(); g.globalAlpha = alpha;
+      const x = line.mode === "full" ? 60 : WIN.x + 22, y = line.mode === "full" ? 50 : WIN.y + WIN.bar + 70;
+      g.font = `700 15px ${MONO}`; const num = String(ch.n).padStart(2, "0");
+      g.font = `650 30px ${SANS}`; const tw = g.measureText(ch.title).width;
+      rr(g, x, y, tw + 120, 58, 12); g.fillStyle = "rgba(10,11,14,0.9)"; g.fill(); g.strokeStyle = "rgba(139,143,255,0.55)"; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = "#8b8fff"; g.font = `700 22px ${MONO}`; g.textBaseline = "middle"; g.fillText(num, x + 20, y + 30);
+      g.fillStyle = "#ededef"; g.font = `650 30px ${SANS}`; g.fillText(ch.title, x + 74, y + 30);
+      g.restore();
+    }
+    // subtitles
+    const sub = TL.subs.find((s) => T >= s.start && T < s.end + 0.05);
+    if (sub) {
+      const font = `600 31px ${SANS}`;
+      const rows = wrap(sub.text, font, 1640);
+      const lh = 40; const top = line.mode === "full" ? H - 34 - rows.length * lh - 18 : WIN.y + WIN.h + 12 + (2 - rows.length) * lh / 2;
+      g.font = font; const bw = Math.max(...rows.map((r) => g.measureText(r).width)) + 44;
+      rr(g, W / 2 - bw / 2, top - 6, bw, rows.length * lh + 14, 10); g.fillStyle = "rgba(0,0,0,0.62)"; g.fill();
+      g.fillStyle = "#ffffff"; g.textBaseline = "top"; g.textAlign = "center";
+      rows.forEach((r, i) => g.fillText(r, W / 2, top + 2 + i * lh));
+      g.textAlign = "left";
+    }
+    // fades: start, end, and scene / mode changes
+    let fade = 0;
+    if (T < 0.6) fade = 1 - T / 0.6;
+    if (T > TL.total - 1.0) fade = Math.max(fade, (T - (TL.total - 1.0)) / 0.8);
+    for (let i = 1; i < TL.lines.length; i++) {
+      const a = TL.lines[i - 1], b = TL.lines[i];
+      if (a.scene === b.scene && a.mode === b.mode) continue;
+      const d = Math.abs(T - b.start); if (d < 0.28) fade = Math.max(fade, 1 - d / 0.28);
+    }
+    if (fade > 0) { g.fillStyle = `rgba(0,0,0,${Math.min(1, fade)})`; g.fillRect(0, 0, W, H); }
+    drawn++;
+  }
+
+  // ---- offline, frame-exact render with WebCodecs ----
+  const FPS = 30;
+  let chain = Promise.resolve();
+  const post = (path, body) => (chain = chain.then(() => fetch(path, { method: "POST", body })));
+  async function ensure(clip, i) {
+    want(clip, i);
+    const v = cache.get(keyOf(clip, i));
+    return v instanceof ImageBitmap ? v : await v;
+  }
+  // 1. Narration mixed offline (exact sample positions), encoded to AAC.
+  const N_AUDIO = Math.ceil((END - START) * 48000);
+  const oac = new OfflineAudioContext(2, N_AUDIO, 48000);
+  for (const l of TL.lines) {
+    if (l.start < START - 0.01 || l.start > END) continue;
+    const buf = await oac.decodeAudioData(await (await fetch("work/" + l.audioFile)).arrayBuffer());
+    const s = oac.createBufferSource(); s.buffer = buf; s.connect(oac.destination); s.start(l.start - START);
+  }
+  const mixed = await oac.startRendering();
+  let aChunks = 0;
+  const aenc = new AudioEncoder({
+    output: (ch, md) => {
+      if (md?.decoderConfig?.description) post("/adesc", md.decoderConfig.description);
+      const b = new Uint8Array(ch.byteLength); ch.copyTo(b); aChunks++;
+      post(`/a?dur=${Math.round((ch.duration ?? 21333) * 48000 / 1e6)}`, b);
+    },
+    error: (e) => console.log("AUDIO ENCODER ERROR " + e.message)
+  });
+  aenc.configure({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 });
+  const L = mixed.getChannelData(0), R = mixed.getChannelData(1);
+  for (let off = 0; off < N_AUDIO; off += 48000) {
+    const n = Math.min(48000, N_AUDIO - off); const data = new Float32Array(n * 2); data.set(L.subarray(off, off + n), 0); data.set(R.subarray(off, off + n), n);
+    aenc.encode(new AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(off / 48 * 1000), data }));
+  }
+  await aenc.flush();
+  await chain;
+  // 2. Video, one frame at a time.
+  let vChunks = 0, lastTs = -1, outOfOrder = 0, pending = Promise.resolve();
+  const venc = new VideoEncoder({
+    output: (ch, md) => {
+      if (md?.decoderConfig?.description) post("/vdesc", md.decoderConfig.description);
+      if (ch.timestamp <= lastTs) outOfOrder++; lastTs = ch.timestamp;
+      const b = new Uint8Array(ch.byteLength); ch.copyTo(b); vChunks++;
+      post(`/v?key=${ch.type === "key" ? 1 : 0}&ts=${ch.timestamp}`, b);
+    },
+    error: (e) => console.log("VIDEO ENCODER ERROR " + e.message)
+  });
+  venc.configure({ codec: "avc1.640028", width: W, height: H, bitrate: 9_000_000, framerate: FPS, latencyMode: "quality", hardwareAcceleration: "prefer-software", avc: { format: "avc" } });
+  const NF = Math.round((END - START) * FPS);
+  for (let n = 0; n < NF; n++) {
+    const T = START + n / FPS;
+    const line = lineAt(T); const { st } = srcAt(line, T);
+    await ensure(line.scene, frameIndex(line.scene, st));
+    prefetch(T);
+    draw(T);
+    const vf = new VideoFrame(cv, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    venc.encode(vf, { keyFrame: n % (FPS * 2) === 0 });
+    vf.close();
+    while (venc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 2));
+    if (n % 15 === 0) { window.__progress = { t: T, late, drawn, n, NF }; await new Promise((r) => setTimeout(r, 0)); }
+  }
+  await venc.flush();
+  await chain;
+  window.__stats = { frames: NF, vChunks, aChunks, outOfOrder, late, total: END - START };
+  await post("/done", JSON.stringify(window.__stats));
+})().catch((e) => { console.log("COMPOSE ERROR " + (e && e.stack || e)); });
+</script>
+</body>
+</html>

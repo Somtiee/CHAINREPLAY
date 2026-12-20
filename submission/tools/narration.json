@@ -1,0 +1,81 @@
+{
+  "voice": "Microsoft David Desktop",
+  "rate": 1,
+  "gapMs": 450,
+  "sceneGapMs": 700,
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The problem",
+      "label": null,
+      "lines": [
+        { "m": "s1.a", "sub": "Blockchain transactions fail. On MetaEarth, the receipt says status 0x0, and nothing about why.", "say": "Blockchain transactions fail. On MetaEarth, the receipt says status zero, and nothing about why." },
+        { "m": "s1.b", "sub": "ME has no debug or trace RPC, and eth_call silently ignores state overrides.", "say": "M E has no debug or trace R P C, and what-if calls silently ignore state overrides." },
+        { "m": "s1.c", "sub": "Bug reports can't be reproduced or checked, and one fix can quietly break another path.", "say": "Bug reports can't be reproduced or checked. And one fix can quietly break another code path." },
+        { "m": "s1.d", "sub": "CHAINREPLAY: inspect, replay, resolve, and ship with confidence.", "say": "Chain Replay fixes that. Inspect, replay, resolve, and ship with confidence." }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Live ME Network inspection",
+      "label": "LIVE ME NETWORK DATA",
+      "lines": [
+        { "m": "s2.a", "sub": "This is the live deployment at chainreplay.onrender.com, connected to MetaEarth testnet, EVM chain 400.", "say": "This is the live deployment, connected to the MetaEarth testnet, E V M chain four hundred." },
+        { "m": "s2.b", "sub": "The network page probes the RPC, the Hub, and the node's TraceTx endpoint in real time.", "say": "The network page probes the R P C, the Hub, and the node's trace endpoint, in real time." },
+        { "m": "s2.c", "sub": "We paste a real transaction from our run records: a withdraw(0) we sent to our vault on ME.", "say": "We paste a real transaction from our run records: a withdraw of zero that we sent to our vault on M E." },
+        { "m": "s2.d", "sub": "Result: withdraw(uint256) reverted with ZeroAmount(), explained in plain language, with the fix and the source line. The reason is recovered by re-running the call at the parent block, and labelled as an approximation.", "say": "The answer: withdraw reverted with the custom error Zero Amount, explained in plain language, with the fix and the source line. The reason is recovered by re-running the call at the parent block, and it is labelled as an approximation." },
+        { "m": "s2.e", "sub": "Tier A, LIVE: the historical record, read from the ME network.", "say": "Tier A, live: the historical record, read from the M E network." },
+        { "m": "s2.f", "sub": "The call tree comes from the MetaEarth node itself, through Ethermint TraceTx: tier B, with no debug RPC needed.", "say": "And the call tree comes from the MetaEarth node itself, through Ethermint's trace query. That's tier B, with no debug R P C needed." }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Replay Studio",
+      "label": "LOCAL RE-EXECUTION · TIER C · forked from live ME state",
+      "lines": [
+        { "m": "s3.a", "sub": "Replay Studio forks ME state at the transaction's parent block on a local Anvil node, with the original block environment.", "say": "Replay Studio forks M E state at the parent block, on a local Anvil node, with the original block environment." },
+        { "m": "s3.b", "sub": "It re-executes the transaction as the original sender, then compares the result with the on-chain receipt.", "say": "It re-executes the transaction as the original sender, and compares the result with the on-chain receipt." },
+        { "m": "s3.c", "sub": "This successful transaction gives MATCH: same status, same logs, and exactly the same gas used, 70,379.", "say": "This successful transaction is a match: same status, same logs, and exactly the same gas, seventy thousand three hundred seventy nine." },
+        { "m": "s3.d", "sub": "Our reverted transaction is DIVERGENT on gas: ME charged 1,000,000, local execution used 21,455. CHAINREPLAY names the cause, Ethermint's failed-transaction gas accounting, instead of calling it a match.", "say": "Our reverted transaction is divergent on gas. M E charged one million, local execution used about twenty one thousand. Chain Replay names the cause, Ethermint's gas accounting for failed transactions, instead of calling it a match." },
+        { "m": "s3.e", "sub": "On-chain values are tier A. The replay is tier C: a fresh local re-execution, never presented as the historical trace.", "say": "The on-chain column is tier A. The replay is tier C: a fresh local re-execution, never presented as the historical trace." }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "ReplayCapsules",
+      "label": "PORTABLE EVIDENCE · signed capsule, offline tier C replay",
+      "lines": [
+        { "m": "s4.a", "sub": "To share an investigation, we package the transaction as a ReplayCapsule.", "say": "To share an investigation, we package the transaction as a Replay Capsule." },
+        { "m": "s4.b", "sub": "One file: transaction, receipt, block context and the node's prestate, hashed with SHA-256 over canonical JSON and signed with Ed25519. We download it.", "say": "One file: the transaction, receipt, block context and the node's pre-state. It is hashed over canonical JSON, and signed. We download it." },
+        { "m": "s4.c", "sub": "Importing the original file: content hash verified, signature valid.", "say": "Importing the original file: the content hash is verified, and the signature is valid." },
+        { "m": "s4.d", "sub": "With the prestate inside, it replays offline, with no network: MATCH, gas 70,379. A nonce adjustment is reported openly.", "say": "Because the pre-state is inside, it replays offline, with no network at all, and matches again. A nonce adjustment is reported openly." },
+        { "m": "s4.e", "sub": "Now one character inside the capsule is changed: the import is rejected because the recomputed hash no longer matches.", "say": "Now we change a single character inside the capsule. Rejected: the recomputed hash no longer matches." },
+        { "m": "s4.f", "sub": "An 8 KB file that expands to 8 MB is refused by the decompression-bomb guard before it is processed.", "say": "And an eight kilobyte file that expands to eight megabytes is refused by the decompression bomb guard." },
+        { "m": "s4.g", "sub": "The CLI gives the same verdicts: HASH_MISMATCH and SIZE_LIMIT, exit code 1.", "say": "The command line gives the same verdicts, hash mismatch and size limit, with exit code one." }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "ReleaseGuard",
+      "label": "LOCAL SIMULATION · TIER D · vault fixtures on local Anvil",
+      "lines": [
+        { "m": "s5.a", "sub": "ReleaseGuard checks a candidate build against the released one before it ships.", "say": "Release Guard checks a candidate build against the released one, before it ships." },
+        { "m": "s5.b", "sub": "It checks ME compatibility, such as PUSH0, diffs the ABI, and replays the same scenarios on both versions with identical state.", "say": "It checks M E compatibility, such as push zero, compares the A B I, and replays the same scenarios on both versions, with identical state." },
+        { "m": "s5.c", "sub": "VaultV1 → broken fix: FAIL. Partial withdrawal regressed from success to revert; gas is shown for each side.", "say": "Vault version one, against a broken fix: fail. The partial withdrawal regressed from success to revert, with the gas shown for each side." },
+        { "m": "s5.d", "sub": "VaultV1 → correct fix: PASS. The full-withdraw bug is fixed and every other scenario is preserved.", "say": "Against the correct fix: pass. The full withdrawal bug is fixed, and every other scenario is preserved." },
+        { "m": "s5.e", "sub": "The vault versions are local test fixtures (tier D). The verdict is signed, and the CLI exits with code 2 on FAIL, so it can block a release script.", "say": "These vault versions are local test fixtures, tier D. The verdict is signed, and the command line exits with code two on fail, so it can block a release script." }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "ME Network evidence",
+      "label": "LIVE ME NETWORK DATA · chain 400 contract reads",
+      "lines": [
+        { "m": "s6.a", "sub": "CapsuleRegistry and ReleaseAttestor are deployed on ME chain 400; their live bytecode matches our build byte for byte.", "say": "Our Capsule Registry and Release Attestor contracts are deployed on M E chain four hundred, and their live bytecode matches our build, byte for byte." },
+        { "m": "s6.b", "sub": "The failed transaction's capsule is anchored on ME, and the ReleaseGuard PASS report is attested. Both are read live from chain 400.", "say": "The failed transaction's capsule is anchored on M E, and the Release Guard pass report is attested. Both are read live from chain four hundred." },
+        { "m": "s6.c", "sub": "A record proves which address submitted which hash, at which block. Not who authored the data, and not that it is true.", "say": "A record proves which address submitted which hash, at which block. Not who authored the data, and not that it is true." },
+        { "m": "s6.d", "sub": "CHAINREPLAY: debugging, reproducible evidence and safer releases for MetaEarth developers. Team VINDIAMOND.", "say": "Chain Replay. Debugging, reproducible evidence, and safer releases for MetaEarth developers. From team Vin Diamond." }
+      ]
+    }
+  ]
+}

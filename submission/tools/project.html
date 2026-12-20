@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CHAINREPLAY · HARBOR 2026 project summary</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --ink:#15171c; --ink2:#454a55; --mu:#6b7080; --line:#e3e5ea; --soft:#f5f6f8; --ac:#5b5fe6; --ac2:#8b8fff; --ok:#13866f; --bad:#c8393e; --warn:#a86a10;
+    --sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; --disp:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; --mono:"Cascadia Mono","Cascadia Code",Consolas,monospace; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; font-family:var(--sans); color:var(--ink); font-size:10.2pt; line-height:1.48; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page { width:210mm; height:297mm; padding:17mm 17mm 16mm; position:relative; page-break-after:always; overflow:hidden; }
+  .page:last-child { page-break-after:auto; }
+  .foot { position:absolute; left:17mm; right:17mm; bottom:8.5mm; display:flex; justify-content:space-between; font-size:7.6pt; color:var(--mu); border-top:1px solid var(--line); padding-top:2.2mm; }
+  h1 { font-family:var(--disp); font-size:21pt; letter-spacing:-.01em; margin:0 0 1.5mm; }
+  h2 { font-family:var(--disp); font-size:14.5pt; margin:0 0 2.5mm; letter-spacing:-.005em; }
+  h3 { font-size:10.8pt; margin:4.5mm 0 1.5mm; }
+  .num { font-family:var(--mono); color:var(--ac); font-size:9pt; letter-spacing:.08em; margin-right:2mm; }
+  p { margin:0 0 2.6mm; }
+  .lede { color:var(--ink2); font-size:10.6pt; }
+  ul { margin:0 0 2.6mm; padding-left:5mm; } li { margin:0.6mm 0; }
+  code, .mono { font-family:var(--mono); font-size:8.4pt; }
+  table { width:100%; border-collapse:collapse; margin:1.5mm 0 3.5mm; font-size:8.7pt; }
+  th { text-align:left; font-weight:650; color:var(--ink2); background:var(--soft); border-bottom:1px solid var(--line); padding:1.6mm 2mm; font-size:8pt; letter-spacing:.02em; }
+  td { border-bottom:1px solid var(--line); padding:1.6mm 2mm; vertical-align:top; }
+  td code { font-size:7.9pt; word-break:break-all; }
+  .sec { margin-bottom:5.5mm; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+  .box { border:1px solid var(--line); border-radius:3mm; padding:3.5mm 4mm; background:#fff; }
+  .box.soft { background:var(--soft); border-color:transparent; }
+  .tag { display:inline-block; font-family:var(--mono); font-size:7.2pt; letter-spacing:.04em; padding:.4mm 1.6mm; border-radius:1.4mm; border:1px solid; white-space:nowrap; }
+  .tA { color:#4a4fd6; border-color:#c9cbff; background:#f2f2ff; } .tB { color:#7a3fc4; border-color:#dccaf5; background:#f8f3ff; }
+  .tC { color:#0f7c67; border-color:#b8e6dc; background:#eefaf7; } .tD { color:#a0620c; border-color:#f0d7a8; background:#fff8ec; }
+  .ok { color:var(--ok); font-weight:650; } .bad { color:var(--bad); font-weight:650; } .warn { color:var(--warn); font-weight:650; }
+  .shot { margin:0 0 3mm; } .shot img { width:100%; border-radius:2mm; border:1px solid #d5d8de; display:block; }
+  .shot figcaption { font-size:7.9pt; color:var(--ink2); margin-top:1.2mm; line-height:1.35; }
+  .note { font-size:8.4pt; color:var(--ink2); background:var(--soft); border-left:2.5px solid var(--ac2); padding:2.2mm 3mm; border-radius:0 2mm 2mm 0; margin:2mm 0 3mm; }
+  .cmd { font-family:var(--mono); font-size:8.4pt; background:#0f1115; color:#e6e7ea; border-radius:2mm; padding:3mm 3.5mm; line-height:1.6; margin:1.5mm 0 3mm; white-space:pre-wrap; }
+  /* cover */
+  .cover { background:#0a0b0e; color:#ededef; padding:22mm 20mm; }
+  .cover::before { content:""; position:absolute; inset:0; background: radial-gradient(130mm 90mm at 15% 0%, rgba(139,143,255,.22), transparent 70%), radial-gradient(120mm 90mm at 100% 100%, rgba(46,196,174,.14), transparent 70%); }
+  .cover > * { position:relative; }
+  .brand { display:flex; align-items:center; gap:5mm; margin-top:18mm; }
+  .brand svg { width:20mm; height:20mm; }
+  .brand .name { font-family:var(--disp); font-size:34pt; font-weight:750; letter-spacing:.01em; }
+  .cover .tagline { font-size:16pt; color:#b2b5bd; margin-top:6mm; }
+  .cover .tagline b { color:#fff; }
+  .cover .pitch { font-size:11.5pt; color:#c9ccd3; margin-top:10mm; max-width:150mm; line-height:1.55; }
+  .cover table { margin-top:14mm; font-size:9.6pt; color:#ededef; }
+  .cover td { border-bottom:1px solid #23262d; padding:2.4mm 0; }
+  .cover td:first-child { width:46mm; color:#80848e; font-family:var(--mono); font-size:8pt; letter-spacing:.08em; text-transform:uppercase; padding-top:2.9mm; }
+  .cover .pill { display:inline-block; font-family:var(--mono); font-size:8pt; letter-spacing:.12em; padding:1.2mm 3mm; border-radius:2mm; border:1px solid #3a3e8a; background:rgba(139,143,255,.12); color:#aeb1ff; }
+  .cover .fine { position:absolute; bottom:14mm; left:20mm; right:20mm; font-size:8pt; color:#80848e; }
+  .arch { display:grid; grid-template-columns: 1fr 1.25fr 1fr; gap:4mm; align-items:stretch; margin:2mm 0 3mm; }
+  .col { border:1px solid var(--line); border-radius:3mm; padding:3mm; background:var(--soft); }
+  .col h4 { margin:0 0 2mm; font-size:8.6pt; letter-spacing:.06em; text-transform:uppercase; color:var(--mu); }
+  .node { background:#fff; border:1px solid #d9dbe2; border-radius:2mm; padding:2mm 2.4mm; margin-bottom:2mm; font-size:8.4pt; }
+  .node b { display:block; font-size:8.9pt; }
+  .node small { color:var(--mu); }
+  .node.me { border-color:#b8e6dc; } .node.loc { border-color:#c9cbff; }
+  .kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:3mm; margin:2mm 0 4mm; }
+  .kpi div { background:var(--soft); border-radius:2.5mm; padding:3mm; }
+  .kpi b { display:block; font-family:var(--disp); font-size:16pt; }
+  .kpi span { font-size:7.9pt; color:var(--ink2); }
+</style>
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page cover">
+  <span class="pill">HARBOR 2026 · DEVELOPER TOOLS AND INFRASTRUCTURE</span>
+  <div class="brand"><svg viewBox="0 0 32 32"><rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8" fill="#16181d" stroke="#31353e" stroke-width="1.5"/><path d="M9 11.2 16 7.7l7 3.5-7 3.5z" fill="#8b8fff"/><path d="M9 15.9 16 12.4l7 3.5-7 3.5z" fill="#8b8fff" opacity=".55"/><path d="M9 20.6 16 17.1l7 3.5-7 3.5z" fill="#2ec4ae"/></svg><div class="name">CHAINREPLAY</div></div>
+  <div class="tagline"><b>Inspect.</b> Replay. Resolve. Ship with confidence.</div>
+  <div class="pitch">A debugging, reproducible-evidence and release-assurance toolkit for smart contracts on the MetaEarth (ME) EVM. It explains why a transaction failed, reproduces it on a local fork, packages the evidence as a signed, tamper-evident file, and blocks contract releases that would break working behaviour.</div>
+  <table>
+    <tr><td>Team</td><td>VINDIAMOND</td></tr>
+    <tr><td>Team leader ME ID</td><td>2611291382035</td></tr>
+    <tr><td>Live demo</td><td>https://chainreplay.onrender.com</td></tr>
+    <tr><td>Source code</td><td>https://github.com/Somtiee/CHAINREPLAY (public)</td></tr>
+    <tr><td>Release commit</td><td class="mono" style="font-size:8.6pt">3e563320aa50935b40e7f303504c9b407d74a482 · tag harbor-2026-final</td></tr>
+    <tr><td>Network</td><td>MetaEarth testnet · EVM chain 400 (Hub mechain_400-1)</td></tr>
+    <tr><td>Demo video</td><td>CHAINREPLAY_HARBOR_DEMO.mp4 · {{VIDEO_DURATION}} · English narration and subtitles</td></tr>
+  </table>
+  <div class="fine">Project summary, 20 December 2026. Every figure in this document comes from a command, test or network call that was actually run; sources are in the repository (docs/RUN_RECORDS.md, docs/FINAL_TEST_RESULTS.md).</div>
+</section>
+
+<!-- 2-4. Summary, users, problem -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="num">02</span>Executive summary</h2>
+    <p class="lede">When a transaction fails on MetaEarth, the developer gets a receipt with <code>status 0x0</code> and no reason. ME exposes no <code>debug_*</code> or <code>trace_*</code> RPC, <code>eth_call</code> silently ignores state overrides, and Solidity ≥ 0.8.20 emits a <code>PUSH0</code> opcode that ME rejects. CHAINREPLAY turns that dead end into a reproducible investigation.</p>
+    <ul>
+      <li><b>Inspect</b> a real ME transaction: decoded call, events and revert reason in plain language, with the fix and the source line.</li>
+      <li><b>Trace</b> it with the call tree produced by the MetaEarth node itself, through Ethermint <code>TraceTx</code>.</li>
+      <li><b>Replay</b> it on a local Anvil fork and compare status, exact gas and logs with the chain.</li>
+      <li><b>Package</b> the evidence as a signed, content-hashed <b>ReplayCapsule</b> that anyone can verify and replay offline.</li>
+      <li><b>Gate</b> the fix with <b>ReleaseGuard</b> before deployment, and record the verdict on ME.</li>
+    </ul>
+    <p>It is a working product: a web console (live at <b>chainreplay.onrender.com</b>), an HTTP API and a command-line tool, backed by 267 automated tests and two contracts deployed on ME chain 400. Development started on 16 December 2026 during the event; the repository history (38 commits) records every step.</p>
+  </div>
+  <div class="sec">
+    <h2><span class="num">03</span>Target users</h2>
+    <table>
+      <tr><th style="width:30%">User</th><th>What they need from CHAINREPLAY</th></tr>
+      <tr><td><b>Solidity developers on ME</b></td><td>Know why a transaction reverted, reproduce it, and confirm a fix before redeploying.</td></tr>
+      <tr><td><b>Auditors and reviewers</b></td><td>Receive evidence they can verify independently, instead of screenshots: a hashed, signed capsule that replays offline.</td></tr>
+      <tr><td><b>dApp support and integration teams</b></td><td>Turn a user's "my transaction failed" into a precise cause and a shareable report.</td></tr>
+      <tr><td><b>Release and DevOps engineers</b></td><td>A CI-friendly gate (exit code 2 on FAIL, 0 on PASS or WARN) that refuses a contract build that would break ME or existing behaviour.</td></tr>
+    </table>
+  </div>
+  <div class="sec">
+    <h2><span class="num">04</span>The problem being solved</h2>
+    <table>
+      <tr><th style="width:34%">What developers hit on ME</th><th>Measured fact</th><th style="width:28%">CHAINREPLAY's answer</th></tr>
+      <tr><td>Failed transactions carry no reason</td><td><code>eth_getTransactionReceipt</code> returns <code>status 0x0</code>, empty logs; nothing explains the revert</td><td>Revert decoding with plain-language explanation</td></tr>
+      <tr><td>No execution traces</td><td><code>debug_traceTransaction</code> → <code>-32601</code> "does not exist/is not available"</td><td>Node call tree via Ethermint <code>TraceTx</code> (tier B)</td></tr>
+      <tr><td>What-if calls are unreliable</td><td><code>eth_call</code> state overrides are silently ignored</td><td>All what-if runs happen on a local Anvil fork</td></tr>
+      <tr><td>Bugs cannot be reproduced or checked</td><td>A report is a hash and a screenshot</td><td>ReplayCapsules: verifiable, offline-replayable evidence</td></tr>
+      <tr><td>Contracts fail to deploy or regress</td><td>ME rejects <code>PUSH0</code>; a fix can break another path</td><td>ReleaseGuard opcode check and differential replay</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>CHAINREPLAY · Team VINDIAMOND · ME ID 2611291382035</span><span>2</span></div>
+</section>
+
+<!-- 5-6. Solution and features -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="num">05</span>Product solution</h2>
+    <p>CHAINREPLAY follows one investigation from failure to safe release. Every result carries an <b>evidence tier</b>, so a user always knows whether they are looking at the chain's record, the node's trace, a local reproduction, or a simulation. Tiers are never merged, and recorded examples are labelled <b>RECORDED</b> instead of being shown as live.</p>
+    <table>
+      <tr><th style="width:12%">Tier</th><th style="width:30%">Meaning</th><th>Source</th></tr>
+      <tr><td><span class="tag tA">A</span></td><td>Historical record</td><td>ME EVM JSON-RPC and Hub: transaction, receipt, block, code</td></tr>
+      <tr><td><span class="tag tB">B</span></td><td>Node trace</td><td>Ethermint <code>TraceTx</code> on the ME node (call tree, prestate)</td></tr>
+      <tr><td><span class="tag tC">C</span></td><td>Local reproduction</td><td>Anvil fork or offline capsule replay, compared with tier A</td></tr>
+      <tr><td><span class="tag tD">D</span></td><td>Simulation</td><td>ReleaseGuard: candidate code on identical local state</td></tr>
+    </table>
+  </div>
+  <div class="sec">
+    <h2><span class="num">06</span>Core features (all available today)</h2>
+    <table>
+      <tr><th style="width:21%">Feature</th><th>What it does</th><th style="width:11%">Tier</th></tr>
+      <tr><td><b>Inspect</b></td><td>Decodes the call, events and custom-error revert using a validated ABI registry; users can paste any contract's ABI; standard ERC-20/721/1155/WETH9 signatures are used as a labelled fallback. Links the Ethereum hash to the wrapping Cosmos transaction. Explains the revert in plain language with a fix.</td><td><span class="tag tA">A</span></td></tr>
+      <tr><td><b>Call tree</b></td><td>Hand-written protobuf client for Ethermint <code>TraceTx</code> over CometBFT <code>abci_query</code>; falls back to a clearly labelled local trace when the endpoint is unavailable.</td><td><span class="tag tB">B</span> / <span class="tag tC">C</span></td></tr>
+      <tr><td><b>Replay Studio</b></td><td>Forks ME at the parent block on a loopback Anvil, restores the original block environment, re-executes as the original sender and compares status, exact <code>gasUsed</code> and logs → MATCH, DIVERGENT (with named causes) or NOT_COMPARABLE.</td><td><span class="tag tC">C</span></td></tr>
+      <tr><td><b>ReplayCapsules</b></td><td>Signed, content-hashed evidence files that verify, reject tampering and oversized input, and replay offline.</td><td><span class="tag tA">A</span><span class="tag tB">B</span> → <span class="tag tC">C</span></td></tr>
+      <tr><td><b>ReleaseGuard</b></td><td>ME opcode check (PUSH0 / post-London), ABI diff, differential replay on identical state, signed PASS/WARN/FAIL report with exit codes; accepts Foundry, Hardhat and ME SDK artifacts.</td><td><span class="tag tD">D</span></td></tr>
+      <tr><td><b>On-chain anchoring</b></td><td>Prepares <code>CapsuleRegistry.anchor</code> and <code>ReleaseAttestor.attest</code> calls for the user's own wallet (chain 400) and reads records back live. The server never holds a key or broadcasts.</td><td>ME</td></tr>
+      <tr><td><b>ME Network page</b></td><td>Live health probe of the EVM RPC, Hub and TraceTx endpoints, with per-endpoint request counters and documented ME behaviour.</td><td><span class="tag tA">A</span></td></tr>
+      <tr><td><b>CLI and HTTP API</b></td><td><code>chainreplay inspect | replay | capsule | guard | network</code>, JSON output, CI exit codes; the same functions over <code>/v1/*</code>.</td><td>all</td></tr>
+    </table>
+    <div class="note"><b>Not built (possible future work, not claimed):</b> user accounts and workspaces, an opcode-level gas profiler, storage-layout diff, runtime use of the official ME SDK, and a linter. ReleaseGuard behavioural scenarios currently exist for the bundled vault fixtures; other contracts get the opcode, ABI and capsule-based checks.</div>
+  </div>
+  <div class="foot"><span>CHAINREPLAY · Team VINDIAMOND · ME ID 2611291382035</span><span>3</span></div>
+</section>
+
+<!-- 7-8. Innovation -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="num">07</span>Innovation: ReplayCapsules</h2>
+    <p>A ReplayCapsule (<code>chainreplay.capsule/v1</code>) is one gzip file holding a transaction, its receipt, the block context and the <b>prestate captured from the ME node</b> (tier B <code>prestateTracer</code>), plus decoded evidence. It turns a bug report into something anyone can check and re-run.</p>
+    <ul>
+      <li><b>Integrity:</b> SHA-256 over RFC 8785 canonical JSON; Ed25519 signature from the installation's attestation key (never a wallet key).</li>
+      <li><b>Tamper evidence:</b> changing a single character makes the import fail with <code>HASH_MISMATCH</code> (web and CLI, exit code 1).</li>
+      <li><b>Safe import:</b> 20 MB compressed limit, 100 MB expanded limit and a 1:20 decompression-ratio guard; an 8 KB file expanding to 8 MB is refused with <code>SIZE_LIMIT</code>. A secret scanner runs before export.</li>
+      <li><b>Offline replay:</b> the capsule seeds a non-forked local Anvil, so it replays with no network. Today's run of the known-good transaction <code>0x57a8…9b2f</code> gave <span class="ok">MATCH</span>, gas 70,379, with a nonce adjustment reported openly.</li>
+      <li><b>Public timestamp:</b> a capsule hash can be anchored in <code>CapsuleRegistry</code> on ME from the user's own wallet.</li>
+    </ul>
+  </div>
+  <div class="sec">
+    <h2><span class="num">08</span>Innovation: ReleaseGuard</h2>
+    <p>ReleaseGuard answers "is this build safe to ship on ME?" before deployment, with a signed, machine-readable report.</p>
+    <ul>
+      <li><b>ME compatibility:</b> scans every bytecode stream for opcodes ME rejects (<code>PUSH0</code> and other post-London opcodes) and checks the declared EVM version.</li>
+      <li><b>ABI diff</b> against the released build.</li>
+      <li><b>Differential replay:</b> runs the same scenarios and capsule cases on a loopback Anvil with identical state, installing the candidate code with <code>anvil_setCode</code>; each case is PRESERVED, FIXED, REGRESSED, BUG_NOT_FIXED or CHANGED, with gas on each side.</li>
+      <li><b>Verdict:</b> PASS, WARN or FAIL, Ed25519-signed; the CLI exits with code 2 on FAIL (0 on PASS or WARN), so it can block a release script.</li>
+    </ul>
+    <table>
+      <tr><th>Run (2026-12-20, live deployment)</th><th>partial-withdraw</th><th>full-withdraw</th><th>zero-withdraw</th><th>Verdict</th></tr>
+      <tr><td>VaultV1 → VaultV2Broken</td><td><span class="bad">REGRESSED</span> 107,365 → revert 90,929</td><td><span class="ok">FIXED</span> revert → 99,325</td><td><span class="ok">PRESERVED</span> 88,618</td><td><span class="bad">FAIL</span> (exit 2)</td></tr>
+      <tr><td>VaultV1 → VaultV2Fixed</td><td><span class="ok">PRESERVED</span></td><td><span class="ok">FIXED</span></td><td><span class="ok">PRESERVED</span></td><td><span class="ok">PASS</span> (exit 0)</td></tr>
+    </table>
+    <div class="note">VaultV1 and VaultV2Broken are intentionally buggy local fixtures; this demonstration is a tier D simulation. The PASS report for VaultV2Fixed was attested on ME (section 12).</div>
+  </div>
+  <div class="foot"><span>CHAINREPLAY · Team VINDIAMOND · ME ID 2611291382035</span><span>4</span></div>
+</section>
+
+<!-- 9-10. Architecture & ME integration -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="num">09</span>Technical architecture</h2>
+    <div class="arch">
+      <div class="col"><h4>Clients</h4>
+        <div class="node"><b>Web console</b><small>React 19 + Vite SPA, strict CSP</small></div>
+        <div class="node"><b>CLI</b><small><code>chainreplay</code>, JSON output, exit codes</small></div>
+        <div class="node"><b>User's wallet</b><small>Rabby / EIP-1193: signs anchor and attest calls</small></div>
+      </div>
+      <div class="col"><h4>CHAINREPLAY server (container or local)</h4>
+        <div class="node loc"><b>API</b><small>Fastify 5 + zod, <code>/v1/*</code>, serves the web console</small></div>
+        <div class="node loc"><b>packages/core</b><small>me-adapter · decoder · replay · capsule · releaseguard</small></div>
+        <div class="node loc"><b>Anvil (Foundry 1.7.1)</b><small>loopback only, random port, London rules</small></div>
+        <div class="node loc"><b>Storage</b><small>plain files named by SHA-256; no database, no accounts</small></div>
+      </div>
+      <div class="col"><h4>ME testnet · chain 400</h4>
+        <div class="node me"><b>EVM JSON-RPC</b><small>tier A records, code, fork source</small></div>
+        <div class="node me"><b>Hub REST / RPC</b><small>Cosmos ↔ Ethereum hash link, status</small></div>
+        <div class="node me"><b>Ethermint TraceTx</b><small>via CometBFT <code>abci_query</code>: tier B</small></div>
+        <div class="node me"><b>CapsuleRegistry · ReleaseAttestor</b><small>hash records, read live</small></div>
+      </div>
+    </div>
+    <p>TypeScript monorepo (pnpm): <code>packages/core</code>, <code>apps/api</code>, <code>apps/web</code>, <code>apps/cli</code>; Solidity 0.8.24 contracts compiled with <code>evm_version = paris</code>. The server is <b>read-only towards ME</b>: it never holds a wallet key, never signs and never broadcasts. Deployed as one Docker container on Render (<code>render.yaml</code>).</p>
+  </div>
+  <div class="sec">
+    <h2><span class="num">10</span>ME Network integration methods</h2>
+    <table>
+      <tr><th style="width:30%">ME capability</th><th>How CHAINREPLAY uses it</th></tr>
+      <tr><td>EVM JSON-RPC<br /><code>beta-hub-8545.explorer-testnet.me</code></td><td>Transactions, receipts, blocks, contract code, registry reads; fork source for Anvil replays.</td></tr>
+      <tr><td>Hub REST and RPC</td><td>Finds the Cosmos transaction that wraps each Ethereum transaction (<code>ethereum_tx.ethereumTxHash</code>); chain status and height.</td></tr>
+      <tr><td>Ethermint <code>TraceTx</code> via <code>abci_query</code></td><td>Tier B call trees and prestate through a hand-written protobuf client (answered on the raw-IP endpoint <code>118.175.0.249:26657</code>; the HTTPS proxy returns 403).</td></tr>
+      <tr><td>Smart contracts on chain 400</td><td><code>CapsuleRegistry</code> and <code>ReleaseAttestor</code> store capsule and report hashes; <code>VaultV2Fixed</code> is the demo contract.</td></tr>
+    </table>
+    <p><b>ME-specific behaviour handled in code:</b> <code>PUSH0</code> rejection (paris builds, opcode gate); no <code>debug_*</code> methods; ignored <code>eth_call</code> overrides; the 10,000-block <code>eth_getLogs</code> cap; Ethermint failed-transaction gas accounting (named as a divergence cause); 42 early transactions without receipts; the HTTPS proxy's rate limit (≤ 4 requests/s per host, caching, circuit breaker). The official <code>meta-earth-js-sdk</code> was probed but is not used at runtime (not on npm; its helpers are Cosmos-only). ReleaseGuard accepts its artifact format.</p>
+  </div>
+  <div class="foot"><span>CHAINREPLAY · Team VINDIAMOND · ME ID 2611291382035</span><span>5</span></div>
+</section>
+
+<!-- 11-12. Contracts & run records -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="num">11</span>Contract architecture</h2>
+    <table>
+      <tr><th style="width:22%">Contract</th><th>Role</th><th style="width:22%">Status</th></tr>
+      <tr><td><b>CapsuleRegistry</b></td><td><code>anchor(bytes32 contentHash, uint8 kind, bytes32 ref)</code>; <code>isAnchored</code>. Records which address submitted a capsule hash, at which block.</td><td>Deployed on chain 400</td></tr>
+      <tr><td><b>ReleaseAttestor</b></td><td><code>attest(bytes32 codeHash, bytes32 reportHash, uint8 verdict, bytes32 ref)</code>; <code>getAttestation</code>. Records a ReleaseGuard verdict for a code hash.</td><td>Deployed on chain 400</td></tr>
+      <tr><td><b>VaultV2Fixed</b></td><td>Demo vault with custom errors (<code>ZeroAmount</code>, …); source of the real revert used in the demo.</td><td>Deployed on chain 400</td></tr>
+      <tr><td>VaultV1, VaultV2Broken</td><td>Intentionally buggy baselines for the ReleaseGuard demonstration.</td><td>Local fixtures only</td></tr>
+    </table>
+    <p>Solidity 0.8.24, Foundry 1.7.1, <code>evm_version = paris</code>; 32/32 Foundry tests pass and no executable <code>PUSH0</code> appears in any of 22 bytecode streams. The live bytecode of all three deployed contracts is byte-identical to the compiled artifacts (re-checked 2026-12-20).</p>
+  </div>
+  <div class="sec">
+    <h2><span class="num">12</span>Verified ME Network addresses and run records</h2>
+    <p style="font-size:8.6pt;color:var(--ink2)">All on ME testnet chain 400; explorer: <code>https://www.explorer-testnet.me/tx/&lt;hash&gt;</code> and <code>/address/&lt;address&gt;</code>. Full list: <code>docs/RUN_RECORDS.md</code>.</p>
+    <table>
+      <tr><th style="width:24%">Record</th><th>Address / transaction</th><th style="width:22%">Block · result</th></tr>
+      <tr><td>CapsuleRegistry</td><td><code>0x9085f251f2818af189d99F00891563B43aBaa388</code><br />deploy tx <code>0x75ae1279c908513daff17aab8197cea0c22c20f7ccc1bbb0fce8b6905e6036b1</code></td><td>5,879,080 · success</td></tr>
+      <tr><td>ReleaseAttestor</td><td><code>0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa</code><br />deploy tx <code>0x51bf2404954fbf9e3b486deac59efab9ef44093f26efcdd829deb2be47d49544</code></td><td>5,879,133 · success</td></tr>
+      <tr><td>VaultV2Fixed</td><td><code>0xf9Ac164420c6aCD08C921b68E1b1DE715023aFCc</code><br />deploy tx <code>0x1fb5ddcc27b276edb04f8cdb58376ff567f643602fa6318b063b655e15e34198</code></td><td>5,879,156 · success</td></tr>
+      <tr><td>Vault calls</td><td>deposit <code>0x803b50a3…3b0aa10</code> · withdraw <code>0x407c5a15…6573c947</code> · withdraw <code>0x0da663ff…16b824a5</code></td><td>5,879,186–256 · success</td></tr>
+      <tr><td>Deliberate revert <code>withdraw(0)</code></td><td><code>0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34</code></td><td>5,879,289 · status 0, <code>ZeroAmount()</code></td></tr>
+      <tr><td>Capsule anchor</td><td><code>0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8</code><br />content hash <code>0xa8ea9406…b426a46b</code> (capsule of the revert)</td><td>5,946,563 · success; <code>isAnchored</code> = true</td></tr>
+      <tr><td>ReleaseGuard PASS attestation</td><td><code>0x870ca7b8566002a56af889a21d3bb41c7fa35e9ef135f40f423ca14441a76373</code><br />codeHash = keccak256 of live VaultV2Fixed code</td><td>5,946,592 · success; attested = true</td></tr>
+    </table>
+    <p style="font-size:8.6pt">Totals: 9 transactions from the deployer on chain 400 (3 deployments, 4 vault calls, 1 anchor, 1 attest), all signed by the owner in the Rabby wallet. Read-only tests also ran against 23 third-party ME contracts.</p>
+  </div>
+  <div class="foot"><span>CHAINREPLAY · Team VINDIAMOND · ME ID 2611291382035</span><span>6</span></div>
+</section>
+
+<!-- 13. Testing -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="num">13</span>Genuine testing results</h2>
+    <div class="kpi">
+      <div><b>267</b><span>Vitest tests passed · 8 opt-in live tests skipped · 0 failed</span></div>
+      <div><b>32/32</b><span>Foundry contract tests passed</span></div>
+      <div><b>117 + 13</b><span>browser route/theme checks and interaction checks, 0 failures</span></div>
+      <div><b>0</b><span>known vulnerabilities (<code>pnpm audit</code>)</span></div>
+    </div>
+    <table>
+      <tr><th style="width:36%">Check (2026-12-20)</th><th>Result</th></tr>
+      <tr><td>TypeScript strict typecheck; production build</td><td><span class="ok">pass</span>; also from a fresh clone in Windows Command Prompt</td></tr>
+      <tr><td>PUSH0 / Paris bytecode check</td><td><span class="ok">pass</span>: no executable PUSH0 in 22 streams; decoder self-test 7/7</td></tr>
+      <tr><td>Live inspect of <code>0x6460…2f34</code></td><td>tier A, <code>withdraw(uint256)</code> → <code>ZeroAmount()</code></td></tr>
+      <tr><td>Call tree</td><td>tier B from the ME node via TraceTx, no fallback</td></tr>
+      <tr><td>Fork replay, known-good <code>0x57a8…9b2f</code></td><td><span class="ok">MATCH</span>: status, logs and gasUsed 70,379 identical</td></tr>
+      <tr><td>Fork replay, reverted <code>0x6460…2f34</code></td><td><span class="warn">DIVERGENT</span> on gas only: ME 1,000,000 vs local 21,455; cause named <code>ethermint-failed-tx-gas-accounting</code></td></tr>
+      <tr><td>Capsule create → verify → offline replay</td><td>signed, <span class="ok">VALID</span>, offline <span class="ok">MATCH</span> (tier C, no network)</td></tr>
+      <tr><td>Edited capsule / 8 KB→8 MB gzip bomb</td><td>rejected: <code>HASH_MISMATCH</code> (HTTP 422, CLI exit 1) / <code>SIZE_LIMIT</code> (HTTP 413, CLI exit 1)</td></tr>
+      <tr><td>ReleaseGuard broken / correct fix</td><td><span class="bad">FAIL</span> exit 2 / <span class="ok">PASS</span> exit 0</td></tr>
+      <tr><td>On-chain reads</td><td><code>isAnchored</code> and attestation present; three contracts byte-identical to build</td></tr>
+      <tr><td>Hosted deployment</td><td>all of the above verified on https://chainreplay.onrender.com</td></tr>
+    </table>
+    <div class="note">Scope of these results: exact MATCH has been shown on 6 transactions (2 of ours, 4 third-party); no large-sample match rate has been measured. The in-app wallet button was tested with a mock provider; the on-chain transactions above were signed in Rabby.</div>
+  </div>
+  <div class="sec">
+    <h2><span class="num">14</span>Application screenshots</h2>
+    <p style="font-size:8.6pt;color:var(--ink2)">Frames from the live deployment, recorded 2026-12-20 for the demo video.</p>
+    <div class="grid2">
+      <figure class="shot"><img src="work/pdf-img/inspect-revert.jpg" /><figcaption><b>Inspect</b> · tier A, LIVE: <code>withdraw(0)</code> reverted with <code>ZeroAmount()</code>, explanation, fix and source line.</figcaption></figure>
+      <figure class="shot"><img src="work/pdf-img/call-tree.jpg" /><figcaption><b>Call tree</b> · tier B from the ME node through Ethermint TraceTx.</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span>CHAINREPLAY · Team VINDIAMOND · ME ID 2611291382035</span><span>7</span></div>
+</section>
+
+<section class="page">
+  <h2><span class="num">14</span>Application screenshots (continued)</h2>
+  <div class="grid2">
+    <figure class="shot"><img src="work/pdf-img/replay-match.jpg" /><figcaption><b>Replay Studio</b> · MATCH: status, logs and gasUsed 70,379 identical to the chain.</figcaption></figure>
+    <figure class="shot"><img src="work/pdf-img/replay-divergent.jpg" /><figcaption><b>Replay Studio</b> · DIVERGENT gas on the reverted transaction, with the named Ethermint cause.</figcaption></figure>
+    <figure class="shot"><img src="work/pdf-img/capsule-offline.jpg" /><figcaption><b>ReplayCapsules</b> · offline replay MATCH, tier C, no network.</figcaption></figure>
+    <figure class="shot"><img src="work/pdf-img/capsule-tampered.jpg" /><figcaption><b>Tamper evidence</b> · a capsule with one changed character is rejected.</figcaption></figure>
+    <figure class="shot"><img src="work/pdf-img/cli-capsule.jpg" /><figcaption><b>CLI</b> · actual output: <code>HASH_MISMATCH</code> and <code>SIZE_LIMIT</code>, exit code 1.</figcaption></figure>
+    <figure class="shot"><img src="work/pdf-img/guard-fail.jpg" /><figcaption><b>ReleaseGuard</b> · VaultV1 → VaultV2Broken: FAIL, partial withdrawal regressed, gas per side.</figcaption></figure>
+    <figure class="shot"><img src="work/pdf-img/guard-pass.jpg" /><figcaption><b>ReleaseGuard</b> · VaultV1 → VaultV2Fixed: PASS; full withdrawal fixed, other scenarios preserved.</figcaption></figure>
+    <figure class="shot"><img src="work/pdf-img/onchain.jpg" /><figcaption><b>Console</b> · on-chain evidence read live from chain 400: capsule anchored, PASS attested.</figcaption></figure>
+  </div>
+  <div class="foot"><span>CHAINREPLAY · Team VINDIAMOND · ME ID 2611291382035</span><span>8</span></div>
+</section>
+
+<!-- 15-17. Repo, run, video -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="num">15</span>Repository and final commit</h2>
+    <table>
+      <tr><td style="width:30%"><b>Repository</b></td><td>https://github.com/Somtiee/CHAINREPLAY (public; no access grant needed)</td></tr>
+      <tr><td><b>Release commit</b></td><td><code>3e563320aa50935b40e7f303504c9b407d74a482</code> (branch <code>main</code>, annotated tag <code>harbor-2026-final</code>)</td></tr>
+      <tr><td><b>Built during the event</b></td><td>First commit 2026-12-16; 38 commits with descriptive messages; no pre-existing code base.</td></tr>
+      <tr><td><b>Key documents</b></td><td><code>README.md</code> (judge guide), <code>docs/RUN_RECORDS.md</code>, <code>docs/FINAL_TEST_RESULTS.md</code>, <code>docs/SECURITY_SUMMARY.md</code>, <code>docs/DEPLOYMENT.md</code></td></tr>
+    </table>
+  </div>
+  <div class="sec">
+    <h2><span class="num">16</span>How to try it</h2>
+    <h3>Online (no installation)</h3>
+    <p>Open <b>https://chainreplay.onrender.com</b>. It runs on a free Render instance: the first visit after an idle period can take about a minute to wake up. Suggested path: <i>Open the console → Inspect → "Example: revert"</i>, then Replay Studio, ReplayCapsules and ReleaseGuard.</p>
+    <h3>Locally (Windows Command Prompt)</h3>
+    <p>Requirements: Node.js 22+, pnpm 10.30.1 (<code>corepack enable</code>), Foundry 1.7.1 (<code>forge</code>, <code>anvil</code>), Git.</p>
+    <div class="cmd">git clone https://github.com/Somtiee/CHAINREPLAY.git chainreplay
+cd chainreplay
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start
+rem open http://127.0.0.1:8787/</div>
+    <p>CLI examples (same results as the video):</p>
+    <div class="cmd">node apps\cli\dist\index.js inspect 0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34
+node apps\cli\dist\index.js replay 0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f
+node apps\cli\dist\index.js guard --baseline contracts\out\VaultV1.sol\VaultV1.json --candidate contracts\out\VaultV2Broken.sol\VaultV2Broken.json</div>
+    <p style="font-size:8.6pt">No environment variables or keys are required; the ME testnet endpoints are built in. <code>pnpm test</code> runs the test suite; <code>CHAINREPLAY_OFFLINE=1</code> restricts the app to recorded examples.</p>
+  </div>
+  <div class="sec">
+    <h2><span class="num">17</span>Demo video</h2>
+    <p><b>CHAINREPLAY_HARBOR_DEMO.mp4</b>: {{VIDEO_DURATION}}, 1920 × 1080, 30 fps, H.264 + AAC, English narration with burned-in English subtitles (also supplied as <code>CHAINREPLAY_SUBTITLES.srt</code>). It is real footage of the live deployment: problem → live inspection (tier A/B) → Replay Studio MATCH and DIVERGENT → ReplayCapsule create, verify, offline replay, tamper and size rejection → ReleaseGuard FAIL and PASS → on-chain records → trust model. Live waits are shortened and marked on screen with their real duration.</p>
+  </div>
+  <div class="foot"><span>CHAINREPLAY · Team VINDIAMOND · ME ID 2611291382035</span><span>9</span></div>
+</section>
+
+<!-- 18. Limitations -->
+<section class="page">
+  <div class="sec">
+    <h2><span class="num">18</span>Known limitations and trust-model disclosures</h2>
+    <h3>Trust model</h3>
+    <ul>
+      <li><b>On-chain records prove submission, not truth.</b> An anchor or attestation proves that a specific transaction sender submitted a specific hash at a specific block. It does <b>not</b> prove who authored the capsule or report, that the underlying data is true, or that a contract is secure. Anyone can anchor or attest any hash.</li>
+      <li><b>Signatures are per installation.</b> Capsules and reports are signed with an Ed25519 key generated by each installation (the hosted demo's key changes when the container is redeployed). A valid signature shows which installation produced the file, not a person's identity.</li>
+      <li><b>Evidence tiers are kept apart.</b> Tier C replays and tier D simulations run on local Anvil, not on ME, and are never presented as historical traces. Revert reasons recovered by re-running the call at the parent block are labelled as approximations.</li>
+      <li><b>The server is read-only towards ME.</b> It never asks for, stores or uses a wallet key, and never broadcasts. On-chain writes happen only from the user's own wallet.</li>
+    </ul>
+    <h3>Limitations</h3>
+    <ul>
+      <li><b>Testnet only</b> (chain 400); no mainnet operation.</li>
+      <li><b>Depends on ME's public endpoints.</b> The HTTPS proxy rate-limits bursts. Tier B needs <code>TraceTx</code> on the raw-IP, plain-HTTP endpoint <code>118.175.0.249:26657</code>, which the organisers have not promised to keep up; without it, call trees fall back to tier C and new capsules cannot include the node's prestate.</li>
+      <li><b>Replay coverage:</b> exact MATCH shown on 6 transactions; reverted transactions match on status and logs but diverge on gas because of Ethermint's accounting. Receipts are unavailable for 42 early transactions.</li>
+      <li><b>ReleaseGuard scope:</b> behavioural scenarios exist for the bundled vault fixtures; the web page offers only those artifacts (use the CLI or API for your own). A run with <code>--no-replay</code> still shows the replay check as PASS, so warnings must be read.</li>
+      <li><b>Hosted demo:</b> free tier (sleeps when idle; about a minute to wake), no login, and stored capsules are lost on restart (downloads are unaffected). All visitors share one outbound IP for ME requests.</li>
+      <li><b>Wallet:</b> the in-app wallet flow is tested against a mock provider; the recorded on-chain transactions were signed in Rabby.</li>
+    </ul>
+    <h3>Existing versus planned</h3>
+    <table>
+      <tr><th style="width:50%">Exists and was demonstrated</th><th>Not built (not claimed)</th></tr>
+      <tr><td>Inspect, TraceTx call trees, Replay Studio, ReplayCapsules, ReleaseGuard, on-chain anchoring and attestation, ME Network page, CLI, HTTP API, Docker deployment</td><td>Accounts and workspaces, opcode-level gas profiler, storage-layout diff, runtime use of the official ME SDK, a linter, behavioural scenarios beyond the vault fixtures</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>CHAINREPLAY · Team VINDIAMOND · ME ID 2611291382035</span><span>10</span></div>
+</section>
+</body>
+</html>
