@@ -117,6 +117,8 @@ ok   not-found       light 1024  scrollWidth=1024
 ok   not-found       light 1440  scrollWidth=1440
 ok   interaction: tabs arrow-key navigation
 ok   interaction: mobile navigation drawer (open, focus, Escape)
+ok   interaction: wallet button without a provider (details dialog, Escape closes)
+ok   interaction: wallet button with a MOCK provider (connect, wrong network, switch, shared across pages, disconnect persists)
 ok   interaction: no CSP violations during interactions
 ok   live replay-studio-match.png            verdict=MATCH scrollWidth=1440
 ok   live replay-studio-divergent.png        verdict=DIVERGENT scrollWidth=1440
@@ -143,4 +145,4 @@ shot network.png
 shot developers.png
 shot not-found.png
 
-PASS: 117 route/width/theme checks, 11 interaction checks, 24 screenshots, 0 failure(s). Live ME reads: 14 (replayed 196).
+PASS: 117 route/width/theme checks, 13 interaction checks, 24 screenshots, 0 failure(s). Live ME reads: 14 (replayed 213).

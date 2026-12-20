@@ -5,6 +5,7 @@ import { api, normalizeHashInput, type NetworkHealthResponse } from "./api.js";
 import { useAsync, useTheme } from "./hooks.js";
 import { navigate, Link } from "./router.js";
 import { fmtInt, Icon } from "./ui.js";
+import { WalletButton } from "./walletui.js";
 
 export function Logo({ size = 28 }: { size?: number }): ReactNode {
   // Original CHAINREPLAY mark: three stacked blocks closed by a replay arc.
@@ -276,6 +277,7 @@ export function AppShell({ path, title, section, children }: { path: string; tit
           </div>
           <span className="topbar-spacer" />
           <QuickLookup />
+          <WalletButton />
           <Link to="/inspect" className="btn btn-sm btn-primary" aria-label="Inspect a transaction">
             <Icon name="search" size={14} />
             <span className="topbar-cta-label">Inspect tx</span>

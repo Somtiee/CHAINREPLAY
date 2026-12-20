@@ -338,6 +338,77 @@ try {
     const drawerClosed = await evaluate(page, `(() => { const d = document.querySelector('.drawer'); return { closed: !d || d.hasAttribute('inert') }; })()`);
     results.interactions.push({ check: "mobile navigation drawer (open, focus, Escape)", drawer, drawerOpen, drawerClosed, ok: drawer.visible === true && drawerOpen.open && drawerOpen.focusInside && drawerClosed.closed });
 
+    // Wallet, no provider (this headless browser has no wallet): the button offers details, nothing is requested.
+    await setViewport(page, 1440, 900);
+    await load(page, "/app", "dark");
+    const noWallet = await evaluate(page, `(() => { const b = document.querySelector(".wallet-btn"); if (!b) return { ok: false, reason: "no wallet button" }; const label = b.textContent.trim(); b.click(); return { label }; })()`);
+    await sleep(300);
+    const noWalletPanel = await evaluate(page, `(() => { const d = document.querySelector('[role=dialog]'); return { dialog: !!d, text: d ? d.textContent.includes("No browser wallet detected") : false, focusInside: !!d && d.contains(document.activeElement) }; })()`);
+    if (SHOTS) await screenshot(page, "wallet-none-detected.png", false);
+    await evaluate(page, `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true`);
+    await sleep(200);
+    const noWalletClosed = await evaluate(page, `document.querySelector('[role=dialog]') === null`);
+    results.interactions.push({ check: "wallet button without a provider (details dialog, Escape closes)", noWallet, noWalletPanel, noWalletClosed, ok: noWallet.label === "Connect wallet" && noWalletPanel.dialog && noWalletPanel.text && noWalletPanel.focusInside && noWalletClosed });
+
+    // Wallet, MOCK provider: a stand-in EIP-1193 object injected only into this test page. It starts on chain 0x1 to
+    // exercise "Wrong network", supports switching to 0x190, reports a fixed balance, and REJECTS every transaction.
+    const mockPage = await newPage();
+    const MOCK = `(() => {
+      const listeners = {}; let chainId = "0x1"; let connected = false;
+      const emit = (ev, v) => (listeners[ev] || []).forEach((fn) => fn(v));
+      window.__walletCalls = [];
+      window.ethereum = {
+        isMockForTests: true,
+        on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
+        removeListener(ev, fn) { listeners[ev] = (listeners[ev] || []).filter((x) => x !== fn); },
+        async request({ method, params }) {
+          window.__walletCalls.push(method);
+          switch (method) {
+            case "eth_accounts": return connected || sessionStorage.getItem("mockConnected") ? ["0x1111111111111111111111111111111111111111"] : [];
+            case "eth_requestAccounts": connected = true; sessionStorage.setItem("mockConnected", "1"); return ["0x1111111111111111111111111111111111111111"];
+            case "eth_chainId": return sessionStorage.getItem("mockChain") || chainId;
+            case "wallet_switchEthereumChain": chainId = params[0].chainId; sessionStorage.setItem("mockChain", chainId); emit("chainChanged", chainId); return null;
+            case "eth_getBalance": return "0x14d1120d7b160000";
+            case "eth_sendTransaction": throw Object.assign(new Error("mock wallet: transactions are always rejected in tests"), { code: 4001 });
+            default: throw Object.assign(new Error("mock wallet: unsupported " + method), { code: 4200 });
+          }
+        }
+      };
+    })();`;
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: MOCK }, mockPage.sessionId);
+    await setViewport(mockPage, 1440, 900);
+    await load(mockPage, "/app", "dark");
+    const before = await evaluate(mockPage, `({ label: document.querySelector(".wallet-btn")?.textContent.trim(), calls: [...window.__walletCalls] })`);
+    await evaluate(mockPage, `document.querySelector(".wallet-btn").click(); true`);
+    await sleep(400);
+    const afterConnect = await evaluate(mockPage, `({ label: document.querySelector(".wallet-btn")?.textContent.trim(), dialog: !!document.querySelector('[role=dialog]') })`);
+    await evaluate(mockPage, `document.querySelector(".wallet-btn").click(); true`);
+    await sleep(300);
+    const wrongPanel = await evaluate(mockPage, `(() => { const d = document.querySelector('[role=dialog]'); return { switchBtn: !!d && [...d.querySelectorAll('button')].some((b) => b.textContent.includes('Switch to ME testnet')) }; })()`);
+    await evaluate(mockPage, `[...document.querySelectorAll('[role=dialog] button')].find((b) => b.textContent.includes('Switch to ME testnet')).click(); true`);
+    await sleep(900);
+    const rightPanel = await evaluate(mockPage, `(() => { const d = document.querySelector('[role=dialog]'); return { network: d?.textContent.includes('ME testnet · chain 400') ?? false, balance: d?.textContent.includes('1.5') ?? false, label: document.querySelector('.wallet-btn')?.textContent.trim() }; })()`);
+    if (SHOTS) await screenshot(mockPage, "wallet-connected-mock.png", false);
+    await evaluate(mockPage, `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true`);
+    await setViewport(mockPage, 375, 812);
+    await load(mockPage, "/guard", "dark", ".versions");
+    const otherPage = await evaluate(mockPage, `({ label: document.querySelector(".wallet-btn")?.textContent.trim(), overflow: document.documentElement.scrollWidth > innerWidth, sent: window.__walletCalls.includes("eth_sendTransaction") })`);
+    if (SHOTS) await screenshot(mockPage, "wallet-connected-mock-mobile.png", false);
+    await setViewport(mockPage, 1440, 900);
+    await load(mockPage, "/app", "dark");
+    await evaluate(mockPage, `document.querySelector(".wallet-btn").click(); true`);
+    await sleep(300);
+    await evaluate(mockPage, `[...document.querySelectorAll('[role=dialog] button')].find((b) => b.textContent.includes('Disconnect from this app')).click(); true`);
+    await sleep(300);
+    await load(mockPage, "/app", "dark");
+    const afterForget = await evaluate(mockPage, `({ label: document.querySelector(".wallet-btn")?.textContent.trim() })`);
+    results.interactions.push({
+      check: "wallet button with a MOCK provider (connect, wrong network, switch, shared across pages, disconnect persists)",
+      before, afterConnect, wrongPanel, rightPanel, otherPage, afterForget, errors: [...mockPage.errors],
+      ok: before.label === "Connect wallet" && !before.calls.includes("eth_requestAccounts") && /Wrong network/.test(afterConnect.label ?? "") && wrongPanel.switchBtn && rightPanel.network && rightPanel.balance && /0x1111/.test(rightPanel.label ?? "") && /0x1111/.test(otherPage.label ?? "") && !otherPage.overflow && !otherPage.sent && afterForget.label === "Connect wallet" && mockPage.errors.length === 0
+    });
+    await send("Target.closeTarget", { targetId: mockPage.targetId });
+
     const cspProbe = page.errors.filter((e) => /Content Security Policy|CSP|Refused to/i.test(e));
     results.interactions.push({ check: "no CSP violations during interactions", errors: cspProbe, ok: cspProbe.length === 0 });
     for (const i of results.interactions) {

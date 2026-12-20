@@ -1,7 +1,7 @@
 {
   "base": "http://127.0.0.1:8797",
   "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  "startedAt": "2026-12-20T10:31:00.578Z",
+  "startedAt": "2026-12-20T10:43:05.233Z",
   "matrix": [
     {
       "route": "landing",
@@ -1814,6 +1814,51 @@
       "ok": true
     },
     {
+      "check": "wallet button without a provider (details dialog, Escape closes)",
+      "noWallet": {
+        "label": "Connect wallet"
+      },
+      "noWalletPanel": {
+        "dialog": true,
+        "text": true,
+        "focusInside": true
+      },
+      "noWalletClosed": true,
+      "ok": true
+    },
+    {
+      "check": "wallet button with a MOCK provider (connect, wrong network, switch, shared across pages, disconnect persists)",
+      "before": {
+        "label": "Connect wallet",
+        "calls": [
+          "eth_accounts",
+          "eth_chainId"
+        ]
+      },
+      "afterConnect": {
+        "label": "0x1111…1111Wrong network",
+        "dialog": false
+      },
+      "wrongPanel": {
+        "switchBtn": true
+      },
+      "rightPanel": {
+        "network": true,
+        "balance": true,
+        "label": "0x1111…1111"
+      },
+      "otherPage": {
+        "label": "0x1111…1111",
+        "overflow": false,
+        "sent": false
+      },
+      "afterForget": {
+        "label": "Connect wallet"
+      },
+      "errors": [],
+      "ok": true
+    },
+    {
       "check": "no CSP violations during interactions",
       "errors": [],
       "ok": true
@@ -1891,10 +1936,10 @@
       "errors": []
     }
   ],
-  "finishedAt": "2026-12-20T10:34:02.689Z",
+  "finishedAt": "2026-12-20T10:46:15.925Z",
   "liveReads": {
     "live": 14,
-    "replayed": 196,
+    "replayed": 213,
     "note": "live ME reads made once per URL; later identical requests replayed from the run cache"
   },
   "failures": 0

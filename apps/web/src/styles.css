@@ -3768,3 +3768,38 @@ input[type="file"]::file-selector-button {
     display: inline;
   }
 }
+
+/* ------------------------------------------------------------ top-bar wallet */
+
+.wallet-btn {
+  flex: none;
+  gap: 8px;
+  max-width: 220px;
+}
+
+.wallet-btn.connected {
+  background: var(--surface);
+}
+
+.wallet-addr {
+  font-size: 0.78rem;
+}
+
+@media (max-width: 1180px) and (min-width: 961px) {
+  /* sidebar + search + wallet + Inspect share the bar: the search field gives up the width, labels stay readable */
+  .topbar-search {
+    width: clamp(170px, 21vw, 300px);
+  }
+}
+
+@media (max-width: 480px) {
+  .wallet-btn .wallet-label {
+    display: none;
+  }
+
+  .wallet-btn {
+    min-width: 36px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}

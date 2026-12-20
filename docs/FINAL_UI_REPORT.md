@@ -152,7 +152,7 @@ Fixed:
 | CLI & API | Tier badges squeezed to "Tier"; fifth command card alone beside an empty cell | Fixed badge column; a lone last card spans the row |
 | Screenshots | Landing screenshot cards captured blank (lazy images never scrolled into view) | The check script loads images before capturing |
 
-The results in §3 were re-run after this pass (see `artifacts/final-ui/ui-check-output.txt`).
+The results in §3 were re-run after this pass and after the wallet button: 117/117 layout checks, 13/13 interaction checks, 0 console or CSP errors (see `artifacts/final-ui/ui-check-output.txt`).
 
 ### Wallet
 
@@ -161,4 +161,26 @@ The console works without a wallet: inspect, replay, capsules, verification and 
 - **Anchor** on an opened capsule that is not yet anchored;
 - **Prepare attestation** on a ReleaseGuard PASS whose report is not yet attested.
 
-The wallet signs and sends; CHAINREPLAY prepares calldata and never signs. There is no global "Connect wallet" control. The library's only capsule and the attested PASS report are already on-chain, so no wallet button is visible in the current local data.
+The wallet signs and sends; CHAINREPLAY prepares calldata and never signs. The library's only capsule and the attested PASS report are already on-chain, so neither of those buttons shows in the current local data.
+
+### Top-bar wallet button (added at the owner's request)
+
+Every console page now has a wallet button in the top bar, beside "Inspect tx". It is optional: nothing else requires it.
+
+- **No wallet installed:** "Connect wallet" opens a panel. The panel says no wallet was detected, that a wallet is needed only to publish on ME, and links to the two places it is used.
+- **Wallet installed, not connected:** "Connect wallet" sends one `eth_requestAccounts` request. Page load uses only `eth_accounts`, which never opens a wallet popup.
+- **Connected:** the button shows the short address and a status dot (green on chain 400). On another chain it says "Wrong network", and the panel offers "Switch to ME testnet", using the chain config from `/v1/meta`. The panel shows the account, the network and the MEC balance (one `eth_getBalance` read through the wallet).
+- **"Disconnect from this app":** clears the account in CHAINREPLAY and remembers that across reloads. EIP-1193 has no disconnect, so the panel says to revoke the permission in the wallet itself.
+- **Shared state:** the button and the Anchor / Prepare attestation dialogs now use one wallet store. A connection made in one place shows everywhere.
+- **Dialogs:** they now render into `<body>`, so a dialog opened from the sticky top bar covers the whole page.
+
+How it was tested: the headless browser has no wallet, so two interaction checks were added to `scripts/ui-check.mjs`.
+
+- The no-provider panel: it opens, focus moves inside, and Escape closes it.
+- A **mock EIP-1193 provider**, injected into that test page only:
+  - it starts on chain 0x1, then connects, shows "Wrong network", switches to 0x190, and shows the balance;
+  - the connection carries over to the ReleaseGuard page at 375 px with no overflow;
+  - disconnect persists after a reload;
+  - no `eth_sendTransaction` call is made, and the mock rejects any that is.
+
+Screenshots: `wallet-none-detected.png`, `wallet-connected-mock.png`, `wallet-connected-mock-mobile.png`. **Not tested with a real Rabby wallet:** that needs the owner's browser.

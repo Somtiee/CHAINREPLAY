@@ -1,6 +1,7 @@
 /** Shared UI primitives: icons, badges, hashes, explorer links, code blocks, states, dialog, tabs, formatters. */
 
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useClipboard } from "./hooks.js";
 
 // ----------------------------------------------------------- icons (inline SVG, currentColor)
@@ -428,7 +429,8 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
     };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // Rendered into <body> so a dialog opened from a sticky or blurred container (the top bar) still covers the page.
+  return createPortal(
     <div
       className="modal-backdrop"
       onMouseDown={(event) => {
@@ -444,7 +446,8 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
