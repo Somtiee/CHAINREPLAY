@@ -15,8 +15,8 @@
 - [x] A fresh clone builds, tests and starts in Windows Command Prompt by following the README.
 - [x] `.env.example` contains no secrets; `.secrets/` and `.env` are gitignored and were never committed.
 - [x] Local annotated tag `harbor-2026-final` on the release commit.
-- [ ] **[owner]** Create the GitHub repository and give its exact URL. No remote is configured, and the agent will not invent one.
-- [ ] **[owner]** Explicit permission to push. Then:
+- [x] GitHub repository: https://github.com/Somtiee/CHAINREPLAY (given by the owner).
+- [x] Owner gave permission to push; `main` and `harbor-2026-final` pushed. Commands used:
 
   ```bat
   git remote add origin <repository-url>
@@ -24,7 +24,8 @@
   git push origin harbor-2026-final
   ```
 - [ ] **[owner]** If the repository is private, grant the reviewers access.
-- [ ] After the push, check on GitHub that the tag points at the same commit as `git rev-parse harbor-2026-final^{commit}`.
+- [x] After the push, the remote tag was checked against `git rev-parse harbor-2026-final^{commit}`.
+- [ ] **[owner]** Deploy (optional): Render from `render.yaml`, see [DEPLOYMENT.md](DEPLOYMENT.md). Then add the hosted URL to the README and the PDF.
 
 ## B. ME network evidence (for the PDF)
 

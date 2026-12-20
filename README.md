@@ -2,156 +2,284 @@
 
 **Inspect. Replay. Resolve. Ship with confidence.**
 
-CHAINREPLAY is a transaction-debugging, replay and release-assurance toolkit for **MetaEarth (ME) EVM** smart contracts.
-Paste a transaction hash, see what happened and why it failed, reproduce it locally, package the evidence as a
-verifiable **ReplayCapsule**, and gate the next contract release with **ReleaseGuard** before you deploy it.
+CHAINREPLAY is a debugging, replay and release-assurance toolkit for **MetaEarth (ME) EVM** smart contracts.
 
-- Built for **MetaEarth HARBOR 2026**, track *Developer Tools and Infrastructure*.
-- Team **VINDIAMOND**, team leader ME ID **2611291382035**.
-- Network: **ME testnet, EVM chain ID 400** (`mechain_400-1`). Testnet only; no real funds.
+Paste a transaction hash and CHAINREPLAY will:
+- show what happened and why it failed;
+- reproduce it on your machine;
+- package the evidence as a verifiable **ReplayCapsule** that anyone can replay offline;
+- gate your next contract release with **ReleaseGuard**, and record the proof on ME.
+
+| | |
+|---|---|
+| Event | MetaEarth **HARBOR 2026**, track *Developer Tools and Infrastructure* |
+| Team | **VINDIAMOND**, team leader ME ID **2611291382035** |
+| Network | **ME testnet**, EVM chain ID **400** (`0x190`), Hub `mechain_400-1`. Testnet only, no real funds |
+| Release | tag `harbor-2026-final` on `main` |
+| Hosted demo | *link added after deployment* (see [Deployment](#13-deployment)). Every feature also runs locally in three commands ([§9](#9-run-it-locally-windows-command-prompt)) |
+
+![CHAINREPLAY console: decoded failed transaction](artifacts/final-ui/transaction-detail-revert.png)
 
 ---
 
-## 1. Problems solved, and for whom
+## Contents
 
-CHAINREPLAY is for Solidity developers and auditors building on ME's Ethermint-based EVM, where the usual Ethereum
-debugging tools are missing or misleading:
+1. [Why this exists](#1-why-this-exists)
+2. [What you can do with it](#2-what-you-can-do-with-it)
+3. [A five-minute tour for judges](#3-a-five-minute-tour-for-judges)
+4. [Evidence tiers: how CHAINREPLAY stays honest](#4-evidence-tiers-how-chainreplay-stays-honest)
+5. [How it uses ME Network](#5-how-it-uses-me-network)
+6. [On-chain records on ME testnet](#6-on-chain-records-on-me-testnet)
+7. [Architecture](#7-architecture)
+8. [Features in detail](#8-features-in-detail)
+9. [Run it locally (Windows Command Prompt)](#9-run-it-locally-windows-command-prompt)
+10. [CLI](#10-cli)
+11. [Configuration](#11-configuration)
+12. [Tests and quality](#12-tests-and-quality)
+13. [Deployment](#13-deployment)
+14. [Security](#14-security)
+15. [Known limitations](#15-known-limitations)
+16. [Repository map and further reading](#16-repository-map-and-further-reading)
 
-| Problem on ME | What CHAINREPLAY does |
-|---|---|
-| No `debug_*` / `trace_*` RPC, so failed transactions are hard to diagnose | Decodes calldata, events and revert reasons, and fetches the **node's own** call trace through Ethermint `TraceTx` over CometBFT `abci_query` |
-| `eth_call` state overrides are silently ignored | Does what-if and reproduction runs on a **local Anvil** instead, never with fake overrides |
-| A bug report is a screenshot and a hash; nobody can reproduce it | A **ReplayCapsule** packs the tx, receipt, block context and the node's prestate into one signed, content-hashed file that replays **offline** |
-| `PUSH0` is rejected on ME, but solc ≥ 0.8.20 emits it by default | **ReleaseGuard** scans bytecode for PUSH0 and post-London opcodes before deployment |
-| A "fix" can silently break other behaviour | ReleaseGuard replays a scenario corpus on baseline and candidate code with identical state and returns **PASS / WARN / FAIL** |
-| "Trust me, it passed" | Capsule and report hashes can be committed on ME via the `CapsuleRegistry` and `ReleaseAttestor` contracts |
+---
 
-## 2. Evidence tiers (shown on every panel)
+## 1. Why this exists
+
+ME runs an Ethermint EVM. It accepts Solidity contracts, but several debugging tools that Ethereum developers rely on are missing there, or quietly give wrong answers:
+
+| Problem on ME | What it costs a developer | What CHAINREPLAY does |
+|---|---|---|
+| No `debug_*` or `trace_*` RPC methods | A failed transaction is just "status 0" with no explanation | Decodes calldata, events and the revert reason. Fetches the **ME node's own call trace** through Ethermint `TraceTx` over CometBFT `abci_query` |
+| `eth_call` **silently ignores** state overrides | What-if tests give wrong answers with no error | Runs every reproduction and what-if on a **local Anvil**, never with fake overrides |
+| `PUSH0` is rejected, but solc ≥ 0.8.20 emits it by default | Deployments fail with an unclear error | **ReleaseGuard** scans the bytecode for `PUSH0` and other post-London opcodes **before** you deploy |
+| A bug report is a screenshot and a hash | Nobody can reproduce it, and nobody can tell if it was edited | A **ReplayCapsule** bundles the tx, receipt, block context and the node's prestate into one signed, content-hashed file that **replays offline** |
+| A "fix" can silently break something else | Regressions reach production | ReleaseGuard replays the same scenarios on the old and new code and returns **PASS / WARN / FAIL** with an exit code for scripts |
+| "Trust me, it passed" | No shared, tamper-evident record | Capsule and report hashes can be **anchored and attested on ME** with two small contracts |
+
+**Who it is for:** Solidity developers, auditors and support engineers working on ME, and teams that want a repeatable release gate.
+
+## 2. What you can do with it
+
+| Step | In the web console | What you get |
+|---|---|---|
+| **Inspect** | Paste a tx hash | Status, gas, block, the Cosmos ↔ Ethereum hash link, decoded call, events and revert reason, and a plain-language failure banner for the demo vault's errors |
+| **Understand** | *Call tree* tab | The node-produced call tree (tier B), or a clearly labelled local trace (tier C) if the node endpoint is down |
+| **Reproduce** | *Replay* | The tx re-executed on a local Anvil fork at the original block, then compared: **MATCH / DIVERGENT / NOT_COMPARABLE** with the reasons |
+| **Package** | *ReplayCapsules* | A signed `.rcap.json.gz` file: verify it, import it, and replay it **offline** with no network at all |
+| **Gate a release** | *ReleaseGuard* | Baseline vs candidate: ME opcode check, ABI diff, differential replay, and a signed verdict |
+| **Record on ME** | *Anchor* / *Attest* | Calldata for `CapsuleRegistry.anchor` or `ReleaseAttestor.attest`, signed in **your** wallet on chain 400 |
+
+It also works on **other teams' contracts**:
+- paste their ABI on the *Decoded* tab;
+- or rely on built-in **standard** ERC-20 / ERC-721 / ERC-1155 / WETH9 / Ownable signatures, always labelled as standard;
+- contract-creation transactions show the address they created.
+
+We tested this on 23 third-party contracts deployed on ME ([report](docs/EXTERNAL_CONTRACT_TEST_REPORT.md)).
+
+## 3. A five-minute tour for judges
+
+**Setup:** start the app ([§9](#9-run-it-locally-windows-command-prompt)) and open http://127.0.0.1:8787/. Each step below uses a real transaction or a bundled fixture.
+
+1. **Inspect a real failed transaction.**
+   - Open *Inspect* → **Example: revert** (`0x6460…2f34`, a deliberate `withdraw(0)` we sent on ME).
+   - You see `withdraw(uint256)` → `ZeroAmount()`, the explanation and the exact source line.
+2. **See the node's trace.**
+   - Open the *Call tree* tab → **Fetch call tree**.
+   - The badge reads **Tier B · node TraceTx**: the trace came from the ME node itself.
+3. **Reproduce it.**
+   - Click **Replay on local fork**, or try the known-good tx `0x57a8…9b2f` in *Replay Studio*.
+   - It gives **MATCH**: same status, exact gasUsed (70,379) and the same logs.
+   - The reverted tx gives **DIVERGENT** on gas only: Ethermint charges failed transactions differently, and CHAINREPLAY reports that instead of hiding it.
+4. **Make evidence portable.**
+   - Click **Create capsule**, download it, then import it on *ReplayCapsules* → **VALID**.
+   - Change one character inside it and import again → **rejected** (`HASH_MISMATCH`).
+   - **Replay offline** → MATCH, with no network.
+5. **Gate a release.** On *ReleaseGuard*, set baseline **VaultV1**:
+   - candidate **Broken fix** → **FAIL**: partial withdrawals regressed;
+   - candidate **Correct fix** → **PASS**.
+6. **Check the proof on ME.**
+   - The *Console* re-reads `isAnchored` and `isAttested` live from the two registry contracts.
+   - Explorer links are in [§6](#6-on-chain-records-on-me-testnet).
+
+| Replay MATCH | ReleaseGuard FAIL | ReleaseGuard PASS |
+|---|---|---|
+| ![Replay MATCH](artifacts/final-ui/replay-studio-match.png) | ![ReleaseGuard FAIL](artifacts/final-ui/releaseguard-fail.png) | ![ReleaseGuard PASS](artifacts/final-ui/releaseguard-pass.png) |
+
+## 4. Evidence tiers: how CHAINREPLAY stays honest
+
+Every panel shows where its data came from. Tiers are never merged, and recorded fixtures are labelled **RECORDED**.
 
 | Tier | Meaning | Source |
 |---|---|---|
-| **A** | Historical record: tx, receipt, logs, block | ME EVM JSON-RPC + Hub REST |
-| **B** | Historical execution trace produced by the ME node | Ethermint `TraceTx` (`callTracer`, `prestateTracer`) |
+| **A** | Historical record: tx, receipt, logs, block | ME EVM JSON-RPC and Hub REST |
+| **B** | Historical execution trace **produced by the ME node** | Ethermint `TraceTx` (`callTracer`, `prestateTracer`) |
 | **C** | Local reproduction on forked or prestate-seeded state | Loopback Anvil |
-| **D** | Fresh simulation with modified code or inputs | Loopback Anvil + `anvil_setCode` |
+| **D** | Fresh simulation with modified code or inputs | Loopback Anvil with `anvil_setCode` |
 
-Tiers are never merged. Recorded fixtures are labelled **RECORDED**; live data is labelled **LIVE**. Gas estimation is
-never presented as a replay.
+**Rules the product follows:**
+- Gas estimation is never presented as a replay.
+- A DIVERGENT result is never relabelled.
+- An on-chain record is never described as proof of authorship.
 
-## 3. Architecture
+## 5. How it uses ME Network
 
-```
-apps/web  (React 19 + Vite SPA) ──HTTP──►  apps/api (Fastify 5 + zod, 127.0.0.1 only)
-apps/cli  (chainreplay command) ─────────►  packages/core
-                                              ├─ me-adapter   ME EVM RPC, Hub REST/RPC, TraceTx protobuf client,
-                                              │               endpoint pool (≤4 req/s), disk cache
-                                              ├─ decoder      validated ABI registry; calldata/event/revert decoding
-                                              ├─ replay       Anvil fork replay, offline prestate replay, receipt comparison
-                                              ├─ capsule      ReplayCapsule v1: RFC 8785 JCS, SHA-256, Ed25519, gzip, limits
-                                              └─ releaseguard ME opcode check, ABI diff, differential replay, signed report
-contracts/ (Foundry, Solidity 0.8.24, evm_version = paris)
-data/      (gitignored) capsules, reports, traces and cache, as files named by SHA-256
-```
-
-- No accounts, no database, no cloud services.
-- The server is **read-only** towards ME: it never signs or broadcasts.
-- On-chain writes happen only from the user's own wallet.
-
-## 4. Features
-
-- **Inspect (tier A).**
-  - Transaction, receipt, logs, block and the Cosmos wrapper. The Cosmos tx hash is correlated with the Ethereum hash.
-  - Decoding against the compiled ABI. The deployed `VaultV2Fixed` ABI is registered automatically.
-  - For other contracts, paste or upload their ABI or artifact on the **Decoded** tab (used for that request only, not stored), or pass `--abi` in the CLI.
-  - Without an ABI, known ERC-20 / ERC-721 / ERC-1155 / WETH9 / Ownable signatures are decoded and marked **standard**: a match does not prove the contract implements that standard.
-  - Contract-creation transactions show the created address, not a selector.
-  - The revert reason is recovered with a parent-block `eth_call`, labelled *approximate*.
-- **Call tree (tier B, fallback C).** The node's `callTracer` via `TraceTx`. If that endpoint is unavailable, a local fork trace is labelled tier C.
-- **Replay Studio (tier C).**
-  - Re-executes the tx on a loopback Anvil fork with the original timestamp, coinbase and base fee.
-  - Compares status, exact `gasUsed` and logs, and returns **MATCH / DIVERGENT / NOT_COMPARABLE** with reasons.
-- **ReplayCapsules.** Create (with a redaction preview), export, import, verify and **replay offline** (non-forked Anvil seeded from the node's prestate). See §11.
-- **ReleaseGuard.** Static checks, ABI diff, differential replay and a signed verdict. Accepts Foundry/Hardhat artifacts, and artifacts with only creation `bytecode` (the ME SDK format) when you pass the constructor arguments. See §12.
-- **Anchor / attest.** Prepares `CapsuleRegistry.anchor` / `ReleaseAttestor.attest` calldata for the user's wallet on chain 400.
-- **Network status.** Chain ID, Hub height and TraceTx reachability.
-
-## 5. ME Network integration
-
-| Item | Value |
+| ME capability | How CHAINREPLAY uses it |
 |---|---|
-| EVM chain ID | 400 (`0x190`); Hub chain `mechain_400-1` |
-| EVM RPC | `https://beta-hub-8545.explorer-testnet.me` |
-| Hub RPC / REST | `https://beta-hub-26657.explorer-testnet.me` / `https://beta-hub-1317.explorer-testnet.me` |
-| TraceTx (tier B) | `http://118.175.0.249:26657`: raw-IP, plain HTTP, read-only, server-side only. The HTTPS proxy blocks this path |
-| Explorer | `https://www.explorer-testnet.me` |
+| EVM JSON-RPC (`https://beta-hub-8545.explorer-testnet.me`) | Tier A records, the code at addresses, registry reads, and the fork source for Anvil |
+| Hub REST and RPC (`beta-hub-1317` / `beta-hub-26657`) | Finds the Cosmos transaction that wraps each Ethereum tx (`ethereum_tx.ethereumTxHash`); network status |
+| Ethermint **`TraceTx`** via CometBFT `abci_query` | **Tier B call trees and prestate**, from a hand-written protobuf client. It answered only on the raw-IP endpoint `http://118.175.0.249:26657` (the HTTPS proxy returns 403) |
+| Chain 400 contracts | `CapsuleRegistry` and `ReleaseAttestor` store capsule and report hashes; `VaultV2Fixed` is the demo contract |
 
-ME-specific behaviour handled in code:
-- `PUSH0` rejection.
-- No `debug_*` / `trace_*` methods.
+**ME-specific behaviour handled in code:**
+- `PUSH0` rejection: contracts are compiled for `paris`, and ReleaseGuard checks for it.
+- No `debug_*` methods.
 - Ignored `eth_call` overrides.
-- `eth_getLogs` 10,000-block cap.
+- The 10,000-block `eth_getLogs` cap.
 - Cosmos ↔ Ethereum hash mapping.
-- Ethermint failed-tx gas accounting, which is reported as DIVERGENT rather than hidden.
-- Proxy rate limits: throttled to ≤ 4 req/s and cached.
+- Ethermint failed-tx gas accounting.
+- The 42 early transactions with no receipt.
+- The proxy's rate limit: requests are throttled to ≤ 4 per second and cached.
 
 Details: [`docs/ME_CAPABILITY_MATRIX.md`](docs/ME_CAPABILITY_MATRIX.md).
 
-The official `meta-earth-js-sdk` is **not** used at runtime. It is not published on npm, and its transaction and gas
-helpers are Cosmos-only. We probed it in `scripts/network-audit/sdk-probe.mjs`.
+**The official `meta-earth-js-sdk`** was probed (`scripts/network-audit/sdk-probe.mjs`) but is **not** used at runtime. It is not published on npm, and its transaction and gas helpers are Cosmos-only.
 
-**On-chain records** (all verified read-only; full detail in [`docs/RUN_RECORDS.md`](docs/RUN_RECORDS.md)):
+## 6. On-chain records on ME testnet
 
-| Contract | Address on chain 400 |
+All of these were re-checked read-only on 2026-12-20. Each contract's live bytecode is **byte-identical** to `contracts/out` and contains no executable `PUSH0`.
+
+| Contract | Address (chain 400) |
 |---|---|
 | `CapsuleRegistry` | [`0x9085f251f2818af189d99F00891563B43aBaa388`](https://www.explorer-testnet.me/address/0x9085f251f2818af189d99F00891563B43aBaa388) |
 | `ReleaseAttestor` | [`0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa`](https://www.explorer-testnet.me/address/0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa) |
 | `VaultV2Fixed` | [`0xf9Ac164420c6aCD08C921b68E1b1DE715023aFCc`](https://www.explorer-testnet.me/address/0xf9Ac164420c6aCD08C921b68E1b1DE715023aFCc) |
 
-There are 3 deployments plus 4 vault transactions, including one deliberate revert
-[`0x6460…2f34`](https://www.explorer-testnet.me/tx/0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34)
-(`withdraw(0)` → `ZeroAmount()`). ReplayCapsule `sha256:a8ea…a46b` (the capsule of that reverted tx, in `docs/evidence/`) is anchored in
-`CapsuleRegistry` by tx
-[`0x30fe2dc2…b0e8`](https://www.explorer-testnet.me/tx/0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8)
-(block 5,946,563). The ReleaseGuard PASS report `sha256:913f…5724` (VaultV1 → VaultV2Fixed) is attested in `ReleaseAttestor`
-by tx [`0x870ca7b8…6373`](https://www.explorer-testnet.me/tx/0x870ca7b8566002a56af889a21d3bb41c7fa35e9ef135f40f423ca14441a76373)
-(block 5,946,592). Its `codeHash` equals the keccak256 of the code live at `VaultV2Fixed`. Details:
-[`docs/ONCHAIN_EVIDENCE.md`](docs/ONCHAIN_EVIDENCE.md) and `RUN_RECORDS.md` §12.
-
-## 6. Contracts
-
-| Contract | Role | On ME |
+| Transaction | What it is | Block |
 |---|---|---|
-| `CapsuleRegistry` | Admin-less, idempotent `anchor(bytes32 contentHash, uint8 kind, bytes32 uriHash)`; first submitter recorded | Deployed |
-| `ReleaseAttestor` | Admin-less `attest(bytes32 codeHash, bytes32 reportHash, uint8 verdict, bytes32 releaseId)`; verdict 0 PASS, 1 WARN, 2 FAIL; one attestation per report hash | Deployed |
-| `VaultV2Fixed` | Correct demo vault | Deployed |
-| `VaultV1`, `VaultV2Broken` | **Intentionally buggy** local fixtures for the ReleaseGuard demo | Not deployed (by decision) |
+| [`0x64606111…2f34`](https://www.explorer-testnet.me/tx/0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34) | Deliberate failing `withdraw(0)` → `ZeroAmount()` (the demo failure) | 5,879,289 |
+| [`0x30fe2dc2…b0e8`](https://www.explorer-testnet.me/tx/0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8) | `CapsuleRegistry.anchor` of the capsule of that failure (`sha256:a8ea…a46b`, file in `docs/evidence/`) | 5,946,563 |
+| [`0x870ca7b8…6373`](https://www.explorer-testnet.me/tx/0x870ca7b8566002a56af889a21d3bb41c7fa35e9ef135f40f423ca14441a76373) | `ReleaseAttestor.attest` of the ReleaseGuard **PASS** report VaultV1 → VaultV2Fixed (`sha256:913f…5724`). Its `codeHash` equals the keccak256 of the code live at `VaultV2Fixed` | 5,946,592 |
 
-Solidity 0.8.24, `evm_version = "paris"`, optimizer 200 runs, no CBOR metadata. Live bytecode of all three
-deployments is byte-identical to `contracts/out`, and none contains executable `PUSH0`.
+**Totals:** 3 deployments, 4 vault calls, 1 anchor and 1 attestation, all signed by the team in Rabby. Total fees were 0.00000009 MEC.
+**Full records:** [`docs/RUN_RECORDS.md`](docs/RUN_RECORDS.md) and [`docs/ONCHAIN_EVIDENCE.md`](docs/ONCHAIN_EVIDENCE.md).
 
-### What an on-chain commitment proves
+**What a record proves:** the registries are admin-less and accept any sender. A record proves that **a specific address submitted a specific hash at a specific block**. It does not prove who wrote the capsule or report, or that the content is true. A ReleaseGuard PASS is **not** a security audit.
 
-The registries accept public submissions from any account. A recorded `anchor` or `attest` proves only that **a
-specific sender submitted a specific hash at a specific block**.
-- It does **not** prove who authored the capsule or report.
-- It does **not** prove that the content is true.
-- A ReleaseGuard PASS is **not a security audit**.
+## 7. Architecture
 
-Trust an attestation only as far as you trust the attesting address.
+```mermaid
+flowchart LR
+  subgraph User
+    W[Web console<br/>React 19 + Vite]
+    C[CLI<br/>chainreplay]
+    Wallet[(User's wallet<br/>Rabby / EIP-1193)]
+  end
+  subgraph Server["Local server (127.0.0.1) or container"]
+    A[API<br/>Fastify 5 + zod]
+    Core[packages/core]
+    Anvil[[Anvil<br/>loopback only]]
+    Data[(data/<br/>files named by SHA-256)]
+  end
+  subgraph ME["ME testnet (chain 400)"]
+    RPC[EVM JSON-RPC]
+    Hub[Hub REST / RPC]
+    Trace[TraceTx via abci_query]
+    Reg[CapsuleRegistry<br/>ReleaseAttestor]
+  end
+  W -->|/v1| A --> Core
+  C --> Core
+  Core -->|tier A| RPC
+  Core --> Hub
+  Core -->|tier B| Trace
+  Core -->|tier C / D| Anvil
+  Core --> Data
+  W -. prepared calldata .-> Wallet -. signs .-> Reg
+```
 
-## 7. Local installation (Windows Command Prompt)
+```
+packages/core
+  ├─ me-adapter    ME EVM RPC, Hub REST/RPC, TraceTx protobuf client, endpoint pool (≤ 4 req/s), disk cache
+  ├─ decoder       validated ABI registry, standard-interface fallback, calldata/event/revert decoding
+  ├─ replay        Anvil fork replay, offline prestate replay, receipt comparison
+  ├─ capsule       ReplayCapsule v1: RFC 8785 canonical JSON, SHA-256, Ed25519, gzip, import limits, redaction
+  └─ releaseguard  ME opcode check, ABI diff, differential replay, creation-code derivation, signed report
+apps/api   Fastify + zod HTTP API that also serves the built web console
+apps/web   React 19 single-page console
+apps/cli   the chainreplay command
+contracts  Foundry, Solidity 0.8.24, evm_version = paris, 32 tests
+```
 
-Prerequisites:
+**Design choices:**
+- No accounts, database or cloud services: storage is plain files named by SHA-256.
+- The server is **read-only towards ME**. It never holds a wallet key, never signs, never broadcasts.
+- Anvil binds only to `127.0.0.1` on a random port, started with an argument list (no shell).
 
-| Tool | Version used | Notes |
+More: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## 8. Features in detail
+
+### Inspect (tier A)
+- Shows the transaction, receipt, logs, block, and the Cosmos transaction that wraps it.
+- **Decoding:**
+  - against the deployed `VaultV2Fixed` ABI, registered automatically;
+  - against any ABI or Foundry/Hardhat artifact you paste or upload on the *Decoded* tab (used for that one request, never stored);
+  - against built-in **standard** signatures, each labelled "standard X", because a match does not prove the contract implements that standard.
+- **Revert reason:** recovered with a parent-block `eth_call` and marked *approximate*.
+- **Contract creations:** show the created address and the init-code size.
+
+### Call tree (tier B, fallback C)
+- The node's `callTracer` through `TraceTx`.
+- If that endpoint is unreachable, a local fork trace is shown and labelled tier C.
+
+### Replay Studio (tier C)
+- Re-executes the transaction on a loopback Anvil fork at its original position in its block (earlier transactions in the block are applied first), with the original timestamp, coinbase and base fee. No balance top-ups.
+- Compares status, **exact** `gasUsed` and logs.
+- Each difference is explained, for example `ethermint-failed-tx-gas-accounting`.
+
+### ReplayCapsules
+**A capsule holds:**
+- the tx and receipt (tier A);
+- the block context;
+- the node's `prestateTracer` state (tier B);
+- notes and a redaction log.
+
+**How it is protected:**
+- `contentHash` = SHA-256 over the RFC 8785 canonical JSON.
+- It is signed with this install's Ed25519 key, which is not a wallet key.
+- **Import limits:** 20 MB compressed, 100 MB expanded, 1:20 ratio, a strict schema, and hash and signature checks.
+- **Secret scan:** a preview blocks export if a private key or mnemonic-like text is found.
+- **Offline replay** seeds a **non-forked** Anvil from the prestate, so it needs no network.
+
+### ReleaseGuard
+1. **ME compatibility:** executable `PUSH0` and post-London opcodes (with byte offsets), and metadata `evmVersion`.
+2. **ABI diff:** removed, added and changed functions, events and errors, plus selector collisions.
+3. **Differential replay (tier D):** the same scenario corpus runs on baseline and candidate code with identical state.
+4. **A JCS-hashed, Ed25519-signed report.** Exit codes: **PASS 0, WARN 0, FAIL 2**.
+
+**Accepted inputs:**
+- Foundry and Hardhat artifacts.
+- Artifacts with **only creation bytecode** (the ME SDK's own format). The runtime code is derived by running the constructor with arguments you supply, on a local Anvil, and the report says so.
+
+### Anchor and attest
+- Prepares the calldata for `CapsuleRegistry.anchor` or `ReleaseAttestor.attest`.
+- It is sent from **your own wallet** on chain 400.
+- The app re-reads `isAnchored` and `isAttested` live.
+
+## 9. Run it locally (Windows Command Prompt)
+
+**Prerequisites:**
+
+| Tool | Version | Notes |
 |---|---|---|
 | Node.js | 22 or newer (tested with 25.3.0) | |
-| pnpm | 10.30.1 | `corepack enable` or `npm i -g pnpm@10.30.1` |
-| Foundry | 1.7.1 (`forge`, `anvil`, `cast`) | Required for contract artifacts, replay, capsule replay and ReleaseGuard. Install via [getfoundry.sh](https://book.getfoundry.sh/getting-started/installation) |
+| pnpm | 10.30.1 | `corepack enable`, or `npm i -g pnpm@10.30.1` |
+| Foundry | 1.7.1 (`forge`, `anvil`) | Needed for contracts, replay and ReleaseGuard. [Install guide](https://book.getfoundry.sh/getting-started/installation) |
 | Git | any | |
 
+**Run:**
+
 ```bat
-git clone <repository-url> chainreplay
+git clone https://github.com/Somtiee/CHAINREPLAY.git chainreplay
 cd chainreplay
 set PATH=%USERPROFILE%\.foundry\bin;%PATH%
 pnpm install --frozen-lockfile
@@ -159,166 +287,130 @@ pnpm build
 pnpm start
 ```
 
-Then open **http://127.0.0.1:8787/**.
+Open **http://127.0.0.1:8787/**.
 
-`pnpm build` runs these steps in order:
-1. `forge build` (creates `contracts/out`, which the API, CLI and ReleaseGuard read);
-2. generates a local **non-wallet** Ed25519 signing key at `.secrets\capsule-ed25519.pem` if none exists;
-3. bundles the CLI and API, and builds the web console.
+**What `pnpm build` does:**
+1. compiles the contracts (`contracts/out`);
+2. creates a local, **non-wallet** Ed25519 signing key at `.secrets\capsule-ed25519.pem` if there is none;
+3. bundles the CLI and the API, and builds the web console.
 
-`pnpm start` (alias `pnpm dev`) also builds anything still missing before it starts, so a fresh clone can go
-straight from `pnpm install` to `pnpm start`.
+`pnpm start` also builds anything still missing. These steps were verified from a fresh clone in `cmd.exe` on 2026-12-20.
 
-## 8. Environment configuration
+**Other ways to run it:**
+- **With Docker:** `docker build -t chainreplay .` then `docker run --rm -p 8787:8787 chainreplay`. The container's runtime layout was tested; the image build itself had not yet been run on the team's machine at release time.
+- **Hot-reload UI development:** run `pnpm start` in one window and `pnpm web:dev` in another. Vite serves `http://127.0.0.1:5173` and proxies `/v1`.
 
-**No configuration is required.** The ME testnet endpoints are built in. CHAINREPLAY reads **process environment
-variables only**; it does not load a `.env` file. Override with `set NAME=value` in the same Command Prompt before
-`pnpm start`. `.env.example` lists the endpoint variables.
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `API_PORT` / `API_HOST` | `8787` / `127.0.0.1` | Web/API listen address (keep it on loopback) |
-| `CHAINREPLAY_OFFLINE` | unset | `1` = no live ME calls; recorded fixtures only |
-| `CHAINREPLAY_DATA_DIR` | `data` | Where capsules, reports, traces and cache are stored |
-| `ME_EVM_RPC_URL`, `ME_HUB_RPC_URL`, `ME_HUB_REST_URL` | HTTPS endpoints above | Read-only ME endpoints |
-| `ME_SDK_EVM_RPC_URL`, `ME_SDK_HUB_RPC_URL`, `ME_SDK_HUB_REST_URL`, `ME_TRACE_RPC_URL` | `http://118.175.0.249:*` | Raw-IP fallbacks and the TraceTx endpoint |
-| `CAPSULE_SIGNING_KEY_PATH` | `.secrets\capsule-ed25519.pem` | Local Ed25519 key (not a wallet key) |
-| `ANVIL_BIN`, `FORGE_BIN` | Foundry user install, then `PATH` | Explicit Foundry binaries |
-
-Never put a wallet private key or recovery phrase anywhere in this project. Nothing in CHAINREPLAY asks for one.
-
-## 9. Development startup
-
-```bat
-pnpm start
-```
-
-This serves the built web console and the API on `http://127.0.0.1:8787/`. After you change source code, run
-`pnpm build` again; `pnpm start` only builds outputs that do not exist yet.
-
-Hot-reload UI development uses two Command Prompts:
-
-```bat
-:: terminal 1
-pnpm start
-:: terminal 2
-pnpm web:dev
-```
-
-Vite serves `http://127.0.0.1:5173` and proxies `/v1` to port 8787.
-
-## 10. Build and test
-
-```bat
-pnpm typecheck
-pnpm test
-pnpm contracts:check
-pnpm build
-```
-
-| Command | What it checks |
-|---|---|
-| `pnpm typecheck` | Strict TypeScript across `packages/core`, `apps/api`, `apps/cli`, `apps/web` |
-| `pnpm test` | Vitest: 267 tests pass, 8 are skipped by design. The skipped ones are opt-in live-network tests (`CHAINREPLAY_LIVE=1`, `CHAINREPLAY_RUN_FORK_TESTS=1`, `CHAINREPLAY_RUN_SPIKE_TESTS=1`) and one Anvil-unavailable branch. Tests use recorded fixtures and do not hit the live RPC. Set `CHAINREPLAY_OFFLINE=1` to be strict |
-| `pnpm contracts:check` | `forge fmt --check`, `forge build`, `forge test -vvv` (32 tests incl. fuzz and differential), opcode-aware PUSH0 scan, decoder self-test |
-| `pnpm build` | Everything in §7 |
-
-## 11. ReplayCapsules
-
-A ReplayCapsule (`*.rcap.json.gz`) is one gzip-compressed canonical JSON document (`chainreplay.capsule/v1`). It holds:
-- the tx and receipt (tier A);
-- the block context;
-- the node's `prestateTracer` state (tier B);
-- notes and redaction records.
-
-`contentHash` is SHA-256 over the RFC 8785 canonical content, and the capsule is signed with this install's Ed25519
-key. On import, size limits apply (20 MB compressed, 100 MB expanded, 1:20 ratio), the strict schema rejects
-unknown fields, and the hash and signatures are checked.
-
-```bat
-node apps\cli\dist\index.js capsule create --tx 0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34 --abi contracts\out\VaultV2Fixed.sol\VaultV2Fixed.json --out my.rcap.json.gz
-node apps\cli\dist\index.js capsule verify my.rcap.json.gz
-node apps\cli\dist\index.js capsule replay my.rcap.json.gz
-```
-
-`capsule replay` runs on a **non-forked** Anvil with no network access (tier C). `capsule create` reads the live
-network (tier A record and the node's tier-B prestate).
-
-A real capsule to try: `docs\evidence\capsule-vault-withdraw0-revert.rcap.json.gz`. Verification gives
-`VALID`. Offline replay gives `DIVERGENT`: status and logs agree, but gasUsed differs because of Ethermint's
-failed-tx gas accounting.
-
-## 12. ReleaseGuard
-
-ReleaseGuard compares a **candidate** build against a **baseline**:
-1. ME compatibility: `PUSH0` / post-London opcodes, metadata `evmVersion`;
-2. ABI diff, including selector collisions;
-3. differential replay of a scenario corpus on identical seeded state (tier D);
-4. a JCS-hashed, Ed25519-signed report.
-
-Exit codes: **PASS 0, WARN 0, FAIL 2**, so it can gate a script.
-
-```bat
-node apps\cli\dist\index.js guard --baseline contracts\out\VaultV1.sol\VaultV1.json --candidate contracts\out\VaultV2Broken.sol\VaultV2Broken.json
-node apps\cli\dist\index.js guard --baseline contracts\out\VaultV1.sol\VaultV1.json --candidate contracts\out\VaultV2Fixed.sol\VaultV2Fixed.json --report-out report.rguard.json.gz
-```
-
-The first gives **FAIL** (partial withdrawal regressed); the second gives **PASS** (full withdrawal fixed, the rest
-preserved).
-
-For an artifact that has creation `bytecode` but no `deployedBytecode`, add `--candidate-args` / `--baseline-args`
-with the constructor arguments as a JSON array (inline or a `.json` file). ReleaseGuard runs the constructor on a
-local non-forked Anvil to get the runtime code and says so in the report; it never guesses arguments. In the web console: **ReleaseGuard** → choose baseline and candidate → **Run ReleaseGuard**.
-
-The behavioural corpus is written for the bundled vault fixtures. For your own contracts you get the opcode and ABI
-checks, plus regression cases from ReplayCapsules tagged for the corpus.
-
-## 13. CLI
+## 10. CLI
 
 ```bat
 node apps\cli\dist\index.js --help
-node apps\cli\dist\index.js inspect <tx-hash> [--recorded] [--abi <artifact.json>]
-node apps\cli\dist\index.js replay <tx-hash>
-node apps\cli\dist\index.js capsule create|verify|replay ...
-node apps\cli\dist\index.js guard --baseline <artifact.json> --candidate <artifact.json> [--report-out <file>] [--attest-release-id <0x…>]
+node apps\cli\dist\index.js inspect 0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34
+node apps\cli\dist\index.js replay 0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f
+node apps\cli\dist\index.js capsule create --tx 0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34 --abi contracts\out\VaultV2Fixed.sol\VaultV2Fixed.json --out my.rcap.json.gz
+node apps\cli\dist\index.js capsule verify my.rcap.json.gz
+node apps\cli\dist\index.js capsule replay my.rcap.json.gz
+node apps\cli\dist\index.js guard --baseline contracts\out\VaultV1.sol\VaultV1.json --candidate contracts\out\VaultV2Broken.sol\VaultV2Broken.json
+node apps\cli\dist\index.js guard --baseline contracts\out\VaultV1.sol\VaultV1.json --candidate contracts\out\VaultV2Fixed.sol\VaultV2Fixed.json --report-out report.rguard.json.gz
 node apps\cli\dist\index.js network health
 ```
 
-`pnpm chainreplay <args>` is equivalent (no `--` separator). Every command prints its evidence tier. `--json` gives machine-readable
-output where supported.
+**Notes:**
+- The first `guard` gives **FAIL** (exit 2); the second gives **PASS** (exit 0).
+- Every command prints its evidence tier. `--json` gives machine-readable output.
+- `inspect --abi <file>` decodes a third-party contract.
+- `guard --candidate-args args.json` takes the constructor arguments for a creation-only artifact, as a JSON array file such as `["Name","SYM",18,"1000"]`.
+- `pnpm chainreplay <args>` is the same as `node apps\cli\dist\index.js <args>`.
+- Details: [`apps/cli/README.md`](apps/cli/README.md). HTTP API: [`apps/api/README.md`](apps/api/README.md).
 
-## 14. Troubleshooting
+## 11. Configuration
 
-| Symptom | Fix |
-|---|---|
-| `forge` / `anvil` not found | `set PATH=%USERPROFILE%\.foundry\bin;%PATH%`, or `set FORGE_BIN=…` / `set ANVIL_BIN=…` |
-| `EADDRINUSE` on start | Port 8787 is busy: `set API_PORT=8797 && pnpm start` |
-| "Artifact … is not built; run forge build" | Run `pnpm build` |
-| UI shows an old version after a code change | Run `pnpm build`, then restart `pnpm start` |
-| Network status "unreachable" / HTTP 403 | The ME HTTPS proxy rate-limits bursts. Wait a few minutes, or use recorded examples (`set CHAINREPLAY_OFFLINE=1`) |
-| Call tree falls back to tier C | `TraceTx` needs `http://118.175.0.249:26657`; if your network blocks plain HTTP to that IP, the local fork trace is used and labelled C |
-| Capsules show "unsigned" | `.secrets\capsule-ed25519.pem` is missing; `pnpm build` creates it |
+**Nothing is required:** the ME testnet endpoints are built in. CHAINREPLAY reads process environment variables only; it does **not** load a `.env` file. [`.env.example`](.env.example) lists every variable. The common ones:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `API_PORT` (or `PORT`) / `API_HOST` | `8787` / `127.0.0.1` | Listen address |
+| `CHAINREPLAY_OFFLINE` | unset | `1` = no live ME calls, recorded examples only |
+| `CHAINREPLAY_DATA_DIR` | `data` | Where capsules, reports and caches are stored |
+| `ME_EVM_RPC_URL`, `ME_HUB_RPC_URL`, `ME_HUB_REST_URL`, `ME_TRACE_RPC_URL` | ME testnet | Read-only endpoints |
+| `ANVIL_BIN`, `FORGE_BIN` | Foundry user install, then `PATH` | Explicit Foundry binaries |
+
+Never put a wallet private key or recovery phrase in this project. Nothing in CHAINREPLAY asks for one.
+
+## 12. Tests and quality
+
+Results from 2026-12-20, also re-run from a fresh clone ([`docs/FINAL_TEST_RESULTS.md`](docs/FINAL_TEST_RESULTS.md)):
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript (strict) | `pnpm typecheck` | pass |
+| Unit, API, CLI, capsule, replay and ReleaseGuard tests | `pnpm test` | **267 passed, 8 skipped, 0 failed** |
+| Contracts | `pnpm contracts:check` | `forge fmt`, build, **32/32 Foundry tests** (fuzz and differential), no `PUSH0` in 22 bytecode streams |
+| Browser checks | `node scripts\ui-check.mjs` | 117 route/width/theme checks and 13 interactions (incl. live MATCH, DIVERGENT, FAIL, PASS), 0 console or CSP errors |
+| Dependencies | `pnpm audit --prod` | no known vulnerabilities |
+
+**About the skipped tests:**
+- 7 of the 8 are **opt-in live-network tests** (`CHAINREPLAY_LIVE=1`, `CHAINREPLAY_RUN_FORK_TESTS=1`, `CHAINREPLAY_RUN_SPIKE_TESTS=1`). They are off by default so the test suite does not load ME's rate-limited RPC.
+- The 8th runs only when Anvil is missing.
+- The normal suite uses recorded ME responses.
+
+**Third-party check:** 23 contracts from other ME projects were inspected, traced and replayed. The results are 4 fork MATCHes and 5 gas-only DIVERGENT replays, with the cause stated as a hypothesis. See [`docs/EXTERNAL_CONTRACT_TEST_REPORT.md`](docs/EXTERNAL_CONTRACT_TEST_REPORT.md).
+
+## 13. Deployment
+
+CHAINREPLAY needs a long-running server that can start Anvil, so it deploys as **one Docker container** (`Dockerfile`, plus `render.yaml` for Render). Vercel alone cannot run it. Vercel can optionally serve the pages in front of the container.
+
+**No environment variables are required.** Step-by-step guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+## 14. Security
+
+**Summary** ([`docs/SECURITY_SUMMARY.md`](docs/SECURITY_SUMMARY.md), threat model in [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)):
+- No secrets in the repository or its history.
+- Strict zod validation on every route.
+- Size, ratio and gzip-bomb limits on every import.
+- Content-addressed storage with path checks.
+- Anvil started without a shell and bound to loopback.
+- A strict Content-Security-Policy.
+- Request bodies are never logged.
+
+**Accepted risk:** the API has **no login and no inbound rate limit**. It is designed for `127.0.0.1` or a demo container; add authentication before any long-term public use.
 
 ## 15. Known limitations
 
 - **Testnet only** (chain 400).
-- **External RPC dependence.** Live features need the ME testnet endpoints. The HTTPS proxy rate-limits bursts (it blocked this machine for over an hour after about 1,000 requests), so the client throttles to ≤ 4 req/s and caches. Without the network, only recorded examples, stored capsules and local ReleaseGuard runs work.
-- **Historical trace availability.** Tier B traces come from Ethermint `TraceTx`, which answered only on the raw-IP, plain-HTTP endpoint `http://118.175.0.249:26657`. The organisers have not said it will stay up. When it is unreachable, the call tree falls back to a local tier C trace, and new capsules cannot include the node's prestate. Receipts are unavailable for 42 early transactions (blocks 940,387–945,202); they work from block 5,195,657.
-- **Off-chain simulation limits.** Replay (tier C) and ReleaseGuard (tier D) run on local Anvil, not on ME. ME's `eth_call` ignores state overrides, so what-if runs are local only. Exact MATCH is shown on 2 of our transactions plus 4 third-party transactions; 5 third-party replays were DIVERGENT on gasUsed only, consistent with ME not deducting SSTORE refunds (a hypothesis, not confirmed). Reverted transactions reproduce status and logs, but gasUsed is DIVERGENT (Ethermint charges failed transactions differently). This is reported, not hidden. No large-sample match rate has been measured.
-- **Registry authorship.** `CapsuleRegistry` and `ReleaseAttestor` are admin-less and accept any sender. A record proves that an address submitted a hash at a block. It does not prove who authored the capsule or report, or that its content is true. The anchor's `author` field is the first anchoring account.
-- Offline capsule replay needs the prestate captured from the node at creation time.
-- The ReleaseGuard behavioural corpus covers the bundled vault scenarios; general contracts get static checks and capsule-based cases only.
-- Capsule and report signatures come from a **per-install** key. They show that this installation produced the file, not who the author is.
-- `VaultV1` / `VaultV2Broken` are deliberately broken and exist only locally. The FAIL/PASS demo is tier D (local simulation).
-- The server has no authentication and is designed for **127.0.0.1**. Do not expose it publicly as-is.
-- The two recorded on-chain transactions were signed in Rabby through Foundry's browser wallet (`cast send --browser`). The in-app wallet button and the anchor/attest dialogs (EIP-1193) are tested only against a mock provider, not a live wallet.
-- A ReleaseGuard skipped differential replay (`--no-replay`) still shows the check as PASS; read the warnings (open issue I-5 in `docs/EXTERNAL_CONTRACT_TEST_REPORT.md`). The web ReleaseGuard page offers only the bundled vault artifacts; use the CLI or API for your own (I-3).
-- Not implemented: accounts, workspaces, hosted demo, opcode-level gas profiler, storage-layout diff, official SDK runtime integration.
-- Optional screenshot tooling (`scripts\screenshots.mjs`) needs a separately installed `playwright-core`; see the script header.
+- **Depends on ME's public endpoints.** The HTTPS proxy rate-limits bursts (it once blocked our machine for over an hour after about 1,000 requests). Without the network, only recorded examples, stored capsules and local ReleaseGuard runs work.
+- **Historical traces:**
+  - Tier B needs `TraceTx` on the raw-IP, plain-HTTP endpoint `118.175.0.249:26657`, which the organisers have not promised to keep up. Without it, call trees fall back to tier C, and new capsules cannot include the node's prestate.
+  - Receipts are unavailable for 42 early transactions (blocks 940,387–945,202).
+- **Off-chain simulation:**
+  - Replay and ReleaseGuard run on local Anvil, not on ME.
+  - Exact MATCH is shown on 2 of our transactions and 4 third-party ones. No large-sample match rate has been measured.
+  - Reverted transactions match on status and logs but diverge on gas, because of Ethermint's accounting.
+- **ReleaseGuard scope:** behavioural scenarios exist for the bundled vault fixtures only. Other contracts get the opcode and ABI checks plus capsule-based cases. A replay skipped with `--no-replay` still shows the check as PASS, so read the warnings. The web page offers only the bundled vault artifacts; use the CLI or API for your own.
+- **Registry authorship:** anyone can anchor or attest any hash. Records prove submission, not authorship or truth. Signatures come from a **per-install** key.
+- **Demo fixtures:** `VaultV1` and `VaultV2Broken` are intentionally buggy and exist only locally. The FAIL/PASS demo is a tier D simulation.
+- **Wallet testing:** the in-app wallet button is tested against a mock provider. The recorded on-chain transactions were signed in Rabby through Foundry's browser wallet.
+- **Not built:** accounts, workspaces, opcode-level gas profiler, storage-layout diff, runtime use of the official ME SDK, a linter.
 
-## Further reading
+## 16. Repository map and further reading
 
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) ·
-[`docs/RUN_RECORDS.md`](docs/RUN_RECORDS.md) · [`docs/ONCHAIN_EVIDENCE.md`](docs/ONCHAIN_EVIDENCE.md) ·
-[`docs/TASK07_CAPSULE.md`](docs/TASK07_CAPSULE.md) · [`docs/TASK08_RELEASEGUARD.md`](docs/TASK08_RELEASEGUARD.md) ·
-[`apps/cli/README.md`](apps/cli/README.md) · [`apps/api/README.md`](apps/api/README.md) · [`contracts/README.md`](contracts/README.md)
+| Path | What is there |
+|---|---|
+| `apps/web`, `apps/api`, `apps/cli` | Web console, HTTP API, CLI |
+| `packages/core` | All product logic (see [§7](#7-architecture)) |
+| `contracts/` | Solidity sources and Foundry tests ([`contracts/README.md`](contracts/README.md)) |
+| `docs/evidence/` | The anchored capsule and the attested ReleaseGuard report |
+| `artifacts/final-ui/` | Screenshots of the final build |
+| `artifacts/external-contract-tests/` | Third-party contract evidence |
+| `scripts/` | Build, checks, UI checks, network probes |
+
+**Key documents:**
+- [FINAL_RELEASE_REPORT.md](docs/FINAL_RELEASE_REPORT.md): release verdicts and judging evidence.
+- [FINAL_TEST_RESULTS.md](docs/FINAL_TEST_RESULTS.md).
+- [SECURITY_SUMMARY.md](docs/SECURITY_SUMMARY.md).
+- [ONCHAIN_EVIDENCE.md](docs/ONCHAIN_EVIDENCE.md) and [RUN_RECORDS.md](docs/RUN_RECORDS.md).
+- [ME_CAPABILITY_MATRIX.md](docs/ME_CAPABILITY_MATRIX.md).
+- [EXTERNAL_CONTRACT_TEST_REPORT.md](docs/EXTERNAL_CONTRACT_TEST_REPORT.md).
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [THREAT_MODEL.md](docs/THREAT_MODEL.md).
+- [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+License: not yet chosen (`UNLICENSED` in `package.json`); all rights reserved by the team.

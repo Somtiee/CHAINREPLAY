@@ -1,0 +1,12 @@
+# Render blueprint: deploys CHAINREPLAY as one Docker web service built from this repository.
+# Render dashboard -> New -> Blueprint -> pick this repository. No environment variables are required.
+# Guide: docs/DEPLOYMENT.md
+services:
+  - type: web
+    name: chainreplay
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
