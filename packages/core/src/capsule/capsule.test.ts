@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateKeyPairSync } from "node:crypto";
@@ -589,6 +589,19 @@ describe("file storage helpers", () => {
     expect(() => capsuleFilePath("../escape", { dataDir: dir })).toThrow(CapsuleError);
     expect(() => capsuleFilePath("sha256:" + "../".repeat(10), { dataDir: dir })).toThrow(CapsuleError);
     await expect(readCapsuleFile(doc.integrity.contentHash, { dataDir: dir })).rejects.toBeInstanceOf(CapsuleError);
+  });
+
+  it("readCapsuleJson caps gzip expansion of a stored file (planted gzip bomb)", () => {
+    const dir = tempDir();
+    const key = "ab".repeat(32);
+    const bomb = gzipSync(Buffer.alloc(MAX_EXPANDED_BYTES + 1024), { level: 9 });
+    expect(bomb.length).toBeLessThan(MAX_COMPRESSED_BYTES);
+    const path = capsuleFilePath(key, { dataDir: dir });
+    mkdirSync(join(dir, "capsules"), { recursive: true });
+    writeFileSync(path, bomb);
+    // Stopped inside gunzip by maxOutputLength, not after the whole expansion is already in memory.
+    expect(() => readCapsuleJson(key, { dataDir: dir })).toThrow(CapsuleSizeLimitError);
+    expect(() => readCapsuleJson(key, { dataDir: dir })).toThrow(/Stored capsule expanded size exceeds/);
   });
 
   it("refuses to store a document whose declared hash does not match its content", async () => {

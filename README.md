@@ -62,13 +62,16 @@ data/      (gitignored) capsules, reports, traces and cache, as files named by S
 - **Inspect (tier A).**
   - Transaction, receipt, logs, block and the Cosmos wrapper. The Cosmos tx hash is correlated with the Ethereum hash.
   - Decoding against the compiled ABI. The deployed `VaultV2Fixed` ABI is registered automatically.
+  - For other contracts, paste or upload their ABI or artifact on the **Decoded** tab (used for that request only, not stored), or pass `--abi` in the CLI.
+  - Without an ABI, known ERC-20 / ERC-721 / ERC-1155 / WETH9 / Ownable signatures are decoded and marked **standard**: a match does not prove the contract implements that standard.
+  - Contract-creation transactions show the created address, not a selector.
   - The revert reason is recovered with a parent-block `eth_call`, labelled *approximate*.
 - **Call tree (tier B, fallback C).** The node's `callTracer` via `TraceTx`. If that endpoint is unavailable, a local fork trace is labelled tier C.
 - **Replay Studio (tier C).**
   - Re-executes the tx on a loopback Anvil fork with the original timestamp, coinbase and base fee.
   - Compares status, exact `gasUsed` and logs, and returns **MATCH / DIVERGENT / NOT_COMPARABLE** with reasons.
 - **ReplayCapsules.** Create (with a redaction preview), export, import, verify and **replay offline** (non-forked Anvil seeded from the node's prestate). See §11.
-- **ReleaseGuard.** Static checks, ABI diff, differential replay and a signed verdict. See §12.
+- **ReleaseGuard.** Static checks, ABI diff, differential replay and a signed verdict. Accepts Foundry/Hardhat artifacts, and artifacts with only creation `bytecode` (the ME SDK format) when you pass the constructor arguments. See §12.
 - **Anchor / attest.** Prepares `CapsuleRegistry.anchor` / `ReleaseAttestor.attest` calldata for the user's wallet on chain 400.
 - **Network status.** Chain ID, Hub height and TraceTx reachability.
 
@@ -216,7 +219,7 @@ pnpm build
 | Command | What it checks |
 |---|---|
 | `pnpm typecheck` | Strict TypeScript across `packages/core`, `apps/api`, `apps/cli`, `apps/web` |
-| `pnpm test` | Vitest: 245 tests pass, 8 are skipped by design. The skipped ones are opt-in live-network tests (`CHAINREPLAY_LIVE=1`, `CHAINREPLAY_RUN_FORK_TESTS=1`, `CHAINREPLAY_RUN_SPIKE_TESTS=1`) and one Anvil-unavailable branch. Tests use recorded fixtures and do not hit the live RPC. Set `CHAINREPLAY_OFFLINE=1` to be strict |
+| `pnpm test` | Vitest: 267 tests pass, 8 are skipped by design. The skipped ones are opt-in live-network tests (`CHAINREPLAY_LIVE=1`, `CHAINREPLAY_RUN_FORK_TESTS=1`, `CHAINREPLAY_RUN_SPIKE_TESTS=1`) and one Anvil-unavailable branch. Tests use recorded fixtures and do not hit the live RPC. Set `CHAINREPLAY_OFFLINE=1` to be strict |
 | `pnpm contracts:check` | `forge fmt --check`, `forge build`, `forge test -vvv` (32 tests incl. fuzz and differential), opcode-aware PUSH0 scan, decoder self-test |
 | `pnpm build` | Everything in §7 |
 
@@ -233,13 +236,13 @@ key. On import, size limits apply (20 MB compressed, 100 MB expanded, 1:20 ratio
 unknown fields, and the hash and signatures are checked.
 
 ```bat
-node apps\cli\dist\index.js capsule create --tx 0x6460…2f34 --abi contracts\out\VaultV2Fixed.sol\VaultV2Fixed.json --out my.rcap.json.gz
+node apps\cli\dist\index.js capsule create --tx 0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34 --abi contracts\out\VaultV2Fixed.sol\VaultV2Fixed.json --out my.rcap.json.gz
 node apps\cli\dist\index.js capsule verify my.rcap.json.gz
 node apps\cli\dist\index.js capsule replay my.rcap.json.gz
 ```
 
-`capsule replay` runs on a **non-forked** Anvil with no network access (tier C). Use full 66-character hashes;
-`0x6460…2f34` above is shortened for display.
+`capsule replay` runs on a **non-forked** Anvil with no network access (tier C). `capsule create` reads the live
+network (tier A record and the node's tier-B prestate).
 
 A real capsule to try: `docs\evidence\capsule-vault-withdraw0-revert.rcap.json.gz`. Verification gives
 `VALID`. Offline replay gives `DIVERGENT`: status and logs agree, but gasUsed differs because of Ethermint's
@@ -261,7 +264,11 @@ node apps\cli\dist\index.js guard --baseline contracts\out\VaultV1.sol\VaultV1.j
 ```
 
 The first gives **FAIL** (partial withdrawal regressed); the second gives **PASS** (full withdrawal fixed, the rest
-preserved). In the web console: **ReleaseGuard** → choose baseline and candidate → **Run ReleaseGuard**.
+preserved).
+
+For an artifact that has creation `bytecode` but no `deployedBytecode`, add `--candidate-args` / `--baseline-args`
+with the constructor arguments as a JSON array (inline or a `.json` file). ReleaseGuard runs the constructor on a
+local non-forked Anvil to get the runtime code and says so in the report; it never guesses arguments. In the web console: **ReleaseGuard** → choose baseline and candidate → **Run ReleaseGuard**.
 
 The behavioural corpus is written for the bundled vault fixtures. For your own contracts you get the opcode and ABI
 checks, plus regression cases from ReplayCapsules tagged for the corpus.
@@ -294,14 +301,18 @@ output where supported.
 
 ## 15. Known limitations
 
-- **Testnet only** (chain 400). The raw-IP TraceTx endpoint is not guaranteed by the organisers to stay up.
-- Exact replay MATCH is proven on **2 non-reverted transactions**. Reverted transactions reproduce status and logs, but gasUsed is DIVERGENT (Ethermint charges failed transactions differently). This is reported, not hidden. No large-sample match rate has been measured yet.
+- **Testnet only** (chain 400).
+- **External RPC dependence.** Live features need the ME testnet endpoints. The HTTPS proxy rate-limits bursts (it blocked this machine for over an hour after about 1,000 requests), so the client throttles to ≤ 4 req/s and caches. Without the network, only recorded examples, stored capsules and local ReleaseGuard runs work.
+- **Historical trace availability.** Tier B traces come from Ethermint `TraceTx`, which answered only on the raw-IP, plain-HTTP endpoint `http://118.175.0.249:26657`. The organisers have not said it will stay up. When it is unreachable, the call tree falls back to a local tier C trace, and new capsules cannot include the node's prestate. Receipts are unavailable for 42 early transactions (blocks 940,387–945,202); they work from block 5,195,657.
+- **Off-chain simulation limits.** Replay (tier C) and ReleaseGuard (tier D) run on local Anvil, not on ME. ME's `eth_call` ignores state overrides, so what-if runs are local only. Exact MATCH is shown on 2 of our transactions plus 4 third-party transactions; 5 third-party replays were DIVERGENT on gasUsed only, consistent with ME not deducting SSTORE refunds (a hypothesis, not confirmed). Reverted transactions reproduce status and logs, but gasUsed is DIVERGENT (Ethermint charges failed transactions differently). This is reported, not hidden. No large-sample match rate has been measured.
+- **Registry authorship.** `CapsuleRegistry` and `ReleaseAttestor` are admin-less and accept any sender. A record proves that an address submitted a hash at a block. It does not prove who authored the capsule or report, or that its content is true. The anchor's `author` field is the first anchoring account.
 - Offline capsule replay needs the prestate captured from the node at creation time.
 - The ReleaseGuard behavioural corpus covers the bundled vault scenarios; general contracts get static checks and capsule-based cases only.
 - Capsule and report signatures come from a **per-install** key. They show that this installation produced the file, not who the author is.
 - `VaultV1` / `VaultV2Broken` are deliberately broken and exist only locally. The FAIL/PASS demo is tier D (local simulation).
 - The server has no authentication and is designed for **127.0.0.1**. Do not expose it publicly as-is.
-- The wallet anchor/attest flow uses EIP-1193 (tested with Rabby via Foundry's browser wallet). The in-app wallet dialog has not been exercised against a live wallet.
+- The two recorded on-chain transactions were signed in Rabby through Foundry's browser wallet (`cast send --browser`). The in-app wallet button and the anchor/attest dialogs (EIP-1193) are tested only against a mock provider, not a live wallet.
+- A ReleaseGuard skipped differential replay (`--no-replay`) still shows the check as PASS; read the warnings (open issue I-5 in `docs/EXTERNAL_CONTRACT_TEST_REPORT.md`). The web ReleaseGuard page offers only the bundled vault artifacts; use the CLI or API for your own (I-3).
 - Not implemented: accounts, workspaces, hosted demo, opcode-level gas profiler, storage-layout diff, official SDK runtime integration.
 - Optional screenshot tooling (`scripts\screenshots.mjs`) needs a separately installed `playwright-core`; see the script header.
 

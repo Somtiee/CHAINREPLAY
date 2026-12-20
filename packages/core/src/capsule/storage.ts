@@ -18,7 +18,7 @@ import { gunzipSync } from "node:zlib";
 import { CapsuleError, CapsuleSizeLimitError } from "./errors.js";
 import { computeContentHash, isValidContentHash, stripIntegrity } from "./hash.js";
 import { importCapsule, parseCapsuleJsonText, type ImportCapsuleOptions, type ImportedCapsule } from "./capsule.js";
-import { MAX_COMPRESSED_BYTES, parseCapsuleDocument, type CapsuleDocument } from "./schema.js";
+import { MAX_COMPRESSED_BYTES, MAX_EXPANDED_BYTES, parseCapsuleDocument, type CapsuleDocument } from "./schema.js";
 
 export const CAPSULE_STORAGE_SUBDIR = "capsules" as const;
 export const CAPSULE_FILE_SUFFIX = ".rcap.json.gz" as const;
@@ -145,8 +145,12 @@ export function readCapsuleJson(contentHash: string, options: CapsuleStorageOpti
   const bytes = readCapsuleBytes(contentHash, options);
   let text: string;
   try {
-    text = gunzipSync(bytes).toString("utf8");
-  } catch {
+    // Same hard expansion cap as importCapsule: a planted gzip bomb in the data directory cannot exhaust memory.
+    text = gunzipSync(bytes, { maxOutputLength: MAX_EXPANDED_BYTES }).toString("utf8");
+  } catch (error) {
+    if (error instanceof Error && (error as NodeJS.ErrnoException).code === "ERR_BUFFER_TOO_LARGE") {
+      throw new CapsuleSizeLimitError(`Stored capsule expanded size exceeds the ${MAX_EXPANDED_BYTES} byte limit`, { limit: MAX_EXPANDED_BYTES });
+    }
     throw new CapsuleError("INVALID_CONTAINER", "Stored capsule is not a gzip-compressed JSON document");
   }
   const { document } = parseCapsuleJsonText(text);

@@ -1,7 +1,7 @@
 {
   "base": "http://127.0.0.1:8797",
   "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  "startedAt": "2026-12-20T10:43:05.233Z",
+  "startedAt": "2026-12-20T14:21:07.979Z",
   "matrix": [
     {
       "route": "landing",
@@ -1936,7 +1936,7 @@
       "errors": []
     }
   ],
-  "finishedAt": "2026-12-20T10:46:15.925Z",
+  "finishedAt": "2026-12-20T14:24:17.052Z",
   "liveReads": {
     "live": 14,
     "replayed": 213,
