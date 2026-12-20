@@ -35,7 +35,7 @@ MATCH / DIVERGENT / NOT_COMPARABLE with explicit reasons.
 Options:
   --offline <file>     Replay a verified ReplayCapsule (*.rcap.json.gz) offline
                        instead: no network; non-forked Anvil seeded from the
-                       capsule prestate (Task 06 PROVEN path)
+                       capsule prestate (proven on the recorded targets)
   --json               Machine-readable JSON output
   --timeout-ms <n>     Wall-clock limit (1000..600000)
   --anvil-bin <path>   Anvil binary override (default: ANVIL_BIN or Foundry)

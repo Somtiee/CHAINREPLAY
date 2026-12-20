@@ -1,39 +1,36 @@
-/** ReleaseGuard: baseline/candidate selection, checks, ABI diff, corpus cases, verdict, report, attest anchor. */
+/** ReleaseGuard: baseline vs candidate, compatibility checks, ABI diff, differential replay with gas deltas, signed verdict, attestation. */
 
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type GuardRunResponse, type GuardReportSummary } from "../api.js";
+import { CONTRACTS, ONCHAIN_RECORDS } from "../facts.js";
 import { useAsync } from "../hooks.js";
-import { AppShell } from "../shell.js";
+import { AppShell, PageHeader } from "../shell.js";
 import { useAnchorState, useWallet } from "../wallet.js";
-import { Badge, CodeBlock, Dialog, EmptyState, ErrorBox, Hash, Icon, Loading, StatusBadge, TierBadge, formatTimestamp } from "../ui.js";
+import { Badge, CodeBlock, Dialog, EmptyState, ErrorBox, ExplorerLink, Hash, Icon, Loading, Pill, TierBadge, fmtInt, formatTimestamp, pctDelta, toNumber } from "../ui.js";
 
-function VerdictBanner({ result }: { result: GuardRunResponse }): ReactNode {
-  const tone = result.verdict === "PASS" ? "pass" : result.verdict === "WARN" ? "warn" : "fail";
-  return (
-    <div className={`verdict-banner ${tone}`} role="status">
-      <div>
-        <div className="small muted">ReleaseGuard verdict</div>
-        <div className="verdict-label">{result.verdict}</div>
-      </div>
-      <div className="row">
-        <Badge>verdict code {result.verdictCode}</Badge>
-        <Badge>exit code {result.exitCode}</Badge>
-        <TierBadge tier="D" label="Tier D · differential replay" />
-        <Badge tone={result.signature !== null ? "accent" : "warning"}>{result.signature !== null ? `signed ${result.signature.keyId}` : "unsigned report"}</Badge>
-      </div>
-      <div className="grow" />
-      <div className="small">
-        <div className="muted">report hash</div>
-        <Hash value={result.reportHash} prefix={14} suffix={8} label="report hash" />
-      </div>
-    </div>
-  );
+const VERDICT_TEXT: Record<GuardRunResponse["verdict"], { tone: "pass" | "warn" | "fail"; head: string; body: string }> = {
+  PASS: { tone: "pass", head: "No regressions found", body: "The candidate is ME-compatible, keeps the ABI and preserves or fixes every scenario in the corpus." },
+  WARN: { tone: "warn", head: "Review before release", body: "No scenario regressed, but at least one check raised a warning. Read the warnings below." },
+  FAIL: { tone: "fail", head: "Do not release this build", body: "At least one check failed. A previously working scenario now behaves differently, or the build cannot run on ME." }
+};
+
+const OUTCOME_TONE: Record<string, "success" | "danger" | "warning" | "neutral"> = {
+  PRESERVED: "success",
+  FIXED: "success",
+  REGRESSED: "danger",
+  BUG_NOT_FIXED: "danger",
+  CHANGED: "warning"
+};
+
+function StatusText({ status }: { status: string }): ReactNode {
+  const ok = status === "success";
+  return <span className={ok ? "tone-success" : "tone-danger"}>{status}</span>;
 }
 
 function AttestDialog({ open, onClose, report, reportHash }: { open: boolean; onClose: () => void; report: GuardReportSummary; reportHash: string }): ReactNode {
   const wallet = useWallet();
   const anchorState = useAnchorState();
-  const [releaseId, setReleaseId] = useState<string>(() => `0x${"00".repeat(32)}`);
+  const [releaseId, setReleaseId] = useState<string>("");
   const [prepared, setPrepared] = useState<Awaited<ReturnType<typeof api.anchorPrepareAttestation>> | null>(null);
   const [prepError, setPrepError] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
@@ -76,32 +73,48 @@ function AttestDialog({ open, onClose, report, reportHash }: { open: boolean; on
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title="Attest verdict on chain 400">
+    <Dialog open={open} onClose={onClose} title="Attest this verdict on ME testnet">
       <div className="wallet-panel">
-        <div className="notice small">
-          <span className="mono">ReleaseAttestor.attest(codeHash, reportHash, verdict, releaseId)</span>. Only hashes and the verdict code go
-          on-chain. <strong>Your wallet signs and sends</strong>; CHAINREPLAY never signs or broadcasts.
+        <div className="notice info small">
+          <span className="mono">ReleaseAttestor.attest(codeHash, reportHash, verdict, releaseId)</span>. Only hashes and the verdict code go on-chain.{" "}
+          <strong>Your wallet signs and sends</strong>; CHAINREPLAY never does. An attestation cannot be changed or repeated for the same report.
         </div>
-        <dl className="kv">
-          <dt>Contract</dt>
-          <dd><Hash value="0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa" prefix={12} suffix={8} label="ReleaseAttestor address" /></dd>
-          <dt>codeHash</dt>
-          <dd><Hash value={report.subject.candidate.codeHash} prefix={14} suffix={8} label="candidate codeHash" /></dd>
-          <dt>reportHash</dt>
-          <dd><Hash value={bytes32} prefix={14} suffix={8} label="report hash bytes32" /></dd>
-          <dt>verdict</dt>
-          <dd>
-            <Badge tone={report.verdict === "PASS" ? "success" : report.verdict === "FAIL" ? "danger" : "warning"}>{report.verdict}</Badge>{" "}
-            <span className="mono">code {report.verdictCode}</span>
-          </dd>
+        <dl className="kv compact">
+          <div>
+            <dt>Contract</dt>
+            <dd>
+              <Hash value={CONTRACTS.releaseAttestor} prefix={10} suffix={6} label="ReleaseAttestor address" explorer="address" />
+            </dd>
+          </div>
+          <div>
+            <dt>codeHash</dt>
+            <dd>
+              <Hash value={report.subject.candidate.codeHash} prefix={12} suffix={6} label="candidate codeHash" />
+            </dd>
+          </div>
+          <div>
+            <dt>reportHash</dt>
+            <dd>
+              <Hash value={bytes32} prefix={12} suffix={6} label="report hash" />
+            </dd>
+          </div>
+          <div>
+            <dt>Verdict</dt>
+            <dd>
+              <Badge tone={report.verdict === "PASS" ? "success" : report.verdict === "FAIL" ? "danger" : "warning"}>{report.verdict}</Badge>
+              <span className="mono small">code {report.verdictCode}</span>
+            </dd>
+          </div>
         </dl>
         <div className="field">
-          <label className="label" htmlFor="release-id">releaseId (bytes32, non-zero — your release identifier)</label>
-          <div className="row">
-            <input id="release-id" className="input" value={releaseId} onChange={(e) => setReleaseId(e.target.value.trim().toLowerCase())} spellCheck={false} aria-invalid={!validReleaseId} />
+          <label className="label" htmlFor="release-id">
+            Release ID (bytes32, non-zero)
+          </label>
+          <div className="form-row">
+            <input id="release-id" className="input" placeholder="0x… 64 hex characters" value={releaseId} onChange={(e) => setReleaseId(e.target.value.trim().toLowerCase())} spellCheck={false} aria-invalid={releaseId !== "" && !validReleaseId} aria-describedby="release-id-hint" />
             <button
               type="button"
-              className="btn btn-sm"
+              className="btn"
               onClick={() => {
                 const bytes = new Uint8Array(32);
                 crypto.getRandomValues(bytes);
@@ -111,7 +124,9 @@ function AttestDialog({ open, onClose, report, reportHash }: { open: boolean; on
               Generate
             </button>
           </div>
-          {!validReleaseId && <p className="hint error">Enter a non-zero 0x-prefixed 32-byte hex release identifier (or click Generate).</p>}
+          <p id="release-id-hint" className={`hint${releaseId !== "" && !validReleaseId ? " error" : ""}`}>
+            Your own identifier for this release, for example keccak256 of a tag name.
+          </p>
         </div>
         {prepError !== null && <ErrorBox title="Could not prepare attestation" message={prepError} />}
         {prepared !== null ? (
@@ -127,7 +142,7 @@ function AttestDialog({ open, onClose, report, reportHash }: { open: boolean; on
               ) : (
                 <>
                   <Badge tone="success">Connected</Badge>
-                  <Hash value={wallet.address} prefix={10} suffix={6} label="wallet address" />
+                  <Hash value={wallet.address} prefix={8} suffix={4} label="wallet address" />
                   <Badge tone={wallet.chainId === "0x190" ? "success" : "warning"}>chain {wallet.chainId ?? "?"}</Badge>
                   {wallet.chainId !== "0x190" && (
                     <button type="button" className="btn btn-sm" onClick={() => void wallet.switchChain(prepared.chainConfig).catch((e: unknown) => setSendError(e instanceof Error ? e.message : "Switch failed"))}>
@@ -137,28 +152,36 @@ function AttestDialog({ open, onClose, report, reportHash }: { open: boolean; on
                 </>
               )}
             </div>
-            {wallet.error !== null && <div className="errorbox" role="alert">{wallet.error}</div>}
-            {wallet.available && wallet.address !== null && (
-              <div className="row">
+            {wallet.error !== null && (
+              <div className="errorbox" role="alert">
+                {wallet.error}
+              </div>
+            )}
+            <div className="row">
+              {wallet.available && wallet.address !== null && (
                 <button type="button" className="btn btn-primary" onClick={() => void send()} disabled={sending || wallet.chainId !== "0x190"}>
-                  <Icon name="wallet" size={15} /> {sending ? "Waiting for wallet…" : "Send attestation in wallet"}
+                  <Icon name="wallet" size={15} /> {sending ? "Waiting for wallet…" : "Review and send in wallet"}
                 </button>
-                <button type="button" className="btn" onClick={() => void anchorState.check("attestation", bytes32)} disabled={anchorState.loading}>
-                  {anchorState.loading ? "Checking…" : "Check on-chain state"}
-                </button>
-              </div>
-            )}
+              )}
+              <button type="button" className="btn" onClick={() => void anchorState.check("attestation", bytes32)} disabled={anchorState.loading}>
+                {anchorState.loading ? "Checking…" : "Check on-chain state"}
+              </button>
+            </div>
             {txHash !== null && (
-              <div className="notice small">
-                <strong>Attestation submitted by your wallet:</strong> <Hash value={txHash} prefix={12} suffix={8} label="attestation tx hash" />
+              <div className="okbox small">
+                <strong>Submitted by your wallet:</strong> <Hash value={txHash} prefix={10} suffix={6} label="attestation transaction" explorer="tx" />
               </div>
             )}
-            {sendError !== null && <div className="errorbox" role="alert">{sendError}</div>}
+            {sendError !== null && (
+              <div className="errorbox" role="alert">
+                {sendError}
+              </div>
+            )}
             {anchorState.error !== null && <div className="errorbox small">{anchorState.error}</div>}
             {anchorState.state !== null && (
-              <div className="notice small">
-                On-chain <span className="mono">isAttested</span> at block {anchorState.state.checkedAtBlock}:{" "}
-                {anchorState.state.present ? <Badge tone="success">ATTESTED</Badge> : <Badge tone="warning">not attested yet</Badge>}
+              <div className={anchorState.state.present ? "okbox small" : "notice small"} role="status">
+                <span className="mono">isAttested</span> at block {fmtInt(anchorState.state.checkedAtBlock)}:{" "}
+                {anchorState.state.present ? <Badge tone="success">ATTESTED</Badge> : <Badge tone="warning">not attested</Badge>}
               </div>
             )}
           </>
@@ -170,10 +193,241 @@ function AttestDialog({ open, onClose, report, reportHash }: { open: boolean; on
   );
 }
 
+function AttestationStatus({ run, onAttest }: { run: GuardRunResponse; onAttest: () => void }): ReactNode {
+  const bytes32 = `0x${run.reportHash.slice(7)}`;
+  const state = useAsync(() => api.anchorState("attestation", bytes32), [bytes32]);
+  const sameBuild = run.report.subject.candidate.codeHash.toLowerCase() === ONCHAIN_RECORDS.attest.codeHash;
+  return (
+    <div className="stack-sm">
+      {state.loading ? (
+        <Loading label="Reading ReleaseAttestor…" />
+      ) : state.error !== null ? (
+        <div className="notice small">Could not read ReleaseAttestor: {state.error}</div>
+      ) : state.data?.present === true ? (
+        <div className="okbox small row">
+          <Pill tone="success" icon="check-circle">
+            Attested on ME
+          </Pill>
+          <span>This exact report is attested (read at block {fmtInt(state.data.checkedAtBlock)}).</span>
+        </div>
+      ) : (
+        <div className="row-between">
+          <span className="small text-2">
+            <Badge>not attested</Badge> This report has not been attested on ME (read at block {fmtInt(state.data?.checkedAtBlock ?? null)}).
+          </span>
+          {run.verdict === "PASS" && (
+            <button type="button" className="btn btn-sm btn-primary" onClick={onAttest}>
+              <Icon name="wallet" size={14} /> Prepare attestation
+            </button>
+          )}
+        </div>
+      )}
+      {sameBuild && state.data?.present !== true && (
+        <p className="xsmall muted">
+          A PASS report for this same build (codeHash {ONCHAIN_RECORDS.attest.codeHash.slice(0, 10)}…) was attested on {ONCHAIN_RECORDS.attest.time.slice(0, 10)} in block{" "}
+          <ExplorerLink kind="tx" id={ONCHAIN_RECORDS.attest.tx}>
+            {fmtInt(ONCHAIN_RECORDS.attest.block)}
+          </ExplorerLink>
+          . Each run creates a new report with a new hash, so this run is reported separately.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Result({ run, onAttest }: { run: GuardRunResponse; onAttest: () => void }): ReactNode {
+  const text = VERDICT_TEXT[run.verdict];
+  return (
+    <div className="stack">
+      <section className={`verdict-banner ${text.tone}`} aria-live="polite" aria-labelledby="verdict-title">
+        <div className="stack-sm" style={{ flex: "1 1 320px" }}>
+          <span className="label-mono">
+            {run.report.subject.baseline.name} → {run.report.subject.candidate.name}
+          </span>
+          <span id="verdict-title" className="verdict-label">
+            {run.verdict}
+          </span>
+          <span className="small text-2">
+            <strong>{text.head}.</strong> {text.body}
+          </span>
+        </div>
+        <div className="stack-sm" style={{ alignItems: "flex-start" }}>
+          <div className="row">
+            <Badge>exit {run.exitCode}</Badge>
+            <TierBadge tier="D" />
+            <Badge tone={run.signature !== null ? "accent" : "warning"}>{run.signature !== null ? "signed · Ed25519" : "unsigned"}</Badge>
+          </div>
+          <Hash value={run.reportHash} prefix={14} suffix={6} label="report hash" />
+        </div>
+      </section>
+
+      <div className="grid-3">
+        {run.checks.map((check) => (
+          <section key={check.id} className={`case-row ${check.status === "PASS" ? "pass" : check.status === "WARN" ? "warn" : "fail"}`}>
+            <div className="row-between">
+              <strong className="small">{check.title.split(" (")[0]}</strong>
+              <Badge tone={check.status === "PASS" ? "success" : check.status === "WARN" ? "warning" : "danger"}>{check.status}</Badge>
+            </div>
+            {check.findings.length > 0 ? (
+              <div className="stack-sm">
+                {check.findings.slice(0, 4).map((finding, i) => (
+                  <span key={i} className="xsmall text-2 mono break">
+                    {finding}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <span className="xsmall muted">{check.title.includes("(") ? check.title.slice(check.title.indexOf("(") + 1, -1) : "No findings"}</span>
+            )}
+          </section>
+        ))}
+      </div>
+
+      <section className="card card-flush" aria-labelledby="corpus-title">
+        <div className="card-head">
+          <h3 id="corpus-title" className="card-title">
+            <Icon name="compare" /> Differential replay
+          </h3>
+          <span className="card-sub">{run.replayCases.length} scenarios · identical state, baseline code vs candidate code</span>
+        </div>
+        <div className="table-wrap">
+          <table className="data stackable">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Baseline</th>
+                <th>Candidate</th>
+                <th className="r">Gas Δ</th>
+                <th>Outcome</th>
+              </tr>
+            </thead>
+            <tbody>
+              {run.replayCases.map((c) => {
+                const bg = toNumber(c.baseline.gasUsed);
+                const cg = toNumber(c.candidate.gasUsed);
+                return (
+                  <tr key={c.id}>
+                    <td data-label="Scenario" className="wrap">
+                      <div className="stack-sm" style={{ gap: 2 }}>
+                        <span className="mono small" style={{ fontWeight: 600 }}>
+                          {c.id.replace(/^scenario:/, "")}
+                        </span>
+                        <span className="xsmall muted">{c.description}</span>
+                      </div>
+                    </td>
+                    <td data-label="Baseline" className="small">
+                      <StatusText status={c.baseline.status} /> <span className="num muted">· {fmtInt(c.baseline.gasUsed)}</span>
+                    </td>
+                    <td data-label="Candidate" className="small">
+                      <StatusText status={c.candidate.status} /> <span className="num muted">· {fmtInt(c.candidate.gasUsed)}</span>
+                    </td>
+                    <td data-label="Gas Δ" className="r num small">
+                      {bg !== null && cg !== null ? pctDelta(bg, cg) : "—"}
+                    </td>
+                    <td data-label="Outcome">
+                      <Badge tone={OUTCOME_TONE[c.outcome] ?? "neutral"}>{c.outcome}</Badge>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {(run.failures.length > 0 || run.warnings.length > 0) && (
+        <section className="card" aria-labelledby="findings-title">
+          <div className="card-head">
+            <h3 id="findings-title" className="card-title">
+              <Icon name="alert" /> Findings
+            </h3>
+          </div>
+          <div className="stack-sm">
+            {run.failures.map((failure, i) => (
+              <div key={`f${i}`} className="case-row fail small">
+                {failure}
+              </div>
+            ))}
+            {run.warnings.map((warning, i) => (
+              <div key={`w${i}`} className="case-row warn small">
+                {warning}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {run.diff.length > 0 && (
+        <section className="card" aria-labelledby="abi-title">
+          <div className="card-head">
+            <h3 id="abi-title" className="card-title">
+              <Icon name="code" /> ABI changes
+            </h3>
+          </div>
+          <div className="stack-sm">
+            {run.diff.map((item) => (
+              <div key={item.id} className="row small">
+                <Badge tone={item.severity === "FAIL" ? "danger" : item.severity === "WARN" ? "warning" : "info"}>{item.change}</Badge>
+                <span className="text-2">{item.message}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="card" aria-labelledby="report-title">
+        <div className="card-head">
+          <h3 id="report-title" className="card-title">
+            <Icon name="file" /> Signed report &amp; attestation
+          </h3>
+        </div>
+        <div className="grid-2">
+          <dl className="kv compact">
+            <div>
+              <dt>Candidate</dt>
+              <dd>
+                <span className="mono small">{run.report.subject.candidate.name}</span>
+                <span className="small muted">
+                  {fmtInt(run.report.subject.candidate.deployedBytecodeBytes)} bytes · {run.report.subject.candidate.evmVersion ?? "evm ?"}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>codeHash</dt>
+              <dd>
+                <Hash value={run.report.subject.candidate.codeHash} prefix={12} suffix={6} label="candidate codeHash" />
+              </dd>
+            </div>
+            <div>
+              <dt>Report hash</dt>
+              <dd>
+                <Hash value={run.reportHash} prefix={14} suffix={6} label="report hash" />
+              </dd>
+            </div>
+            <div>
+              <dt>Generated</dt>
+              <dd className="small">{formatTimestamp(run.report.generatedAt)}</dd>
+            </div>
+            <div>
+              <dt>Signature</dt>
+              <dd className="small">{run.signature === null ? "unsigned (no key on this install)" : `${run.signature.alg} · key ${run.signature.keyId}`}</dd>
+            </div>
+          </dl>
+          <div className="stack-sm">
+            <span className="label-mono">On ME testnet</span>
+            <AttestationStatus run={run} onAttest={onAttest} />
+            <p className="xsmall muted">An attestation proves who committed which verdict for which code, and when. It is not a security audit.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function GuardPage(): ReactNode {
   const artifacts = useAsync(() => api.guardArtifacts(), []);
   const [baseline, setBaseline] = useState("VaultV1");
-  const [candidate, setCandidate] = useState("VaultV2Broken");
+  const [candidate, setCandidate] = useState("VaultV2Fixed");
   const [run, setRun] = useState<GuardRunResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
@@ -181,7 +435,7 @@ export function GuardPage(): ReactNode {
 
   const available = artifacts.data?.artifacts ?? {};
   const names = Object.keys(available);
-  const canRun = names.includes(baseline) && names.includes(candidate) && !running;
+  const canRun = names.includes(baseline) && names.includes(candidate) && baseline !== candidate && !running;
 
   useEffect(() => {
     if (names.length > 0 && !names.includes(baseline)) setBaseline(names[0] as string);
@@ -201,222 +455,100 @@ export function GuardPage(): ReactNode {
     }
   };
 
+  const versionCard = (role: "Baseline" | "Candidate", value: string, set: (v: string) => void): ReactNode => {
+    const meta = available[value];
+    const id = role.toLowerCase();
+    return (
+      <div className="version">
+        <label className="label-mono" htmlFor={id}>
+          {role} {role === "Baseline" ? "· released" : "· proposed"}
+        </label>
+        <select id={id} className="select" value={value} onChange={(e) => set(e.target.value)}>
+          {names.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+        {meta !== undefined && (
+          <span className="xsmall muted">
+            {fmtInt(meta.deployedBytes)} bytes · evm {meta.evmVersion ?? "unknown"} · {meta.abiEntries} ABI entries
+          </span>
+        )}
+      </div>
+    );
+  };
+
+  const preset = (b: string, c: string): void => {
+    setBaseline(b);
+    setCandidate(c);
+    setRun(null);
+  };
+
   return (
     <AppShell path="/guard" title="ReleaseGuard">
-      <div className="page-header">
-        <div>
-          <h1>ReleaseGuard</h1>
-          <p className="lede">
-            Compare a candidate build against a baseline: ME compatibility (PUSH0 / post-London opcodes and metadata evmVersion), ABI diff, and a
-            differential replay corpus on identical seeded state with the candidate installed via <span className="mono">anvil_setCode</span>.
-          </p>
-        </div>
-        <div className="row">
-          <TierBadge tier="D" />
-          <Badge tone="accent">verdict codes 0/1/2</Badge>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="ReleaseGuard · tier D"
+        title="ReleaseGuard"
+        lede="Check a candidate build before it ships: ME compatibility, ABI changes, and a replay of every scenario with baseline and candidate code on identical state."
+      />
 
-      <section className="card card-elevated" aria-label="Run configuration">
+      <section className="card card-elevated" aria-labelledby="config-title">
+        <div className="card-head">
+          <h2 id="config-title" className="card-title">
+            <Icon name="compare" /> Compare builds
+          </h2>
+          <div className="segmented" role="group" aria-label="Presets">
+            <button type="button" aria-pressed={baseline === "VaultV1" && candidate === "VaultV2Fixed"} onClick={() => preset("VaultV1", "VaultV2Fixed")} disabled={!names.includes("VaultV2Fixed")}>
+              Correct fix
+            </button>
+            <button type="button" aria-pressed={baseline === "VaultV1" && candidate === "VaultV2Broken"} onClick={() => preset("VaultV1", "VaultV2Broken")} disabled={!names.includes("VaultV2Broken")}>
+              Broken fix
+            </button>
+          </div>
+        </div>
         {artifacts.loading ? (
-          <Loading label="Loading built artifacts…" />
+          <Loading label="Loading compiled artifacts…" />
         ) : artifacts.error !== null ? (
           <ErrorBox message={artifacts.error} onRetry={artifacts.reload} />
         ) : names.length === 0 ? (
-          <EmptyState title="No compiled artifacts found">
-            Build the contracts first: <span className="mono">forge build</span> in the contracts folder, then reload this page. Artifacts are read from{" "}
-            <span className="mono">contracts/out</span>.
+          <EmptyState title="No compiled contracts found" icon="file">
+            Run <span className="mono">pnpm build</span> (it runs forge build), then reload this page.
           </EmptyState>
         ) : (
           <div className="stack">
-            <div className="form-grid">
-              <div className="field">
-                <label className="label" htmlFor="baseline">Baseline artifact</label>
-                <select id="baseline" className="select" value={baseline} onChange={(e) => setBaseline(e.target.value)}>
-                  {names.map((name) => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
-                {available[baseline] !== undefined && (
-                  <span className="hint">{available[baseline]?.deployedBytes} bytes · evmVersion {available[baseline]?.evmVersion ?? "unknown"} · {available[baseline]?.abiEntries} ABI entries</span>
-                )}
-              </div>
-              <div className="field">
-                <label className="label" htmlFor="candidate">Candidate artifact</label>
-                <select id="candidate" className="select" value={candidate} onChange={(e) => setCandidate(e.target.value)}>
-                  {names.map((name) => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
-                {available[candidate] !== undefined && (
-                  <span className="hint">{available[candidate]?.deployedBytes} bytes · evmVersion {available[candidate]?.evmVersion ?? "unknown"} · {available[candidate]?.abiEntries} ABI entries</span>
-                )}
-              </div>
+            <div className="versions">
+              {versionCard("Baseline", baseline, setBaseline)}
+              <span className="versions-arrow" aria-hidden="true">
+                <Icon name="arrow-right" size={20} />
+              </span>
+              {versionCard("Candidate", candidate, setCandidate)}
             </div>
-            <div className="row">
+            {baseline === candidate && <p className="hint error">Choose two different builds.</p>}
+            <div className="row-between">
+              <p className="hint" style={{ maxWidth: 620 }}>
+                Runs on a loopback Anvil seeded with the baseline state; the candidate code is installed with anvil_setCode. Nothing is broadcast.
+              </p>
               <button type="button" className="btn btn-primary" onClick={() => void execute()} disabled={!canRun}>
-                <Icon name="shield" size={15} /> {running ? "Running checks and differential replay…" : "Run ReleaseGuard"}
-              </button>
-              <button type="button" className="btn btn-sm" onClick={() => { setBaseline("VaultV1"); setCandidate("VaultV2Broken"); }} disabled={!names.includes("VaultV1") || !names.includes("VaultV2Broken")}>
-                Preset: VaultV1 → VaultV2Broken (expect FAIL)
-              </button>
-              <button type="button" className="btn btn-sm" onClick={() => { setBaseline("VaultV1"); setCandidate("VaultV2Fixed"); }} disabled={!names.includes("VaultV1") || !names.includes("VaultV2Fixed")}>
-                Preset: VaultV1 → VaultV2Fixed (expect PASS)
+                <Icon name="shield" size={15} /> {running ? "Running…" : "Run ReleaseGuard"}
               </button>
             </div>
-            <p className="hint">
-              Tier D: the candidate runtime is installed with <span className="mono">anvil_setCode</span> on a loopback Anvil seeded with baseline state.
-              Each corpus case runs baseline code, reverts the snapshot, then runs candidate code on identical state. Nothing is broadcast.
-            </p>
           </div>
         )}
       </section>
 
       {error !== null && <ErrorBox title="ReleaseGuard failed" message={error} />}
       {running && (
-        <div className="card">
-          <Loading label="Starting loopback Anvil, running compatibility, ABI diff and differential replay cases…" />
+        <div className="card stack-sm" aria-busy="true">
+          <Loading label="Checking compatibility and ABI, then replaying each scenario on both builds…" />
+          <div className="skeleton" style={{ width: "50%" }} />
         </div>
       )}
-
-      {run !== null && (
-        <>
-          <VerdictBanner result={run} />
-
-          <div className="grid-3">
-            {run.checks.map((check) => (
-              <div key={check.id} className="card">
-                <div className="card-head">
-                  <div className="card-title">{check.title}</div>
-                  <StatusBadge status={check.status} />
-                </div>
-                <div className="row">
-                  <Badge tone="info">{check.evidenceTier}</Badge>
-                  <span className="small muted">{check.id}</span>
-                </div>
-                {check.findings.length > 0 ? (
-                  <div className="stack-sm mt-8">
-                    {check.findings.slice(0, 8).map((finding, i) => (
-                      <div key={i} className="small text-2 mono">{finding}</div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="small muted mt-8">No findings.</p>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {(run.failures.length > 0 || run.warnings.length > 0) && (
-            <div className="grid-2">
-              {run.failures.length > 0 && (
-                <div className="card">
-                  <div className="card-head">
-                    <div className="card-title"><Badge tone="danger">FAILURES</Badge></div>
-                  </div>
-                  <div className="stack-sm">
-                    {run.failures.map((failure, i) => (
-                      <div key={i} className="small text-2">{failure}</div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {run.warnings.length > 0 && (
-                <div className="card">
-                  <div className="card-head">
-                    <div className="card-title"><Badge tone="warning">WARNINGS</Badge></div>
-                  </div>
-                  <div className="stack-sm">
-                    {run.warnings.map((warning, i) => (
-                      <div key={i} className="small text-2">{warning}</div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="card">
-            <div className="card-head">
-              <div className="card-title"><Icon name="replay" /> Differential replay corpus</div>
-              <span className="small muted">{run.replayCases.length} case(s) · tier D</span>
-            </div>
-            <div className="stack-sm">
-              {run.replayCases.map((caseItem) => (
-                <div key={caseItem.id} className={`case-row ${caseItem.verdict === "FAIL" ? "fail" : caseItem.verdict === "WARN" ? "warn" : "pass"}`}>
-                  <div className="row-between">
-                    <div className="row">
-                      <Badge tone={caseItem.verdict === "PASS" ? "success" : caseItem.verdict === "FAIL" ? "danger" : "warning"}>{caseItem.outcome}</Badge>
-                      <span className="mono small text-2">{caseItem.id}</span>
-                    </div>
-                    <div className="row">
-                      <Badge>{caseItem.expectation.kind}</Badge>
-                      <StatusBadge status={caseItem.verdict} />
-                    </div>
-                  </div>
-                  <div className="small text-2">{caseItem.description}</div>
-                  <div className="small mono text-2">
-                    baseline <StatusBadge status={caseItem.baseline.status} /> gas {caseItem.baseline.gasUsed} logs {caseItem.baseline.logCount} → candidate{" "}
-                    <StatusBadge status={caseItem.candidate.status} /> gas {caseItem.candidate.gasUsed} logs {caseItem.candidate.logCount}
-                  </div>
-                  {caseItem.reasons.length > 0 && <div className="small text-2">{caseItem.reasons.join("; ")}</div>}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {run.diff.length > 0 && (
-            <div className="card">
-              <div className="card-head">
-                <div className="card-title"><Icon name="info" /> ABI diff</div>
-              </div>
-              <div className="stack-sm">
-                {run.diff.map((item) => (
-                  <div key={item.id} className="case-row">
-                    <div className="row">
-                      <Badge tone={item.severity === "FAIL" ? "danger" : item.severity === "WARN" ? "warning" : "info"}>{item.change}</Badge>
-                      <span className="small text-2">{item.message}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="card">
-            <div className="card-head">
-              <div className="card-title"><Icon name="shield" /> Report</div>
-              <div className="row">
-                <button type="button" className="btn btn-sm btn-primary" onClick={() => setAttestOpen(true)}>
-                  <Icon name="wallet" size={14} /> Prepare attestation in wallet
-                </button>
-              </div>
-            </div>
-            <dl className="kv">
-              <dt>format</dt>
-              <dd className="mono">{run.report.format}</dd>
-              <dt>generated</dt>
-              <dd>{formatTimestamp(run.report.generatedAt)}</dd>
-              <dt>candidate</dt>
-              <dd>
-                {run.report.subject.candidate.name} · <span className="mono">{run.report.subject.candidate.evmVersion ?? "unknown evmVersion"}</span> · {run.report.subject.candidate.deployedBytecodeBytes} bytes
-                <div className="mt-8"><Hash value={run.report.subject.candidate.codeHash} prefix={14} suffix={8} label="candidate codeHash" /></div>
-              </dd>
-              <dt>baseline</dt>
-              <dd>{run.report.subject.baseline.name} ({run.report.subject.baseline.kind})</dd>
-              <dt>reportHash</dt>
-              <dd><Hash value={run.reportHash} prefix={14} suffix={8} label="report hash" /></dd>
-              <dt>signature</dt>
-              <dd className="small text-2">
-                {run.signature === null ? "unsigned (no attestation key on server)" : `${run.signature.alg} · keyId ${run.signature.keyId} · over sha256:<hex> reportHash`}
-              </dd>
-            </dl>
-            <div className="small muted mt-12">
-              Report hash is SHA-256 over the RFC 8785 canonical JSON of the report body (everything except integrity). Export via the CLI:{" "}
-              <span className="mono">chainreplay guard --baseline … --candidate … --report-out report.rguard.json.gz</span>
-            </div>
-          </div>
-        </>
+      {run !== null && <Result run={run} onAttest={() => setAttestOpen(true)} />}
+      {run === null && !running && error === null && (
+        <EmptyState title="Pick two builds and run" icon="shield">
+          The presets compare the released VaultV1 with a correct fix (expected PASS) and with a fix that breaks partial withdrawals (expected FAIL).
+        </EmptyState>
       )}
 
       {run !== null && attestOpen && <AttestDialog open={attestOpen} onClose={() => setAttestOpen(false)} report={run.report} reportHash={run.reportHash} />}

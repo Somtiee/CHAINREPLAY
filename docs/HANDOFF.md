@@ -1,4 +1,31 @@
-# CHAINREPLAY handoff: end of Phase 01
+# CHAINREPLAY handoff
+
+## Latest: Final Execution 02, UI redesign (2026-12-20)
+
+**Start with [CONTINUE_HERE.md](CONTINUE_HERE.md)** for project state and rules. Full UI results are in [FINAL_UI_REPORT.md](FINAL_UI_REPORT.md).
+
+- **Scope:** `apps/web` only. Backend, contracts, replay engine and network architecture are unchanged. The CLI change is help text only.
+- **Design system:** `apps/web/src/styles.css`, with dark (default) and light themes. Components are in `ui.tsx`, the shell in `shell.tsx`, and verified facts (contracts, on-chain records, error explanations, explorer base) in `facts.ts`. Edit `facts.ts` when a new on-chain record is made; set `REPO_URL` there once the repository is public.
+- **Pages:**
+  - new landing page (`/`), console (`/app`), Inspect, Replay Studio, ReplayCapsules, ReleaseGuard and ME Network;
+  - new **CLI & API** page (`/developers`);
+  - `?recorded=1` on `/inspect/<hash>` forces recorded fixtures.
+- **CSP:** the theme bootstrap is now `apps/web/public/theme-init.js`. The CSP stays `script-src 'self'`; do not add inline scripts.
+- **Local data:** demo capsules and test ReleaseGuard runs were moved to `data/_archive-2026-12-20/` (gitignored). `data/capsules/` holds the real evidence capsule `sha256:a8ea…a46b`.
+- **UI test:** `node scripts\ui-check.mjs` (no npm dependencies; drives installed Edge or Chrome over CDP).
+  - It checks 9 routes × 9 widths × 2 themes for overflow, console/CSP errors and tap targets, and writes screenshots to `artifacts/final-ui/`.
+  - `UI_CHECK_LIVE=1` adds live replay and ReleaseGuard states.
+  - It also refreshes `apps/web/public/shots/`, which the landing page uses; rebuild afterwards.
+- **Last result:** 117/117 checks, 11/11 interactions, 0 errors. `pnpm test` 245 passed / 8 skipped; typecheck, build and contracts:check pass.
+- **Not done:**
+  - wallet signing in a real browser wallet for this pass;
+  - an automated contrast measurement and a screen-reader pass;
+  - Firefox and Safari;
+  - push and submission.
+
+---
+
+## Historical: end of Phase 01
 
 > **Start with [CONTINUE_HERE.md](CONTINUE_HERE.md).** It is newer and replaces the next actions and schedule below.
 

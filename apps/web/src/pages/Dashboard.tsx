@@ -1,22 +1,74 @@
-/** Main developer console: tx lookup, ME status, quick actions, recent activity. */
+/** Console home: transaction lookup, workflow, live on-chain evidence, ME status, recent capsules and ReleaseGuard runs. */
 
 import { useState, type FormEvent, type ReactNode } from "react";
-import { api, normalizeHashInput } from "../api.js";
+import { api, normalizeHashInput, type AnchorStateResponse } from "../api.js";
+import { CONTRACTS, EXAMPLES, ONCHAIN_RECORDS } from "../facts.js";
 import { useAsync } from "../hooks.js";
-import { AppShell, MeStatus } from "../shell.js";
-import { navigate } from "../router.js";
-import { Badge, ErrorBox, Hash, Icon, Loading, RecordedBadge, TierBadge } from "../ui.js";
+import { Link, navigate } from "../router.js";
+import { AppShell, PageHeader, useNetworkHealth } from "../shell.js";
+import { Badge, EmptyState, ErrorBox, Hash, Icon, Loading, Pill, TierBadge, explorerUrl, fmtInt, formatTimestamp, shortHash } from "../ui.js";
 
-const EXAMPLES = [
-  { label: "Reverted vault tx (recorded)", hash: "0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34", note: "withdraw(0) → ZeroAmount()" },
-  { label: "Known-good tx (recorded)", hash: "0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f", note: "MATCH on fork and offline capsule" }
+const FLOW = [
+  { n: "01", to: "/inspect", icon: "search", title: "Inspect", body: "Decode the tx and its revert", tier: "A" as const },
+  { n: "02", to: "/inspect", icon: "layers", title: "Trace", body: "Call tree via TraceTx", tier: "B" as const },
+  { n: "03", to: "/replay", icon: "replay", title: "Replay", body: "Reproduce on a local fork", tier: "C" as const },
+  { n: "04", to: "/capsules", icon: "box", title: "Capsule", body: "Package signed evidence", tier: "C" as const },
+  { n: "05", to: "/guard", icon: "shield", title: "Guard", body: "Gate the fix, attest on ME", tier: "D" as const }
 ];
+
+/** One live read per session for each verified record; the registry state is final once written. */
+const recordCache = new Map<string, Promise<AnchorStateResponse>>();
+function readRecord(kind: "capsule" | "attestation", bytes32: string): Promise<AnchorStateResponse> {
+  const key = `${kind}:${bytes32}`;
+  let p = recordCache.get(key);
+  if (p === undefined) {
+    p = api.anchorState(kind, bytes32);
+    p.catch(() => recordCache.delete(key));
+    recordCache.set(key, p);
+  }
+  return p;
+}
+
+function RecordRow({ record }: { record: (typeof ONCHAIN_RECORDS)[keyof typeof ONCHAIN_RECORDS] }): ReactNode {
+  const state = useAsync(() => readRecord(record.kind, record.bytes32), [record.bytes32]);
+  const live = state.data?.present === true;
+  return (
+    <div className="record">
+      <span className={`record-icon${live ? "" : " pending"}`}>
+        <Icon name={record.kind === "capsule" ? "anchor" : "shield"} size={17} />
+      </span>
+      <div className="record-body">
+        <span className="record-title">{record.label}</span>
+        <span className="record-sub">
+          {record.detail} · block {fmtInt(record.block)} ·{" "}
+          <a href={explorerUrl("tx", record.tx)} target="_blank" rel="noopener noreferrer" className="ext-link" aria-label={`Transaction ${record.tx} on the ME explorer (opens in a new tab)`}>
+            {shortHash(record.tx, 8, 4)} <Icon name="external" size={12} />
+          </a>
+        </span>
+      </div>
+      <div>
+        {state.loading ? (
+          <span className="badge">checking…</span>
+        ) : state.error !== null ? (
+          <Badge tone="warning" title={state.error}>
+            recorded · live check failed
+          </Badge>
+        ) : live ? (
+          <Badge tone="success" title={`Read live at block ${state.data?.checkedAtBlock ?? "?"}`}>
+            on-chain · block {fmtInt(state.data?.checkedAtBlock ?? null)}
+          </Badge>
+        ) : (
+          <Badge tone="danger">not found on-chain</Badge>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function DashboardPage(): ReactNode {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const health = useAsync(() => api.networkHealth(), []);
-  const meta = useAsync(() => api.meta(), []);
+  const health = useNetworkHealth();
   const capsules = useAsync(() => api.capsules(), []);
   const runs = useAsync(() => api.guardRuns(), []);
 
@@ -24,7 +76,7 @@ export function DashboardPage(): ReactNode {
     event.preventDefault();
     const hash = normalizeHashInput(value);
     if (hash === null) {
-      setError("Enter a transaction hash: 0x followed by 64 hex characters.");
+      setError("Enter a transaction hash: 0x followed by 64 hexadecimal characters.");
       return;
     }
     setError(null);
@@ -32,36 +84,30 @@ export function DashboardPage(): ReactNode {
   };
 
   const checks = health.data?.checks;
+  const capsuleList = capsules.data?.capsules ?? [];
+  const runList = runs.data?.runs ?? [];
+
   return (
     <AppShell path="/app" title="Console">
-      <section aria-labelledby="console-title">
-        <div className="page-header">
-          <div>
-            <h1 id="console-title">Console</h1>
-            <p className="lede">Inspect a MetaEarth transaction, replay it locally, package the evidence as a capsule, or run ReleaseGuard on a candidate build.</p>
-          </div>
-          <div className="row">
-            <TierBadge tier="A" label="A · record" />
-            <TierBadge tier="B" label="B · trace" />
-            <TierBadge tier="C" label="C · replay" />
-            <TierBadge tier="D" label="D · what-if" />
-          </div>
-        </div>
-      </section>
+      <PageHeader
+        eyebrow="Console"
+        title="Investigate a transaction"
+        lede="Paste a MetaEarth transaction hash to see why it failed, replay it on a local fork, package the evidence, and gate the fix before release."
+      />
 
-      <section className="card card-elevated" aria-labelledby="lookup-title">
-        <h2 id="lookup-title" className="mb-8" style={{ fontSize: "1.05rem" }}>
+      <section className="lookup" aria-labelledby="lookup-title">
+        <h2 id="lookup-title" className="sr-only">
           Inspect a transaction
         </h2>
         <form onSubmit={submit} noValidate>
-          <div className="form-row">
-            <label className="sr-only" htmlFor="tx-hash">
-              Transaction hash
-            </label>
+          <label htmlFor="tx-hash" className="label-mono" style={{ display: "block", marginBottom: 10 }}>
+            Transaction hash · ME testnet chain 400
+          </label>
+          <div className="lookup-input">
+            <Icon name="search" size={18} />
             <input
               id="tx-hash"
-              className="input"
-              placeholder="0x… transaction hash (64 hex characters)"
+              placeholder="0x… 64 hexadecimal characters"
               value={value}
               onChange={(event) => setValue(event.target.value)}
               aria-invalid={error !== null}
@@ -70,9 +116,9 @@ export function DashboardPage(): ReactNode {
               autoComplete="off"
               autoCapitalize="off"
             />
-            <button type="submit" className="btn btn-primary" style={{ minHeight: 42 }}>
-              <Icon name="search" size={15} />
+            <button type="submit" className="btn btn-primary">
               Inspect
+              <Icon name="arrow-right" size={14} />
             </button>
           </div>
           {error !== null ? (
@@ -81,222 +127,234 @@ export function DashboardPage(): ReactNode {
             </p>
           ) : (
             <p id="tx-hash-hint" className="hint mt-8">
-              Reads only from configured ME endpoints. Nothing is signed or broadcast.
+              Read-only. CHAINREPLAY never signs or broadcasts anything.
             </p>
           )}
         </form>
-        <div className="divider mt-16" />
-        <div className="stack-sm mt-12">
-          <span className="small muted">Recorded examples you can try right now (labelled RECORDED):</span>
-          <div className="stack-sm">
-            {EXAMPLES.map((example) => (
-              <div key={example.hash} className="row-between" style={{ gap: 10 }}>
-                <div className="row" style={{ minWidth: 0 }}>
-                  <Badge tone="warning">RECORDED</Badge>
-                  <span className="small text-2">{example.label}</span>
-                  <span className="small muted">· {example.note}</span>
-                </div>
-                <div className="row">
-                  <Hash value={example.hash} prefix={10} suffix={6} label="example hash" />
-                  <button type="button" className="btn btn-sm" onClick={() => navigate(`/inspect/${example.hash}`)}>
-                    Inspect
-                  </button>
-                </div>
-              </div>
-            ))}
+        <div className="mt-16">
+          <div className="label-mono" style={{ marginBottom: 10 }}>
+            Try a recorded example · works offline
+          </div>
+          <div className="example-list">
+            <Link to={`/inspect/${EXAMPLES.reverted.hash}?recorded=1`} className="example">
+              <span className="ex-icon danger">
+                <Icon name="x-circle" size={17} />
+              </span>
+              <span className="ex-body">
+                <span className="ex-title">{EXAMPLES.reverted.title}</span>
+                <span className="ex-sub">
+                  {EXAMPLES.reverted.call} → ZeroAmount() · {shortHash(EXAMPLES.reverted.hash, 8, 4)}
+                </span>
+              </span>
+            </Link>
+            <Link to={`/inspect/${EXAMPLES.knownGood.hash}?recorded=1`} className="example">
+              <span className="ex-icon success">
+                <Icon name="check-circle" size={17} />
+              </span>
+              <span className="ex-body">
+                <span className="ex-title">{EXAMPLES.knownGood.title}</span>
+                <span className="ex-sub">
+                  replays as exact MATCH · {shortHash(EXAMPLES.knownGood.hash, 8, 4)}
+                </span>
+              </span>
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="grid-3" aria-label="Status and quick actions">
-        <div className="card">
+      <nav className="flow" aria-label="Investigation workflow">
+        {FLOW.map((step) => (
+          <Link key={step.n} to={step.to} className="flow-step">
+            <span className="row-between">
+              <span className="n">{step.n}</span>
+              <TierBadge tier={step.tier} />
+            </span>
+            <strong>
+              <Icon name={step.icon} size={16} />
+              {step.title}
+            </strong>
+            <p>{step.body}</p>
+          </Link>
+        ))}
+      </nav>
+
+      <div className="split">
+        <section className="card" aria-labelledby="records-title">
           <div className="card-head">
-            <div className="card-title">
-              <Icon name="pulse" /> ME Network
-            </div>
-            <Badge tone={health.error !== null ? "danger" : checks?.chainId === 400 && checks.hub != null ? "success" : "warning"}>
-              {health.error !== null ? "unreachable" : checks?.chainId === 400 ? "connected" : "degraded"}
-            </Badge>
+            <h2 id="records-title" className="card-title">
+              <Icon name="anchor" /> On-chain evidence
+            </h2>
+            <span className="card-sub">Read live from chain 400</span>
+          </div>
+          <RecordRow record={ONCHAIN_RECORDS.anchor} />
+          <RecordRow record={ONCHAIN_RECORDS.attest} />
+          <p className="xsmall muted mt-12">
+            A record proves a sender committed a hash at a block. It does not prove authorship, truth or security.
+          </p>
+        </section>
+
+        <section className="card" aria-labelledby="network-title">
+          <div className="card-head">
+            <h2 id="network-title" className="card-title">
+              <Icon name="globe" /> ME testnet
+            </h2>
+            {health.loading ? (
+              <span className="badge">checking…</span>
+            ) : health.error !== null ? (
+              <Pill tone="danger">Unreachable</Pill>
+            ) : checks?.chainId === 400 && checks.hub != null ? (
+              <Pill tone="success" icon="check-circle">
+                Connected
+              </Pill>
+            ) : (
+              <Pill tone="warning">Degraded</Pill>
+            )}
           </div>
           {health.loading ? (
             <Loading label="Checking ME endpoints…" />
           ) : health.error !== null ? (
             <ErrorBox message={health.error} onRetry={health.reload} />
           ) : (
-            <dl className="kv">
-              <dt>EVM chain ID</dt>
-              <dd className="mono">{health.data?.checks.chainId ?? "—"}</dd>
-              <dt>Hub</dt>
-              <dd className="small">
-                {health.data?.checks.hub != null ? `${health.data.checks.hub.network} · height ${health.data.checks.hub.latestBlockHeight}` : "unavailable"}
-              </dd>
-              <dt>TraceTx</dt>
-              <dd className="small">{health.data?.checks.traceTx?.reachable === true ? "reachable" : "unavailable"}</dd>
+            <dl className="kv compact">
+              <div>
+                <dt>EVM chain</dt>
+                <dd className="mono">{checks?.chainId ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>Latest block</dt>
+                <dd className="num">{checks?.hub != null ? fmtInt(checks.hub.latestBlockHeight) : "unavailable"}</dd>
+              </div>
+              <div>
+                <dt>TraceTx</dt>
+                <dd>{checks?.traceTx?.reachable === true ? <Badge tone="success">reachable</Badge> : <Badge tone="warning">unavailable</Badge>}</dd>
+              </div>
+              <div>
+                <dt>CapsuleRegistry</dt>
+                <dd>
+                  <Hash value={CONTRACTS.capsuleRegistry} prefix={8} suffix={4} label="CapsuleRegistry address" explorer="address" />
+                </dd>
+              </div>
+              <div>
+                <dt>ReleaseAttestor</dt>
+                <dd>
+                  <Hash value={CONTRACTS.releaseAttestor} prefix={8} suffix={4} label="ReleaseAttestor address" explorer="address" />
+                </dd>
+              </div>
             </dl>
           )}
-          <div className="mt-12">
-            <MeStatus />
-          </div>
-        </div>
+        </section>
+      </div>
 
-        <div className="card">
+      <div className="grid-2">
+        <section className="card card-flush" aria-labelledby="capsules-title">
           <div className="card-head">
-            <div className="card-title">
-              <Icon name="replay" /> Quick actions
-            </div>
-          </div>
-          <div className="stack-sm">
-            <button type="button" className="btn" onClick={() => navigate("/inspect")}>
-              <Icon name="search" size={14} /> Inspect by hash
-            </button>
-            <button type="button" className="btn" onClick={() => navigate("/replay")}>
-              <Icon name="replay" size={14} /> Fork replay
-            </button>
-            <button type="button" className="btn" onClick={() => navigate("/capsules")}>
-              <Icon name="box" size={14} /> ReplayCapsules
-            </button>
-            <button type="button" className="btn" onClick={() => navigate("/guard")}>
-              <Icon name="shield" size={14} /> ReleaseGuard
-            </button>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-head">
-            <div className="card-title">
-              <Icon name="info" /> Deployed contracts
-            </div>
-            <Badge tone="accent">chain 400</Badge>
-          </div>
-          {meta.loading ? (
-            <Loading label="Loading metadata…" />
-          ) : meta.error !== null ? (
-            <ErrorBox message={meta.error} onRetry={meta.reload} />
-          ) : (
-            <dl className="kv">
-              <dt>CapsuleRegistry</dt>
-              <dd>
-                <Hash value={meta.data?.contractAddresses.capsuleRegistry} prefix={8} suffix={6} label="CapsuleRegistry address" />
-              </dd>
-              <dt>ReleaseAttestor</dt>
-              <dd>
-                <Hash value={meta.data?.contractAddresses.releaseAttestor} prefix={8} suffix={6} label="ReleaseAttestor address" />
-              </dd>
-              <dt>VaultV2Fixed</dt>
-              <dd>
-                <Hash value={meta.data?.contractAddresses.vaultV2Fixed} prefix={8} suffix={6} label="VaultV2Fixed address" />
-              </dd>
-            </dl>
-          )}
-        </div>
-      </section>
-
-      <section className="grid-2" aria-label="Recent activity">
-        <div className="card">
-          <div className="card-head">
-            <div className="card-title">
-              <Icon name="box" /> Stored capsules
-            </div>
-            <span className="small muted">{capsules.data?.capsules.length ?? 0} file(s) under data/capsules</span>
+            <h2 id="capsules-title" className="card-title">
+              <Icon name="box" /> ReplayCapsules
+            </h2>
+            <Link to="/capsules" className="ext-link">
+              Open library <Icon name="arrow-right" size={13} />
+            </Link>
           </div>
           {capsules.loading ? (
-            <Loading />
+            <div className="card-body">
+              <Loading />
+            </div>
           ) : capsules.error !== null ? (
-            <ErrorBox message={capsules.error} onRetry={capsules.reload} />
-          ) : (capsules.data?.capsules.length ?? 0) === 0 ? (
-            <div className="empty">
-              <strong>No capsules stored yet</strong>
-              Open ReplayCapsules to create one from a transaction, or upload a *.rcap.json.gz to verify.
+            <div className="card-body">
+              <ErrorBox message={capsules.error} onRetry={capsules.reload} />
+            </div>
+          ) : capsuleList.length === 0 ? (
+            <div className="card-body">
+              <EmptyState title="No capsules yet" icon="box">
+                Create one from any transaction on the ReplayCapsules page.
+              </EmptyState>
             </div>
           ) : (
             <div className="table-wrap">
-              <table className="data">
+              <table className="data stackable">
                 <thead>
                   <tr>
                     <th>Title</th>
                     <th>Content hash</th>
-                    <th>Tx</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {capsules.data?.capsules.slice(-6).reverse().map((capsule) => (
-                    <tr key={capsule.contentHash}>
-                      <td className="wrap" data-label="Title">
-                        {capsule.title}
-                      </td>
-                      <td data-label="Content hash">
-                        <Hash value={capsule.contentHash} prefix={12} suffix={6} label="capsule content hash" />
-                      </td>
-                      <td data-label="Tx">
-                        <Hash value={capsule.txHash} prefix={8} suffix={6} label="tx hash" />
-                      </td>
-                    </tr>
-                  ))}
+                  {capsuleList
+                    .slice(-5)
+                    .reverse()
+                    .map((capsule) => (
+                      <tr key={capsule.contentHash}>
+                        <td className="wrap" data-label="Title">
+                          {capsule.title}
+                        </td>
+                        <td data-label="Content hash">
+                          <Hash value={capsule.contentHash} prefix={14} suffix={4} label="capsule content hash" />
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </div>
           )}
-        </div>
+        </section>
 
-        <div className="card">
+        <section className="card card-flush" aria-labelledby="runs-title">
           <div className="card-head">
-            <div className="card-title">
+            <h2 id="runs-title" className="card-title">
               <Icon name="shield" /> ReleaseGuard runs
-            </div>
-            <span className="small muted">{runs.data?.runs.length ?? 0} stored</span>
+            </h2>
+            <Link to="/guard" className="ext-link">
+              Run ReleaseGuard <Icon name="arrow-right" size={13} />
+            </Link>
           </div>
           {runs.loading ? (
-            <Loading />
+            <div className="card-body">
+              <Loading />
+            </div>
           ) : runs.error !== null ? (
-            <ErrorBox message={runs.error} onRetry={runs.reload} />
-          ) : (runs.data?.runs.length ?? 0) === 0 ? (
-            <div className="empty">
-              <strong>No ReleaseGuard runs yet</strong>
-              Compare VaultV1 with VaultV2Broken or VaultV2Fixed on the ReleaseGuard page.
+            <div className="card-body">
+              <ErrorBox message={runs.error} onRetry={runs.reload} />
+            </div>
+          ) : runList.length === 0 ? (
+            <div className="card-body">
+              <EmptyState title="No runs yet" icon="shield">
+                Compare a baseline and a candidate build on the ReleaseGuard page.
+              </EmptyState>
             </div>
           ) : (
             <div className="table-wrap">
-              <table className="data">
+              <table className="data stackable">
                 <thead>
                   <tr>
                     <th>Verdict</th>
                     <th>Candidate</th>
-                    <th>Report hash</th>
+                    <th>Generated</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {runs.data?.runs.slice(-6).reverse().map((run) => (
-                    <tr key={run.id}>
-                      <td data-label="Verdict">
-                        <Badge tone={run.verdict === "PASS" ? "success" : run.verdict === "FAIL" ? "danger" : "warning"}>{run.verdict}</Badge>
-                      </td>
-                      <td data-label="Candidate">{run.candidateName}</td>
-                      <td data-label="Report hash">
-                        <Hash value={`sha256:${run.id}`} prefix={12} suffix={6} label="report hash" />
-                      </td>
-                    </tr>
-                  ))}
+                  {runList
+                    .slice()
+                    .sort((a, b) => (b.generatedAt ?? "").localeCompare(a.generatedAt ?? ""))
+                    .slice(0, 5)
+                    .map((run) => (
+                      <tr key={run.id}>
+                        <td data-label="Verdict">
+                          <Badge tone={run.verdict === "PASS" ? "success" : run.verdict === "FAIL" ? "danger" : "warning"}>{run.verdict}</Badge>
+                        </td>
+                        <td data-label="Candidate" className="mono small">
+                          {run.candidateName}
+                        </td>
+                        <td data-label="Generated" className="small muted">
+                          {formatTimestamp(run.generatedAt)}
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </div>
           )}
-        </div>
-      </section>
-
-      <section className="card" aria-label="Honest notes">
-        <div className="row-between">
-          <div className="card-title">
-            <Icon name="info" /> What is live and what is demonstrated
-          </div>
-          <RecordedBadge recorded={false} />
-        </div>
-        <ul className="text-2 small stack-sm mt-8" style={{ margin: 0, paddingLeft: 18 }}>
-          <li>Inspection and replay use live read-only ME endpoints; when the network rate-limits, recorded fixtures are labelled RECORDED.</li>
-          <li>Offline capsule replay runs on a local non-forked Anvil (Task 06 verdict: PROVEN for the tested targets).</li>
-          <li>ReleaseGuard differential replay is tier D: deterministic seeded local state, candidate code installed with anvil_setCode.</li>
-          <li>Anchor and attestation actions only prepare calldata; the transaction is sent from your own wallet.</li>
-        </ul>
-      </section>
+        </section>
+      </div>
     </AppShell>
   );
 }

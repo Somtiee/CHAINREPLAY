@@ -27,10 +27,11 @@ export function navigate(to: string): void {
   if (next === `${window.location.pathname}${window.location.search}`) return;
   window.history.pushState({}, "", next);
   window.dispatchEvent(new PopStateEvent("popstate"));
-  window.scrollTo({ top: 0 });
+  if (target.hash === "") window.scrollTo({ top: 0 });
+  else document.getElementById(target.hash.slice(1))?.scrollIntoView();
 }
 
-export function parseRoute(path: string): { name: "landing" | "dashboard" | "inspect" | "replay" | "capsules" | "guard" | "network" | "not-found"; param?: string } {
+export function parseRoute(path: string): { name: "landing" | "dashboard" | "inspect" | "replay" | "capsules" | "guard" | "network" | "developers" | "not-found"; param?: string } {
   if (path === "/" || path === "") return { name: "landing" };
   if (path === "/app" || path === "/app/") return { name: "dashboard" };
   if (path === "/inspect") return { name: "inspect" };
@@ -42,6 +43,7 @@ export function parseRoute(path: string): { name: "landing" | "dashboard" | "ins
   if (path === "/capsules") return { name: "capsules" };
   if (path === "/guard") return { name: "guard" };
   if (path === "/network") return { name: "network" };
+  if (path === "/developers") return { name: "developers" };
   return { name: "not-found" };
 }
 

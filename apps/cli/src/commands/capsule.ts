@@ -69,7 +69,7 @@ export const CAPSULE_USAGE = `Usage: chainreplay capsule <create|verify|replay> 
 
   capsule replay <file> [--signing-key <pem>] [--json] [--timeout-ms <n>]
       Verify a capsule, then replay it offline on a non-forked local Anvil
-      seeded from the capsule prestate (Task 06 PROVEN). No network.
+      seeded from the capsule prestate. No network.
       Exit 0 MATCH/DIVERGENT, 1 NOT_COMPARABLE or invalid capsule.
 
   -h, --help   Show this help`;

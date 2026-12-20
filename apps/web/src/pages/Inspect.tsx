@@ -1,90 +1,343 @@
-/** Transaction inspection screen: tier A overview, decoded data, tier B/C call tree, logs. */
+/** Transaction inspection: failure-first overview (tier A), decoded data, call tree (tier B/C), receipt logs. */
 
-import { useState, type FormEvent, type ReactNode } from "react";
-import {
-  api,
-  normalizeHashInput,
-  type CallFrame,
-  type DecodedLog,
-  type DecodedRevert,
-  type InspectResponse,
-  type TierAInspection,
-  type TraceResponse
-} from "../api.js";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { api, normalizeHashInput, type CallFrame, type DecodedLog, type DecodedRevert, type InspectResponse, type TierAInspection, type TraceResponse } from "../api.js";
+import { ERROR_EXPLANATIONS, EXAMPLES } from "../facts.js";
 import { useAsync } from "../hooks.js";
-import { navigate } from "../router.js";
-import { AppShell } from "../shell.js";
+import { Link, navigate } from "../router.js";
+import { AppShell, PageHeader } from "../shell.js";
 import {
   Badge,
+  Bar,
   CodeBlock,
   EmptyState,
   ErrorBox,
+  ExplorerLink,
   Hash,
   Icon,
-  jsonPretty,
   Loading,
+  Metric,
+  Pill,
   RecordedBadge,
-  StatusBadge,
+  TabPanel,
+  Tabs,
   TierBadge,
+  fmtInt,
   formatTimestamp,
+  formatUnix,
   formatValue,
+  jsonPretty,
+  toNumber,
   weiToMec
 } from "../ui.js";
-import { Tabs } from "../ui.js";
 
-function RevertView({ revert, approximate }: { revert: DecodedRevert; approximate: boolean }): ReactNode {
-  let label: ReactNode;
+// ----------------------------------------------------------- failure summary
+
+function revertHeadline(revert: DecodedRevert): { error: string; detail: string | null } {
   switch (revert.kind) {
-    case "error-string":
-      label = <>Error({JSON.stringify(revert.message)})</>;
-      break;
-    case "panic":
-      label = <>Panic({revert.code}) — {revert.description}</>;
-      break;
     case "custom":
-      label = (
-        <>
-          <span className="mono">{revert.signature}</span> (custom error {revert.selector})
-          {revert.args.length > 0 && <span className="muted"> · {revert.args.map((arg) => `${arg.name || "_"}: ${formatValue(arg.value)}`).join(", ")}</span>}
-        </>
-      );
-      break;
+      return {
+        error: revert.signature,
+        detail: revert.args.length > 0 ? revert.args.map((arg) => `${arg.name || "_"} = ${formatValue(arg.value)}`).join(", ") : null
+      };
+    case "error-string":
+      return { error: `Error("${revert.message}")`, detail: null };
+    case "panic":
+      return { error: `Panic(0x${revert.code.toString(16).padStart(2, "0")})`, detail: revert.description };
     case "unknown":
-      label = <>Unknown revert data <span className="mono">{revert.data}</span> — {revert.reason}</>;
-      break;
+      return { error: revert.selector === null ? "Unrecognised revert data" : `Unknown error ${revert.selector}`, detail: revert.reason };
     case "none":
-      label = <>{revert.reason}</>;
-      break;
+      return { error: "No revert data", detail: revert.reason };
   }
-  return (
-    <div className="notice">
-      <div className="row">
-        <Badge tone="danger">REVERT</Badge>
-        <span className="text-2">{label}</span>
+}
+
+function FailureBanner({ inspection }: { inspection: TierAInspection }): ReactNode {
+  const decoded = inspection.decoded;
+  const revert = decoded?.revert ?? null;
+  if (revert === null) {
+    return (
+      <div className="fail-banner" role="region" aria-label="Failure reason">
+        <span className="fb-icon">
+          <Icon name="alert" size={18} strokeWidth={2.2} />
+        </span>
+        <span className="fb-title">The transaction reverted</span>
+        <span className="fb-explain">
+          {decoded === null
+            ? "No ABI is registered for the target contract, so the revert data could not be decoded. The raw receipt is in the Logs tab."
+            : "The node returned no revert data for this transaction, so the reason could not be recovered."}
+        </span>
       </div>
-      {approximate && <div className="small muted mt-8">Recovered with an eth_call at the parent block — approximate, not a replay.</div>}
+    );
+  }
+  const head = revertHeadline(revert);
+  const explanation = revert.kind === "custom" ? ERROR_EXPLANATIONS[revert.signature] : undefined;
+  return (
+    <div className="fail-banner" role="region" aria-label="Failure reason">
+      <span className="fb-icon">
+        <Icon name="alert" size={18} strokeWidth={2.2} />
+      </span>
+      <span className="fb-title">
+        {revert.kind === "custom" ? "Reverted with a custom error" : revert.kind === "panic" ? "Reverted with a panic" : revert.kind === "error-string" ? "Reverted with a message" : "The transaction reverted"}
+      </span>
+      <span className="fb-error">
+        {head.error}
+        {head.detail !== null && revert.kind === "custom" && <span className="text-2"> · {head.detail}</span>}
+      </span>
+      {explanation !== undefined ? (
+        <>
+          <span className="fb-explain">{explanation.summary}</span>
+          <span className="fb-explain">
+            <strong>How to fix:</strong> {explanation.fix}
+          </span>
+          <span className="fb-source mono">{explanation.source}</span>
+        </>
+      ) : head.detail !== null && revert.kind !== "custom" ? (
+        <span className="fb-explain">{head.detail}</span>
+      ) : null}
+      {decoded?.revertApproximate === true && (
+        <span className="fb-source">Recovered by re-running the call against the parent block state (eth_call). This is an approximation, not a replay.</span>
+      )}
     </div>
   );
 }
 
-function EventList({ events }: { events: DecodedLog[] }): ReactNode {
-  if (events.length === 0) return <EmptyState title="No events">This transaction emitted no logs.</EmptyState>;
+function SuccessBanner({ inspection }: { inspection: TierAInspection }): ReactNode {
+  const calldata = inspection.decoded?.calldata;
+  const events = inspection.decoded?.events.length ?? inspection.receipt?.logs.length ?? 0;
+  return (
+    <div className="ok-banner" role="region" aria-label="Execution result">
+      <span className="fb-icon">
+        <Icon name="check" size={18} strokeWidth={2.4} />
+      </span>
+      <span className="fb-title">Executed successfully</span>
+      <span className="fb-explain">
+        {calldata?.kind === "function" ? (
+          <>
+            <span className="mono">{calldata.name}</span> completed and emitted {events} event{events === 1 ? "" : "s"}.
+          </>
+        ) : (
+          <>The call completed and emitted {events} log{events === 1 ? "" : "s"}.</>
+        )}
+      </span>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------- overview
+
+function Overview({ inspection, onReplay, onCapsule }: { inspection: TierAInspection; onReplay: () => void; onCapsule: () => void }): ReactNode {
+  const tx = inspection.tx;
+  const receipt = inspection.receipt;
+  const decoded = inspection.decoded;
+  const gasUsed = toNumber(receipt?.gasUsed ?? null);
+  const gasLimit = toNumber(tx.gas);
+  const reverted = receipt?.status === "reverted";
+  const fn = decoded?.calldata.kind === "function" ? decoded.calldata : null;
+
+  return (
+    <div className="stack">
+      <section className="tx-hero" aria-labelledby="tx-title">
+        <div className="tx-hero-top">
+          <div className="tx-title">
+            {receipt === null ? (
+              <Pill tone="warning" icon="alert">
+                Receipt unavailable
+              </Pill>
+            ) : reverted ? (
+              <Pill tone="danger" icon="x-circle">
+                Reverted
+              </Pill>
+            ) : (
+              <Pill tone="success" icon="check-circle">
+                Success
+              </Pill>
+            )}
+            <h2 id="tx-title" className="sr-only">
+              Transaction {tx.hash}
+            </h2>
+            <Hash value={tx.hash} prefix={12} suffix={8} label="transaction hash" explorer="tx" />
+          </div>
+          <div className="row">
+            <TierBadge tier="A" />
+            <RecordedBadge recorded={inspection.evidence.recorded} />
+            {inspection.status === "partial" && <Badge tone="warning">partial record</Badge>}
+          </div>
+        </div>
+
+        {receipt !== null && (reverted ? <FailureBanner inspection={inspection} /> : <SuccessBanner inspection={inspection} />)}
+
+        {inspection.legacyReceiptBug !== null && (
+          <div className="notice">
+            <div className="row">
+              <Badge tone="warning">{inspection.legacyReceiptBug.flag}</Badge>
+              <span className="small">{inspection.legacyReceiptBug.rpcMessage}</span>
+            </div>
+            <p className="small mt-8">{inspection.legacyReceiptBug.explanation}</p>
+          </div>
+        )}
+
+        <div className="metrics">
+          <Metric k="Function" v={<span className="mono" style={{ fontSize: "0.9rem" }}>{fn !== null ? `${fn.name}(${fn.args.map((a) => formatValue(a.value)).join(", ")})` : decoded?.calldata.kind === "empty" ? "transfer" : (tx.input.slice(0, 10) || "—")}</span>} s={fn !== null ? fn.signature : decoded === null ? "ABI not registered" : "selector not in ABI"} />
+          <Metric
+            k="Gas used / limit"
+            v={
+              <>
+                {fmtInt(receipt?.gasUsed ?? null)} <span className="muted small">/ {fmtInt(tx.gas)}</span>
+              </>
+            }
+            s={gasUsed !== null && gasLimit !== null ? <Bar value={gasUsed} max={gasLimit} tone={reverted ? "danger" : "success"} /> : undefined}
+          />
+          <Metric k="Value" v={weiToMec(tx.value)} s={`nonce ${tx.nonce}`} />
+          <Metric
+            k="Block"
+            v={tx.blockNumber === null ? "pending" : `#${fmtInt(tx.blockNumber)}`}
+            s={inspection.block !== null ? formatUnix(inspection.block.timestamp) : undefined}
+          />
+        </div>
+
+        <div className="row">
+          <button type="button" className="btn btn-primary" onClick={onReplay}>
+            <Icon name="replay" size={15} /> Replay on local fork
+          </button>
+          <button type="button" className="btn" onClick={onCapsule}>
+            <Icon name="box" size={15} /> Create capsule
+          </button>
+          <ExplorerLink kind="tx" id={tx.hash}>
+            View on ME explorer
+          </ExplorerLink>
+        </div>
+      </section>
+
+      <div className="grid-2">
+        <section className="card" aria-labelledby="details-title">
+          <div className="card-head">
+            <h3 id="details-title" className="card-title">
+              <Icon name="file" /> Transaction details
+            </h3>
+          </div>
+          <dl className="kv">
+            <div>
+              <dt>From</dt>
+              <dd>
+                <Hash value={tx.from} prefix={10} suffix={6} label="sender address" explorer="address" />
+              </dd>
+            </div>
+            <div>
+              <dt>To</dt>
+              <dd>{tx.to === null ? <Badge tone="accent">contract creation</Badge> : <Hash value={tx.to} prefix={10} suffix={6} label="target address" explorer="address" />}</dd>
+            </div>
+            <div>
+              <dt>Block</dt>
+              <dd>
+                {tx.blockNumber === null ? (
+                  "pending"
+                ) : (
+                  <>
+                    <ExplorerLink kind="block" id={toNumber(tx.blockNumber) ?? tx.blockNumber}>
+                      #{fmtInt(tx.blockNumber)}
+                    </ExplorerLink>
+                    <span className="muted small">index {tx.transactionIndex ?? "—"}</span>
+                  </>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>Block hash</dt>
+              <dd>
+                <Hash value={tx.blockHash} prefix={10} suffix={6} label="block hash" />
+              </dd>
+            </div>
+            <div>
+              <dt>Type</dt>
+              <dd className="mono small">{tx.type ?? "unknown"}</dd>
+            </div>
+            <div>
+              <dt>Gas price</dt>
+              <dd className="num">{receipt?.effectiveGasPrice !== undefined ? `${fmtInt(receipt.effectiveGasPrice)} wei` : tx.gasPrice != null ? `${fmtInt(tx.gasPrice)} wei` : "—"}</dd>
+            </div>
+            {inspection.cosmos !== null && (
+              <div>
+                <dt>Cosmos tx</dt>
+                <dd>
+                  {inspection.cosmos.status === "found" && inspection.cosmos.cosmosTxHash !== undefined ? (
+                    <>
+                      <Hash value={inspection.cosmos.cosmosTxHash} prefix={10} suffix={6} label="Cosmos tx hash" />
+                      <span className="muted small">height {fmtInt(inspection.cosmos.height ?? null)}</span>
+                    </>
+                  ) : (
+                    <span className="muted">{inspection.cosmos.status}</span>
+                  )}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </section>
+
+        <section className="card" aria-labelledby="events-title">
+          <div className="card-head">
+            <h3 id="events-title" className="card-title">
+              <Icon name="pulse" /> Events
+            </h3>
+            <span className="card-sub">{decoded?.events.length ?? receipt?.logs.length ?? 0} emitted</span>
+          </div>
+          {decoded !== null ? (
+            <EventList events={decoded.events} reverted={reverted} />
+          ) : (receipt?.logs.length ?? 0) === 0 ? (
+            <EmptyState title={reverted ? "No events: a reverted call emits none" : "No events"} icon="pulse" />
+          ) : (
+            <p className="small text-2">{receipt?.logs.length} raw log(s). No ABI is registered for this contract; see the Logs tab.</p>
+          )}
+        </section>
+      </div>
+
+      <details className="card">
+        <summary className="card-title" style={{ cursor: "pointer" }}>
+          <Icon name="fingerprint" /> Evidence sources
+        </summary>
+        <div className="stack-sm mt-12">
+          {inspection.evidence.sources.map((source, index) => (
+            <div key={index} className="small text-2 break">
+              <span className="mono">{source.component}</span> · {source.recorded ? `recorded ${source.recordedAt ?? ""}` : "live"} ·{" "}
+              {source.endpoints.map((e) => `${e.transport}://${e.host}`).join(", ")}
+            </div>
+          ))}
+          <span className="small muted">Inspected {formatTimestamp(inspection.evidence.inspectedAt)}</span>
+          {inspection.issues.map((issue, index) => (
+            <div key={index} className="notice small">
+              <span className="mono">{issue.code}</span> · {issue.message}
+            </div>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+function EventList({ events, reverted }: { events: DecodedLog[]; reverted: boolean }): ReactNode {
+  if (events.length === 0) return <EmptyState title={reverted ? "No events: a reverted call emits none" : "No events emitted"} icon="pulse" />;
   return (
     <div className="stack-sm">
       {events.map((event, index) => (
         <div key={index} className="case-row">
           {event.kind === "event" ? (
             <>
-              <div className="row">
-                <Badge tone="accent">EVENT</Badge>
-                <span className="mono text-2">{event.signature}</span>
-                {event.logIndex !== null && <span className="small muted">log #{event.logIndex}</span>}
+              <div className="row-between">
+                <span className="mono small" style={{ fontWeight: 600 }}>
+                  {event.eventName}
+                </span>
+                {event.logIndex !== null && <span className="xsmall muted">log {event.logIndex}</span>}
               </div>
-              <div className="small text-2">from <Hash value={event.address} prefix={10} suffix={6} label="event address" /></div>
               {event.args.length > 0 && (
-                <div className="small mono">
-                  {event.args.map((arg) => `${arg.name || "_"}: ${arg.type} = ${formatValue(arg.value)}`).join("  ·  ")}
-                </div>
+                <dl className="kv compact">
+                  {event.args.map((arg, i) => (
+                    <div key={i}>
+                      <dt className="mono">
+                        {arg.name || `arg${i}`} <span className="faint">{arg.type}</span>
+                      </dt>
+                      <dd className="mono small">{arg.type === "address" ? <Hash value={String(arg.value)} prefix={8} suffix={4} label={arg.name} explorer="address" /> : formatValue(arg.value)}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
             </>
           ) : (
@@ -93,7 +346,7 @@ function EventList({ events }: { events: DecodedLog[] }): ReactNode {
                 <Badge>UNKNOWN LOG</Badge>
                 <span className="small muted">{event.reason}</span>
               </div>
-              <div className="small text-2 mono">topic0 {event.topic0 ?? "n/a"} · {event.address}</div>
+              <div className="xsmall text-2 mono break">topic0 {event.topic0 ?? "n/a"}</div>
             </>
           )}
         </div>
@@ -101,6 +354,83 @@ function EventList({ events }: { events: DecodedLog[] }): ReactNode {
     </div>
   );
 }
+
+// ----------------------------------------------------------- decoded tab
+
+function DecodedTab({ inspection }: { inspection: TierAInspection }): ReactNode {
+  const decoded = inspection.decoded;
+  if (decoded === null) {
+    return (
+      <EmptyState title="Not decoded" icon="code">
+        No ABI is registered for this transaction's target contract, so calldata, events and revert data were not decoded. CHAINREPLAY decodes only
+        against a known ABI for that exact address and never guesses.
+      </EmptyState>
+    );
+  }
+  return (
+    <div className="stack">
+      <section className="card">
+        <div className="card-head">
+          <h3 className="card-title">
+            <Icon name="code" /> Calldata
+          </h3>
+          {!decoded.abiRegisteredForAddress && <Badge tone="warning">ABI not registered for this address</Badge>}
+        </div>
+        {decoded.calldata.kind === "function" ? (
+          <div className="stack-sm">
+            <div className="row">
+              <span className="mono" style={{ fontWeight: 600 }}>
+                {decoded.calldata.signature}
+              </span>
+              <Badge>selector {decoded.calldata.selector}</Badge>
+            </div>
+            {decoded.calldata.args.length > 0 && (
+              <dl className="kv">
+                {decoded.calldata.args.map((arg, index) => (
+                  <div key={index}>
+                    <dt className="mono">
+                      {arg.name || `arg${index}`} <span className="faint">{arg.type}</span>
+                    </dt>
+                    <dd className="mono">{formatValue(arg.value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        ) : decoded.calldata.kind === "empty" ? (
+          <EmptyState title="No calldata">This is a plain value transfer.</EmptyState>
+        ) : (
+          <EmptyState title={`Unknown selector ${decoded.calldata.selector ?? "n/a"}`}>{decoded.calldata.reason}</EmptyState>
+        )}
+      </section>
+      <section className="card">
+        <div className="card-head">
+          <h3 className="card-title">
+            <Icon name="alert" /> Revert data
+          </h3>
+          {decoded.revertSource !== null && <span className="card-sub">source: {decoded.revertSource}</span>}
+        </div>
+        {decoded.revert !== null ? (
+          <CodeBlock title="decoded revert" code={jsonPretty(decoded.revert)} wrap />
+        ) : inspection.receipt?.status === "reverted" ? (
+          <EmptyState title="Revert reason not recovered">The receipt is reverted but no revert data was returned.</EmptyState>
+        ) : (
+          <EmptyState title="Did not revert">The receipt status is success.</EmptyState>
+        )}
+      </section>
+      <section className="card">
+        <div className="card-head">
+          <h3 className="card-title">
+            <Icon name="pulse" /> Events
+          </h3>
+        </div>
+        <EventList events={decoded.events} reverted={inspection.receipt?.status === "reverted"} />
+      </section>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------- call tree
 
 function FrameView({ frame, depth }: { frame: CallFrame; depth: number }): ReactNode {
   const calls = Array.isArray(frame.calls) ? frame.calls : [];
@@ -110,15 +440,17 @@ function FrameView({ frame, depth }: { frame: CallFrame; depth: number }): React
       <div className={`tree-line${isError ? " error" : ""}`}>
         <span className="tree-op">{frame.type ?? "CALL"}</span>
         {frame.to !== undefined && <span>{frame.to}</span>}
-        {frame.value !== undefined && frame.value !== "0" && <span className="tree-meta">value {frame.value}</span>}
-        {frame.gasUsed !== undefined && <span className="tree-meta">gasUsed {frame.gasUsed}</span>}
+        {frame.value !== undefined && frame.value !== "0" && frame.value !== "0x0" && <span className="tree-meta">value {fmtInt(frame.value)}</span>}
+        {frame.gasUsed !== undefined && <span className="tree-meta">gas {fmtInt(frame.gasUsed)}</span>}
         {frame.error !== undefined && <Badge tone="danger">{frame.error}</Badge>}
         {frame.revertReason !== undefined && <span className="tree-meta">{frame.revertReason}</span>}
       </div>
       {(frame.input !== undefined && frame.input !== "0x") || (frame.output !== undefined && frame.output !== "0x") ? (
         <details style={{ margin: "2px 0 6px 12px" }}>
-          <summary className="small muted" style={{ cursor: "pointer" }}>details</summary>
-          <div className="stack-sm mt-8" style={{ marginLeft: 12 }}>
+          <summary className="small muted" style={{ cursor: "pointer" }}>
+            input / output
+          </summary>
+          <div className="stack-sm mt-8">
             {frame.input !== undefined && frame.input !== "0x" && <CodeBlock title="input" code={frame.input} wrap />}
             {frame.output !== undefined && frame.output !== "0x" && <CodeBlock title="output" code={frame.output} wrap />}
           </div>
@@ -135,133 +467,65 @@ function isCallFrame(value: unknown): value is CallFrame {
   return value !== null && typeof value === "object" && typeof (value as { type?: unknown }).type === "string" && typeof (value as { from?: unknown }).from === "string";
 }
 
-function TracePanel({ trace }: { trace: TraceResponse }): ReactNode {
-  const frame = trace.frame;
+function TraceTab({ hash }: { hash: string }): ReactNode {
+  const [enabled, setEnabled] = useState(false);
+  const trace = useAsync<TraceResponse | null>(async () => (enabled ? api.trace(hash) : null), [hash, enabled]);
   return (
-    <div className="stack">
-      <div className="row-between">
-        <div className="row">
-          <TierBadge tier={trace.tier} label={trace.tier === "B" ? "Tier B · node TraceTx" : "Tier C · local fork trace"} />
-          <RecordedBadge recorded={trace.recorded} />
-          {trace.fallback && <Badge tone="warning">fallback</Badge>}
-        </div>
-        <span className="small muted">collected {formatTimestamp(trace.collectedAt)}</span>
+    <section className="card">
+      <div className="card-head">
+        <h3 className="card-title">
+          <Icon name="layers" /> Call tree
+        </h3>
+        <button type="button" className="btn btn-sm btn-primary" onClick={() => (enabled ? trace.reload() : setEnabled(true))} disabled={trace.loading && enabled}>
+          {enabled ? "Reload" : "Fetch call tree"}
+        </button>
       </div>
-      <div className="small text-2 break">source: {trace.source}</div>
-      {trace.fallbackReason !== null && (
-        <div className="notice small">
-          TraceTx was unavailable, so this call tree comes from the local Anvil fork fallback: {trace.fallbackReason}
-        </div>
-      )}
-      {trace.traceGas !== null && <div className="small muted">trace gas: {trace.traceGas}</div>}
-      {isCallFrame(frame) ? (
-        <div className="tree">
-          <FrameView frame={frame} depth={0} />
-        </div>
-      ) : (
-        <CodeBlock title="trace frame" code={jsonPretty(frame)} wrap maxHeight={360} />
-      )}
-    </div>
-  );
-}
-
-function InspectionView({ inspection, onReplay, onCapsule }: { inspection: TierAInspection; onReplay: () => void; onCapsule: () => void }): ReactNode {
-  const tx = inspection.tx;
-  const receipt = inspection.receipt;
-  return (
-    <div className="stack">
-      <div className="card card-elevated">
-        <div className="card-head">
-          <div className="card-title">
-            <TierBadge tier="A" />
-            <RecordedBadge recorded={inspection.evidence.recorded} />
-            {receipt?.status === "success" ? <StatusBadge status="success" /> : receipt?.status === "reverted" ? <StatusBadge status="reverted" /> : <Badge tone="warning">receipt unavailable</Badge>}
-            <Badge>{inspection.status}</Badge>
-          </div>
+      {!enabled ? (
+        <EmptyState title="Fetch the call tree" icon="layers">
+          CHAINREPLAY asks the node for a callTracer trace through Ethermint TraceTx (tier B). If TraceTx is unreachable it replays the transaction on
+          a local fork instead and labels the result tier C.
+        </EmptyState>
+      ) : trace.loading ? (
+        <Loading label="Fetching call tree…" />
+      ) : trace.error !== null ? (
+        <ErrorBox title="Trace unavailable" message={trace.error} onRetry={trace.reload} />
+      ) : trace.data !== null ? (
+        <div className="stack">
           <div className="row">
-            <button type="button" className="btn btn-sm btn-primary" onClick={onReplay}>
-              <Icon name="replay" size={14} /> Replay on fork
-            </button>
-            <button type="button" className="btn btn-sm" onClick={onCapsule}>
-              <Icon name="box" size={14} /> Create capsule
-            </button>
+            <TierBadge tier={trace.data.tier} label={trace.data.tier === "B" ? "Tier B · node TraceTx" : "Tier C · local fork trace"} />
+            <RecordedBadge recorded={trace.data.recorded} />
+            {trace.data.traceGas !== null && <span className="small muted">trace gas {fmtInt(trace.data.traceGas)}</span>}
           </div>
-        </div>
-        <dl className="kv">
-          <dt>Transaction</dt>
-          <dd><Hash value={tx.hash} prefix={14} suffix={8} label="transaction hash" /></dd>
-          <dt>From</dt>
-          <dd><Hash value={tx.from} prefix={10} suffix={6} label="from address" /></dd>
-          <dt>To</dt>
-          <dd>{tx.to === null ? <Badge tone="accent">contract creation</Badge> : <Hash value={tx.to} prefix={10} suffix={6} label="to address" />}</dd>
-          <dt>Value</dt>
-          <dd>{weiToMec(tx.value)} <span className="small muted">({tx.value} wei)</span></dd>
-          <dt>Nonce · gas limit · type</dt>
-          <dd>{tx.nonce} · {tx.gas} · {tx.type ?? "unknown"}</dd>
-          <dt>Status · gasUsed</dt>
-          <dd>
-            {receipt === null ? <span className="muted">unavailable</span> : <>{receipt.status === "success" ? <StatusBadge status="success" /> : <StatusBadge status="reverted" />} <span className="mono">{receipt.gasUsed}</span></>}
-          </dd>
-          <dt>Block</dt>
-          <dd>{tx.blockNumber === null ? "pending" : <>#{tx.blockNumber} · index {tx.transactionIndex ?? "—"}</>} {tx.blockHash !== null && <Hash value={tx.blockHash} prefix={10} suffix={6} label="block hash" />}</dd>
-          {inspection.block !== null && (
-            <>
-              <dt>Block time · miner</dt>
-              <dd>{inspection.block.timestamp} <span className="muted">(unix)</span> · <Hash value={inspection.block.miner} prefix={10} suffix={6} label="miner" /></dd>
-            </>
-          )}
-          {inspection.cosmos !== null && (
-            <>
-              <dt>Cosmos wrapper</dt>
-              <dd>
-                {inspection.cosmos.status === "found" ? (
-                  <>hash {inspection.cosmos.cosmosTxHash !== undefined && <Hash value={inspection.cosmos.cosmosTxHash} prefix={12} suffix={8} label="cosmos tx hash" />} · height {inspection.cosmos.height}</>
-                ) : (
-                  <span className="muted">{inspection.cosmos.status}</span>
-                )}
-              </dd>
-            </>
-          )}
-        </dl>
-        {inspection.legacyReceiptBug !== null && (
-          <div className="notice mt-12">
-            <div className="row">
-              <Badge tone="warning">{inspection.legacyReceiptBug.flag}</Badge>
-              <span className="small text-2">{inspection.legacyReceiptBug.rpcMessage}</span>
+          {trace.data.fallbackReason !== null && <div className="notice small">TraceTx was unavailable, so this tree comes from a local fork replay: {trace.data.fallbackReason}</div>}
+          {isCallFrame(trace.data.frame) ? (
+            <div className="tree" tabIndex={0} aria-label="Call tree">
+              <FrameView frame={trace.data.frame} depth={0} />
             </div>
-            <p className="small text-2 mt-8">{inspection.legacyReceiptBug.explanation}</p>
-          </div>
-        )}
-        <div className="divider mt-16" />
-        <div className="stack-sm mt-12">
-          <span className="small muted">Evidence sources (tier A historical record):</span>
-          {inspection.evidence.sources.map((source, index) => (
-            <div key={index} className="small text-2 break">
-              <span className="mono">{source.component}</span> · {source.recorded ? `RECORDED ${source.recordedAt ?? ""}` : "LIVE"} · {source.endpoints.map((e) => `${e.transport}://${e.host} (${e.fingerprint})`).join(", ")}
-            </div>
-          ))}
-          <span className="small muted">inspected {formatTimestamp(inspection.evidence.inspectedAt)}</span>
+          ) : (
+            <CodeBlock title="trace frame" code={jsonPretty(trace.data.frame)} wrap maxHeight={360} />
+          )}
+          <span className="xsmall muted">
+            Source {trace.data.source} · collected {formatTimestamp(trace.data.collectedAt)}
+          </span>
         </div>
-        {inspection.issues.length > 0 && (
-          <div className="stack-sm mt-12">
-            {inspection.issues.map((issue, index) => (
-              <div key={index} className={`notice small${issue.severity === "warning" ? "" : ""}`}>
-                <span className="mono">{issue.code}</span> · {issue.message}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      ) : null}
+    </section>
   );
 }
 
-export function InspectPage({ param }: { param?: string }): ReactNode {
+// ----------------------------------------------------------- page
+
+export function InspectPage({ param, recordedParam = false }: { param?: string; recordedParam?: boolean }): ReactNode {
   const [input, setInput] = useState(param ?? "");
-  const [recorded, setRecorded] = useState(false);
-  const [traceEnabled, setTraceEnabled] = useState(false);
+  const [recorded, setRecorded] = useState(recordedParam);
   const [tab, setTab] = useState("overview");
   const hash = param !== undefined ? normalizeHashInput(param) : null;
+
+  useEffect(() => {
+    setInput(param ?? "");
+    setRecorded(recordedParam);
+    setTab("overview");
+  }, [param, recordedParam]);
 
   const inspection = useAsync<InspectResponse | null>(async () => {
     if (hash === null) return null;
@@ -270,35 +534,24 @@ export function InspectPage({ param }: { param?: string }): ReactNode {
     return result;
   }, [hash, recorded]);
 
-  const trace = useAsync<TraceResponse | null>(async () => {
-    if (hash === null || !traceEnabled) return null;
-    return api.trace(hash);
-  }, [hash, traceEnabled]);
-
   const submit = (event: FormEvent): void => {
     event.preventDefault();
     const normalized = normalizeHashInput(input);
-    if (normalized !== null) navigate(`/inspect/${normalized}`);
+    if (normalized !== null) navigate(`/inspect/${normalized}${recorded ? "?recorded=1" : ""}`);
   };
 
-  const inspectionData = inspection.data?.ok === true ? inspection.data.inspection : null;
-  const decoded = inspectionData?.decoded ?? null;
-  const activeTab = hash === null ? "overview" : tab;
+  const data = inspection.data?.ok === true ? inspection.data.inspection : null;
+  const logCount = data?.receipt?.logs.length ?? 0;
 
   return (
-    <AppShell path={hash === null ? "/inspect" : `/inspect/${hash}`} title="Inspect">
-      <div className="page-header">
-        <div>
-          <h1>Inspect</h1>
-          <p className="lede">
-            Tier-A historical record: transaction, receipt, logs, block and Cosmos wrapper. The server decodes calldata, events and reverts
-            when the compiled contract ABI matches the transaction target (the deployed VaultV2Fixed artifact is registered automatically).
-          </p>
-        </div>
-        <TierBadge tier="A" />
-      </div>
+    <AppShell path={hash === null ? "/inspect" : `/inspect/${hash}`} title={hash === null ? "Inspect" : "Transaction"}>
+      <PageHeader
+        eyebrow="Inspect · tier A"
+        title={hash === null ? "Inspect a transaction" : "Transaction"}
+        lede={hash === null ? "Read a transaction, its receipt, logs and block from ME, and decode calldata, events and custom errors against the contract ABI." : undefined}
+      />
 
-      <form className="card" onSubmit={submit} noValidate>
+      <form className="card" onSubmit={submit} noValidate aria-label="Transaction lookup">
         <div className="form-row">
           <label className="sr-only" htmlFor="inspect-hash">
             Transaction hash
@@ -308,196 +561,85 @@ export function InspectPage({ param }: { param?: string }): ReactNode {
             <Icon name="search" size={14} /> Inspect
           </button>
         </div>
-        <div className="row mt-12">
-          <label className="row small text-2" style={{ cursor: "pointer", gap: 6 }}>
+        <div className="row-between mt-8">
+          <label className="check">
             <input type="checkbox" checked={recorded} onChange={(event) => setRecorded(event.target.checked)} />
-            Use recorded fixtures only (no network; labelled RECORDED)
+            Recorded fixtures only (no network)
           </label>
-        </div>
-        <div className="row mt-8">
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => {
-              const known = input.trim().toLowerCase() === "" ? "0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34" : input;
-              setInput(known);
-              setRecorded(true);
-              const normalized = normalizeHashInput(known);
-              if (normalized !== null) navigate(`/inspect/${normalized}`);
-            }}
-          >
-            Load recorded reverted vault tx
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => {
-              const known = "0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f";
-              setInput(known);
-              setRecorded(true);
-              navigate(`/inspect/${known}`);
-            }}
-          >
-            Load recorded known-good tx
-          </button>
+          <div className="row">
+            <Link to={`/inspect/${EXAMPLES.reverted.hash}?recorded=1`} className="btn btn-sm">
+              Example: revert
+            </Link>
+            <Link to={`/inspect/${EXAMPLES.knownGood.hash}?recorded=1`} className="btn btn-sm">
+              Example: success
+            </Link>
+          </div>
         </div>
       </form>
 
       {hash === null ? (
-        <EmptyState title="Enter a transaction hash to inspect">
-          Paste a 0x-prefixed 64-hex transaction hash above, or load one of the recorded examples. Recorded fixtures are for two ME testnet
-          transactions captured read-only: a reverted vault transaction and the known-good trace target.
+        <EmptyState title="Paste a transaction hash to begin" icon="search">
+          Or open one of the recorded examples above. They are real ME testnet transactions captured read-only, so they work without a network.
         </EmptyState>
       ) : inspection.loading ? (
-        <div className="card">
-          <Loading label={recorded ? "Reading recorded fixtures…" : "Reading transaction from ME…"} />
+        <div className="card stack-sm" aria-busy="true">
+          <Loading label={recorded ? "Reading recorded fixtures…" : "Reading the transaction from ME testnet…"} />
+          <div className="skeleton" style={{ width: "60%" }} />
+          <div className="skeleton" style={{ width: "85%" }} />
         </div>
       ) : inspection.error !== null ? (
         <ErrorBox title="Inspection failed" message={inspection.error} onRetry={inspection.reload} />
-      ) : inspectionData === null ? (
+      ) : data === null ? (
         <EmptyState title="No inspection data" />
       ) : (
         <>
           <Tabs
-            active={activeTab}
+            idPrefix="inspect"
+            label="Transaction sections"
+            active={tab}
             onChange={setTab}
             tabs={[
               { id: "overview", label: "Overview" },
-              { id: "decoded", label: `Decoded${decoded === null ? "" : " · ABI"}` },
+              { id: "decoded", label: "Decoded" },
               { id: "trace", label: "Call tree" },
-              { id: "logs", label: `Logs (${inspectionData.logs.length})` }
+              { id: "logs", label: "Logs", count: logCount }
             ]}
           />
-          {activeTab === "overview" && (
-            <InspectionView
-              inspection={inspectionData}
-              onReplay={() => navigate(`/replay/${inspectionData.tx.hash}`)}
-              onCapsule={() => navigate(`/capsules?tx=${inspectionData.tx.hash}`)}
-            />
-          )}
-          {activeTab === "decoded" && (
-            <div className="stack">
-              {decoded === null ? (
-                <EmptyState title="Decoding not performed">
-                  The server had no matching ABI for this transaction's target contract, so calldata, events and revert data were not decoded.
-                  The raw input is available on the Overview tab. Decoding applies only to the registered contract address, never to guesses.
-                </EmptyState>
-              ) : (
-                <>
-                  <div className="card">
-                    <div className="card-head">
-                      <div className="card-title">
-                        <Icon name="search" /> Calldata
-                      </div>
-                      <div className="row">
-                        {!decoded.abiRegisteredForAddress && <Badge tone="warning">ABI not registered for this target</Badge>}
-                        <TierBadge tier="A" label="A · decoded from record" />
-                      </div>
-                    </div>
-                    {decoded.calldata.kind === "function" ? (
-                      <div className="stack-sm">
+          <TabPanel idPrefix="inspect" active={tab}>
+            {tab === "overview" && <Overview inspection={data} onReplay={() => navigate(`/replay/${data.tx.hash}`)} onCapsule={() => navigate(`/capsules?tx=${data.tx.hash}`)} />}
+            {tab === "decoded" && <DecodedTab inspection={data} />}
+            {tab === "trace" && <TraceTab hash={data.tx.hash} />}
+            {tab === "logs" && (
+              <section className="card">
+                <div className="card-head">
+                  <h3 className="card-title">
+                    <Icon name="file" /> Receipt logs
+                  </h3>
+                  <TierBadge tier="A" />
+                </div>
+                {data.receipt === null || data.receipt.logs.length === 0 ? (
+                  <EmptyState title="No logs" icon="file">
+                    {data.receipt?.status === "reverted" ? "A reverted transaction keeps no logs." : "This transaction produced no logs."}
+                  </EmptyState>
+                ) : (
+                  <div className="stack-sm">
+                    {data.receipt.logs.map((log, index) => (
+                      <div key={index} className="case-row">
                         <div className="row">
-                          <Badge tone="accent">FUNCTION</Badge>
-                          <span className="mono text">{decoded.calldata.signature}</span>
-                          <span className="small muted">selector {decoded.calldata.selector}</span>
+                          <Badge>LOG {log.logIndex !== undefined ? fmtInt(log.logIndex) : index}</Badge>
+                          <Hash value={log.address} prefix={10} suffix={6} label="log address" explorer="address" />
                         </div>
-                        <dl className="kv">
-                          {decoded.calldata.args.map((arg, index) => (
-                            <div key={index} style={{ display: "contents" }}>
-                              <dt className="mono">{arg.name || `arg${index}`} <span className="muted">{arg.type}</span></dt>
-                              <dd className="mono">{formatValue(arg.value)}</dd>
-                            </div>
-                          ))}
-                        </dl>
+                        <CodeBlock title="topics" code={log.topics.join("\n")} wrap />
+                        <CodeBlock title="data" code={log.data} wrap />
                       </div>
-                    ) : decoded.calldata.kind === "empty" ? (
-                      <EmptyState title="No calldata">This is a plain value transfer.</EmptyState>
-                    ) : (
-                      <EmptyState title={`Unknown selector ${decoded.calldata.selector ?? "n/a"}`}>{decoded.calldata.reason}</EmptyState>
-                    )}
+                    ))}
                   </div>
-                  <div className="card">
-                    <div className="card-head">
-                      <div className="card-title">
-                        <Icon name="info" /> Revert
-                      </div>
-                    </div>
-                    {decoded.revert !== null ? (
-                      <RevertView revert={decoded.revert} approximate={decoded.revertApproximate} />
-                    ) : inspectionData.receipt?.status === "reverted" ? (
-                      <EmptyState title="Revert reason not recovered">The receipt is reverted but no revert data was decoded.</EmptyState>
-                    ) : (
-                      <EmptyState title="Transaction did not revert">The receipt status is success.</EmptyState>
-                    )}
-                  </div>
-                  <div className="card">
-                    <div className="card-head">
-                      <div className="card-title">
-                        <Icon name="info" /> Events ({decoded.events.length})
-                      </div>
-                    </div>
-                    <EventList events={decoded.events} />
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-          {activeTab === "trace" && (
-            <div className="card">
-              <div className="card-head">
-                <div className="card-title">
-                  <Icon name="pulse" /> Call tree
-                </div>
-                <div className="row">
-                  <button type="button" className="btn btn-sm btn-primary" onClick={() => setTraceEnabled(true)} disabled={trace.loading}>
-                    {traceEnabled ? "Reload trace" : "Fetch call tree"}
-                  </button>
-                </div>
-              </div>
-              {!traceEnabled && trace.data === null ? (
-                <EmptyState title="Fetch the call tree">
-                  Tier B via Ethermint TraceTx (callTracer) when the endpoint allows it. If TraceTx is unavailable, CHAINREPLAY runs a local
-                  fork replay and returns a tier C call tree instead — the tier badge always says which one you are looking at.
-                </EmptyState>
-              ) : trace.loading ? (
-                <Loading label="Fetching call tree (TraceTx, or local fork fallback)…" />
-              ) : trace.error !== null ? (
-                <ErrorBox title="Trace unavailable" message={trace.error} onRetry={trace.reload} />
-              ) : trace.data !== null ? (
-                <TracePanel trace={trace.data} />
-              ) : null}
-            </div>
-          )}
-          {activeTab === "logs" && (
-            <div className="card">
-              <div className="card-head">
-                <div className="card-title">
-                  <Icon name="info" /> Receipt logs
-                </div>
-                <TierBadge tier="A" />
-              </div>
-              {inspectionData.receipt === null || inspectionData.receipt.logs.length === 0 ? (
-                <EmptyState title="No logs">This transaction produced no logs.</EmptyState>
-              ) : (
-                <div className="stack-sm">
-                  {inspectionData.receipt.logs.map((log, index) => (
-                    <div key={index} className="case-row">
-                      <div className="row">
-                        <Badge>LOG #{log.logIndex ?? index}</Badge>
-                        <Hash value={log.address} prefix={10} suffix={6} label="log address" />
-                      </div>
-                      <CodeBlock title="topics" code={log.topics.join("\n")} wrap />
-                      <CodeBlock title="data" code={log.data} wrap />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+                )}
+              </section>
+            )}
+          </TabPanel>
         </>
       )}
     </AppShell>
   );
 }
-
-export { StatusBadge, formatTimestamp, formatValue };

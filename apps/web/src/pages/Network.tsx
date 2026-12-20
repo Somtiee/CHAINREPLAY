@@ -1,122 +1,210 @@
-/** Network status: health, capabilities, endpoint counters. */
+/** ME Network: live read-only health, deployed contracts, endpoint counters, known network behaviour. */
 
 import type { ReactNode } from "react";
 import { api } from "../api.js";
+import { CHAIN, CONTRACTS } from "../facts.js";
 import { useAsync } from "../hooks.js";
-import { AppShell } from "../shell.js";
-import { Badge, ErrorBox, Loading, TierBadge, formatTimestamp } from "../ui.js";
+import { AppShell, PageHeader } from "../shell.js";
+import { Badge, ErrorBox, ExplorerLink, Hash, Icon, Loading, Pill, fmtInt, formatTimestamp } from "../ui.js";
 
 export function NetworkPage(): ReactNode {
   const health = useAsync(() => api.networkHealth(), []);
   const data = health.data;
   const checks = data?.checks;
-  return (
-    <AppShell path="/network" title="Network">
-      <div className="page-header">
-        <div>
-          <h1>Network status</h1>
-          <p className="lede">Read-only health and capability check of the configured MetaEarth endpoints. A handful of throttled requests; no polling loops and no writes.</p>
-        </div>
-        <TierBadge tier="A" label="live read-only probe" />
-      </div>
+  const ok = checks?.chainId === 400 && checks.hub != null;
 
-      <section className="card">
-        <div className="card-head">
-          <div className="card-title">MetaEarth testnet</div>
-          <button type="button" className="btn btn-sm" onClick={health.reload} disabled={health.loading}>
-            {health.loading ? "Checking…" : "Re-check"}
+  return (
+    <AppShell path="/network" title="ME Network">
+      <PageHeader
+        eyebrow="Reference · live read-only probe"
+        title="ME Network"
+        lede="Health and capabilities of the configured MetaEarth testnet endpoints. A few throttled reads on demand; no polling and no writes."
+        actions={
+          <button type="button" className="btn" onClick={health.reload} disabled={health.loading}>
+            <Icon name="replay" size={14} /> {health.loading ? "Checking…" : "Re-check"}
           </button>
+        }
+      />
+
+      <section className="card" aria-labelledby="health-title">
+        <div className="card-head">
+          <h2 id="health-title" className="card-title">
+            <Icon name="globe" /> {CHAIN.name}
+          </h2>
+          {health.loading ? (
+            <span className="badge">checking…</span>
+          ) : health.error !== null ? (
+            <Pill tone="danger">Unreachable</Pill>
+          ) : ok ? (
+            <Pill tone="success" icon="check-circle">
+              Operational
+            </Pill>
+          ) : (
+            <Pill tone="warning">Degraded</Pill>
+          )}
         </div>
         {health.loading ? (
-          <Loading label="Probing ME endpoints (EVM, Hub, TraceTx)…" />
+          <Loading label="Probing EVM RPC, Hub and TraceTx…" />
         ) : health.error !== null ? (
           <ErrorBox message={health.error} onRetry={health.reload} />
-        ) : data !== undefined && data !== null ? (
+        ) : data !== null ? (
           <div className="stack">
             <div className="status-grid">
               <div className="status-cell">
-                <div className="k">EVM chain ID</div>
-                <div className="v mono">{checks?.chainId === 400 ? "400 (0x190)" : String(checks?.chainId ?? "unreachable")}</div>
+                <span className="k">EVM chain ID</span>
+                <span className="v mono">{checks?.chainId === 400 ? "400 (0x190)" : String(checks?.chainId ?? "unreachable")}</span>
               </div>
               <div className="status-cell">
-                <div className="k">Hub chain</div>
-                <div className="v mono">{checks?.hub?.network ?? "unavailable"}</div>
+                <span className="k">Hub chain</span>
+                <span className="v mono">{checks?.hub?.network ?? "unavailable"}</span>
               </div>
               <div className="status-cell">
-                <div className="k">Latest block</div>
-                <div className="v mono">{checks?.hub?.latestBlockHeight ?? "—"}</div>
+                <span className="k">Latest block</span>
+                <span className="v num">{checks?.hub != null ? fmtInt(checks.hub.latestBlockHeight) : "—"}</span>
               </div>
               <div className="status-cell">
-                <div className="k">Hub node</div>
-                <div className="v">{checks?.hub?.version ?? "—"}</div>
+                <span className="k">Block time</span>
+                <span className="v small">{formatTimestamp(checks?.hub?.latestBlockTime ?? null)}</span>
               </div>
               <div className="status-cell">
-                <div className="k">rpc_modules</div>
-                <div className="v mono small">{checks?.rpcModules?.join(", ") || "—"}</div>
+                <span className="k">TraceTx (ABCI)</span>
+                <span className="v">{checks?.traceTx?.reachable === true ? <Badge tone="success">reachable</Badge> : <Badge tone="danger">unavailable</Badge>}</span>
               </div>
               <div className="status-cell">
-                <div className="k">TraceTx (raw-IP ABCI)</div>
-                <div className="v">
-                  {checks?.traceTx?.reachable === true ? <Badge tone="success">reachable</Badge> : <Badge tone="danger">unavailable</Badge>}
-                </div>
+                <span className="k">Hub node</span>
+                <span className="v small">{checks?.hub?.version ?? "—"}</span>
               </div>
             </div>
-            {checks?.traceTx !== undefined && <div className="small text-2">TraceTx note: {checks.traceTx.note}</div>}
-            {checks?.hub != null && <div className="small text-2">Hub block time: {checks.hub.latestBlockTime} · catching up: {String(checks.hub.catchingUp)}</div>}
-            <div className="small muted">checked {formatTimestamp(data.checkedAt)}</div>
+            <div className="small text-2">
+              <span className="muted">RPC modules:</span> <span className="mono">{checks?.rpcModules?.join(", ") || "—"}</span>
+            </div>
+            {checks?.traceTx !== undefined && <div className="small text-2">{checks.traceTx.note}</div>}
+            <span className="xsmall muted">Checked {formatTimestamp(data.checkedAt)}</span>
           </div>
         ) : null}
       </section>
 
-      <section className="card">
+      <section className="card" aria-labelledby="contracts-title">
         <div className="card-head">
-          <div className="card-title">Endpoint health counters</div>
-          <span className="small muted">per-host budget ≤ 4 rps · burst 8 · circuit breaker</span>
+          <h2 id="contracts-title" className="card-title">
+            <Icon name="file" /> Contracts deployed on chain 400
+          </h2>
         </div>
-        {data !== undefined && data !== null && data.endpoints.length > 0 ? (
+        <dl className="kv">
+          <div>
+            <dt>CapsuleRegistry</dt>
+            <dd>
+              <Hash value={CONTRACTS.capsuleRegistry} prefix={12} suffix={6} label="CapsuleRegistry address" explorer="address" />
+              <span className="small muted">anchors capsule content hashes</span>
+            </dd>
+          </div>
+          <div>
+            <dt>ReleaseAttestor</dt>
+            <dd>
+              <Hash value={CONTRACTS.releaseAttestor} prefix={12} suffix={6} label="ReleaseAttestor address" explorer="address" />
+              <span className="small muted">records ReleaseGuard verdicts</span>
+            </dd>
+          </div>
+          <div>
+            <dt>VaultV2Fixed</dt>
+            <dd>
+              <Hash value={CONTRACTS.vaultV2Fixed} prefix={12} suffix={6} label="VaultV2Fixed address" explorer="address" />
+              <span className="small muted">demo contract for the revert example</span>
+            </dd>
+          </div>
+          <div>
+            <dt>RPC</dt>
+            <dd className="mono small break">{CHAIN.rpc}</dd>
+          </div>
+          <div>
+            <dt>Explorer</dt>
+            <dd>
+              <ExplorerLink kind="address" id={CONTRACTS.capsuleRegistry}>
+                www.explorer-testnet.me
+              </ExplorerLink>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="card card-flush" aria-labelledby="endpoints-title">
+        <div className="card-head">
+          <h2 id="endpoints-title" className="card-title">
+            <Icon name="pulse" /> Endpoint counters
+          </h2>
+          <span className="card-sub">≤ 4 requests/s per host · burst 8 · circuit breaker</span>
+        </div>
+        {data !== null && data !== undefined && data.endpoints.length > 0 ? (
           <div className="table-wrap">
-            <table className="data">
+            <table className="data stackable">
               <thead>
                 <tr>
                   <th>Endpoint</th>
                   <th>Kind</th>
-                  <th>Transport</th>
-                  <th>Requests</th>
-                  <th>OK</th>
-                  <th>Failed</th>
-                  <th>Last HTTP</th>
+                  <th className="r">Requests</th>
+                  <th className="r">OK</th>
+                  <th className="r">Failed</th>
+                  <th className="r">Last HTTP</th>
                 </tr>
               </thead>
               <tbody>
                 {data.endpoints.map((endpoint) => (
                   <tr key={endpoint.id}>
-                    <td data-label="Endpoint" className="mono small">{endpoint.id}</td>
-                    <td data-label="Kind">{endpoint.kind}</td>
-                    <td data-label="Transport">{endpoint.transport}</td>
-                    <td data-label="Requests" className="mono">{endpoint.requests}</td>
-                    <td data-label="OK" className="mono">{endpoint.successes}</td>
-                    <td data-label="Failed" className="mono">{endpoint.failures}</td>
-                    <td data-label="Last HTTP" className="mono">{endpoint.lastStatusCode ?? "—"}</td>
+                    <td data-label="Endpoint" className="mono small">
+                      {endpoint.id}
+                    </td>
+                    <td data-label="Kind" className="small">
+                      {endpoint.kind} · {endpoint.transport}
+                    </td>
+                    <td data-label="Requests" className="r num">
+                      {fmtInt(endpoint.requests)}
+                    </td>
+                    <td data-label="OK" className="r num">
+                      {fmtInt(endpoint.successes)}
+                    </td>
+                    <td data-label="Failed" className="r num">
+                      {fmtInt(endpoint.failures)}
+                    </td>
+                    <td data-label="Last HTTP" className="r num">
+                      {endpoint.lastStatusCode ?? "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <Loading label="No requests recorded yet." />
+          <div className="card-body small muted">No requests recorded yet in this server session.</div>
         )}
       </section>
 
-      <section className="card">
+      <section className="card" aria-labelledby="behaviour-title">
         <div className="card-head">
-          <div className="card-title">Known ME testnet behaviours (from the audit)</div>
+          <h2 id="behaviour-title" className="card-title">
+            <Icon name="info" /> How ME testnet behaves
+          </h2>
         </div>
-        <ul className="text-2 small stack-sm" style={{ margin: 0, paddingLeft: 18 }}>
-          <li>The chain is London-level: PUSH0 is rejected even though chain_config claims Shanghai/Cancun. Every replay forces <span className="mono">--hardfork london</span>.</li>
-          <li>No <span className="mono">debug_*</span> or <span className="mono">trace_*</span> JSON-RPC methods. Tier B traces come only from Ethermint TraceTx over the raw-IP ABCI endpoint.</li>
-          <li><span className="mono">eth_call</span> state overrides are silently ignored; what-if runs happen on local Anvil only.</li>
-          <li>The HTTPS proxy rate-limits; the adapter throttles to ≤ 4 rps and caches finalised data under <span className="mono">data/cache</span>.</li>
-          <li>A small set of legacy chain-100 transactions have no retrievable receipt; the UI flags them instead of fabricating one.</li>
+        <ul className="feature-list small" style={{ margin: 0 }}>
+          <li>
+            <Icon name="info" size={14} />
+            <span>London-level execution: PUSH0 is rejected even though the chain config advertises later forks. Replays force --hardfork london.</span>
+          </li>
+          <li>
+            <Icon name="info" size={14} />
+            <span>No debug_* or trace_* JSON-RPC. Node traces come only from Ethermint TraceTx over the ABCI endpoint.</span>
+          </li>
+          <li>
+            <Icon name="info" size={14} />
+            <span>eth_call state overrides are ignored, so what-if runs happen on a local Anvil only.</span>
+          </li>
+          <li>
+            <Icon name="info" size={14} />
+            <span>The HTTPS proxy rate-limits. The adapter throttles and caches finalised data locally.</span>
+          </li>
+          <li>
+            <Icon name="info" size={14} />
+            <span>Some legacy chain-100 transactions have no retrievable receipt. The UI flags them instead of inventing one.</span>
+          </li>
         </ul>
       </section>
     </AppShell>
