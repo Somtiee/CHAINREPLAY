@@ -124,3 +124,41 @@ Gate results on the final code: `pnpm build` exit 0; `pnpm typecheck` exit 0; `p
 - **ME explorer pages:** links return HTTP 200, but the page content was not viewed (the in-app browser refused the site).
 - **Browsers:** only Microsoft Edge (Chromium) was tested. Firefox and Safari were not tested.
 - **GitHub links:** hidden because no repository URL is configured (`REPO_URL = null` in `apps/web/src/facts.ts`). Set it once the repository is public.
+
+## 8. Fit and alignment pass (follow-up, 2026-12-20)
+
+The owner reported that some elements still did not align or fit their containers. Every page was re-captured in viewport-height slices at 1440, 1024, 768 and 390 px and reviewed by eye. Review mode: `set UI_CHECK_AUDIT_DIR=<folder>` with `node scripts\ui-check.mjs`. The automated matrix also gained a "spill" check: content wider than its own bordered or filled box.
+
+Fixed:
+
+| Page | Defect | Fix |
+|---|---|---|
+| All | Hashes rendered as "0×30fe…" (the system Inter font turns `x` between digits into a multiplication sign) | Contextual ligatures disabled |
+| Landing | Product preview had a fixed 460 px body, leaving a blank band under shorter scenes | Scenes share one grid cell; the window is as tall as the tallest scene |
+| Landing | ME grid: 6 cells in 4 columns left a large empty block | 3 × 2 (2 columns on tablets, 1 on phones) |
+| Landing | Footer grid wider than the page container | Footer uses the same container padding |
+| Landing | Terminal block clipped long commands | Commands reflowed with `^` continuations and wrapped (option-first `inspect` form verified with the CLI) |
+| Landing | Mono side paragraphs; a heading leaving a single word on the last line | Body font; balanced heading wrap |
+| Landing | ReleaseGuard mock: third column headed "Gas Δ" but showing status changes, and cut off on phones | Header renamed "Change"; cells wrap |
+| Landing (phone) | Preview tab strip cut off; nav button reduced to an icon; pipeline tier badges stretched full width | Short tab labels; "Console" label; badges keep natural width |
+| Landing | Nav item "Docs" and button "Read the docs" opened the CLI & API page | Renamed "CLI & API" and "CLI & API reference" |
+| Console | Inspect button arrow greyed out by the search-icon style | Style limited to the search icon |
+| Console, Replay, Capsules, CLI & API | Side-by-side cards ended at different heights; card heads with and without a badge misaligned | Cards stretch to equal height; card heads have a common minimum height |
+| Console (phone) | Example hashes doubly truncated ("……"); status badges stretched across table cells | Text wraps; values keep natural width |
+| Inspect | "1,000,000 / 2,00…" cut off in the gas metric; detail labels sat above their values | Metric values wrap; labels vertically centred |
+| Inspect, Replay, Capsules | Collapsible sections had no open/close marker | Chevron added |
+| Capsules | Unstyled system "Choose File" button | Themed file button |
+| ME Network | 6 status cells in 5 columns left an orphan | 3 × 2 (2 columns on phones); raw TraceTx probe text labelled "Probe response" in muted text |
+| CLI & API | Tier badges squeezed to "Tier"; fifth command card alone beside an empty cell | Fixed badge column; a lone last card spans the row |
+| Screenshots | Landing screenshot cards captured blank (lazy images never scrolled into view) | The check script loads images before capturing |
+
+The results in §3 were re-run after this pass (see `artifacts/final-ui/ui-check-output.txt`).
+
+### Wallet
+
+The console works without a wallet: inspect, replay, capsules, verification and ReleaseGuard are read-only or local. A browser wallet (EIP-1193, e.g. Rabby) is used only to publish a record on ME:
+
+- **Anchor** on an opened capsule that is not yet anchored;
+- **Prepare attestation** on a ReleaseGuard PASS whose report is not yet attested.
+
+The wallet signs and sends; CHAINREPLAY prepares calldata and never signs. There is no global "Connect wallet" control. The library's only capsule and the attested PASS report are already on-chain, so no wallet button is visible in the current local data.

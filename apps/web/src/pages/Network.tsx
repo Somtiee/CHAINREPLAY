@@ -78,7 +78,7 @@ export function NetworkPage(): ReactNode {
             <div className="small text-2">
               <span className="muted">RPC modules:</span> <span className="mono">{checks?.rpcModules?.join(", ") || "—"}</span>
             </div>
-            {checks?.traceTx !== undefined && <div className="small text-2">{checks.traceTx.note}</div>}
+            {checks?.traceTx !== undefined && <div className="xsmall muted break">Probe response: {checks.traceTx.note}</div>}
             <span className="xsmall muted">Checked {formatTimestamp(data.checkedAt)}</span>
           </div>
         ) : null}

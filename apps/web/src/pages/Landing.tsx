@@ -264,6 +264,8 @@ function ProductPreview(): ReactNode {
     guard: "127.0.0.1:8787/guard"
   };
 
+  const SHORT_LABEL: Record<SceneId, string> = { inspect: "Inspect", replay: "Replay", capsule: "Capsule", guard: "Guard" };
+
   const tablist = (cls: string, itemClass: string, showIcons: boolean): ReactNode => (
     <div className={cls} role="tablist" aria-label="Product preview">
       {SCENES.map((scene) => (
@@ -277,7 +279,7 @@ function ProductPreview(): ReactNode {
           onClick={() => choose(scene.id)}
         >
           {showIcons && <Icon name={scene.icon} size={15} />}
-          {scene.label}
+          {showIcons ? scene.label : SHORT_LABEL[scene.id]}
         </button>
       ))}
     </div>
@@ -312,10 +314,15 @@ function ProductPreview(): ReactNode {
           </div>
         </div>
         <div className="window-main" id="preview-panel" role="tabpanel" aria-live="polite">
-          {active === "inspect" && <SceneInspect key={`i${cycle}`} />}
-          {active === "replay" && <SceneReplay key={`r${cycle}`} />}
-          {active === "capsule" && <SceneCapsule key={`c${cycle}`} />}
-          {active === "guard" && <SceneGuard key={`g${cycle}`} />}
+          {SCENES.map((scene) => {
+            const on = active === scene.id;
+            const Scene = scene.id === "inspect" ? SceneInspect : scene.id === "replay" ? SceneReplay : scene.id === "capsule" ? SceneCapsule : SceneGuard;
+            return (
+              <div key={scene.id} className={`scene-slot${on ? " on" : ""}`} aria-hidden={!on} inert={!on}>
+                <Scene key={on ? `${scene.id}${cycle}` : scene.id} />
+              </div>
+            );
+          })}
         </div>
       </div>
       {!paused && !reduced && <span key={`${active}-${cycle}`} className="scene-progress" style={{ animationDuration: `${SCENE_MS}ms` }} aria-hidden="true" />}
@@ -375,7 +382,7 @@ export function LandingPage(): ReactNode {
             <a href="#capsules">Capsules</a>
             <a href="#releaseguard">ReleaseGuard</a>
             <a href="#network">ME Network</a>
-            <Link to="/developers">Docs</Link>
+            <Link to="/developers">CLI &amp; API</Link>
           </nav>
           <div className="lp-nav-actions">
             <ThemeToggle />
@@ -386,7 +393,7 @@ export function LandingPage(): ReactNode {
             )}
             <Link to="/app" className="btn btn-primary btn-sm">
               <span className="lbl-long">Open console</span>
-              <span className="sr-only">Open the console</span>
+              <span className="lbl-short">Console</span>
               <Icon name="arrow-right" size={14} />
             </Link>
           </div>
@@ -453,7 +460,7 @@ export function LandingPage(): ReactNode {
                 <br />
                 <span className="dim">Not why, and not whether the fix holds.</span>
               </h2>
-              <p className="lp-p mono">
+              <p className="lp-p">
                 Debugging on MetaEarth means working without the node tracing most EVM tooling depends on. CHAINREPLAY is built around what the
                 network actually exposes.
               </p>
@@ -719,7 +726,7 @@ export function LandingPage(): ReactNode {
                         <tr>
                           <th>Scenario</th>
                           <th>Outcome</th>
-                          <th className="r">Gas Δ</th>
+                          <th className="r">Change</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -767,7 +774,7 @@ export function LandingPage(): ReactNode {
                 <br />
                 <span className="dim">Evidence lives on-chain.</span>
               </h2>
-              <p className="lp-p mono">
+              <p className="lp-p">
                 CHAINREPLAY reads ME through a throttled read-only adapter, traces through Ethermint TraceTx, and records its own evidence in two
                 contracts deployed on chain {CHAIN.evmChainId}.
               </p>
@@ -788,7 +795,7 @@ export function LandingPage(): ReactNode {
               <div className="chain-cell">
                 <span className="k">Hardfork</span>
                 <span className="v">London rules</span>
-                <p>PUSH0 is rejected. Contracts compile with evmVersion paris; replays force --hardfork london.</p>
+                <p>PUSH0 is rejected. Contracts compile with evmVersion paris; replays force <span className="mono nowrap">--hardfork london</span>.</p>
               </div>
               <div className="chain-cell">
                 <span className="k">CapsuleRegistry</span>
@@ -873,16 +880,22 @@ export function LandingPage(): ReactNode {
               </div>
               <div className="reveal terminal">
                 <CodeBlock
+                  wrap
                   title="Windows Command Prompt"
                   code={[
                     "pnpm install --frozen-lockfile",
                     "pnpm build",
                     "pnpm start",
                     "",
-                    "pnpm chainreplay inspect 0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34 --recorded ^",
-                    "  --abi contracts\\out\\VaultV2Fixed.sol\\VaultV2Fixed.json",
-                    "pnpm chainreplay capsule verify docs\\evidence\\capsule-vault-withdraw0-revert.rcap.json.gz",
-                    "pnpm chainreplay guard --baseline contracts\\out\\VaultV1.sol\\VaultV1.json ^",
+                    "pnpm chainreplay inspect --recorded ^",
+                    "  --abi contracts\\out\\VaultV2Fixed.sol\\VaultV2Fixed.json ^",
+                    EXAMPLES.reverted.hash,
+                    "",
+                    "pnpm chainreplay capsule verify ^",
+                    "  docs\\evidence\\capsule-vault-withdraw0-revert.rcap.json.gz",
+                    "",
+                    "pnpm chainreplay guard ^",
+                    "  --baseline contracts\\out\\VaultV1.sol\\VaultV1.json ^",
                     "  --candidate contracts\\out\\VaultV2Fixed.sol\\VaultV2Fixed.json",
                     "echo %ERRORLEVEL%   :: 0 = PASS or WARN, 2 = FAIL"
                   ].join("\n")}
@@ -910,7 +923,7 @@ export function LandingPage(): ReactNode {
                   Open the console <Icon name="arrow-right" size={16} />
                 </Link>
                 <Link to="/developers" className="btn btn-lg">
-                  <Icon name="book" size={15} /> Read the docs
+                  <Icon name="terminal" size={15} /> CLI &amp; API reference
                 </Link>
                 {REPO_URL !== null && (
                   <a href={REPO_URL} className="btn btn-lg" target="_blank" rel="noopener noreferrer">
@@ -924,7 +937,7 @@ export function LandingPage(): ReactNode {
       </main>
 
       <footer className="lp-footer">
-        <div className="lp-wrap" style={{ padding: 0 }}>
+        <div className="lp-wrap">
           <div className="lp-footer-grid">
             <div className="lp-footer-col">
               <Brand sub="Debug · Replay · Verify" />

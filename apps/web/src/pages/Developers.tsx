@@ -19,25 +19,28 @@ const COMMANDS: { title: string; body: string; code: string }[] = [
   {
     title: "Inspect a transaction (tier A)",
     body: "Transaction, receipt, block and Cosmos correlation, with calldata, events and revert decoded when you pass the contract ABI.",
-    code: `pnpm chainreplay inspect ${EXAMPLES.reverted.hash} --recorded ^\n  --abi contracts\\out\\VaultV2Fixed.sol\\VaultV2Fixed.json`
+    code: `pnpm chainreplay inspect --recorded ^\n  --abi contracts\\out\\VaultV2Fixed.sol\\VaultV2Fixed.json ^\n${EXAMPLES.reverted.hash}`
   },
   {
     title: "Replay on a local fork (tier C)",
     body: "Forks ME at the transaction on a loopback Anvil and prints MATCH, DIVERGENT or NOT_COMPARABLE with the reasons.",
-    code: `pnpm chainreplay replay ${EXAMPLES.knownGood.hash}`
+    code: `pnpm chainreplay replay ^\n${EXAMPLES.knownGood.hash}`
   },
   {
     title: "Create, verify and replay a capsule",
     body: "Verify exits 0 when valid and 1 when not. Replay runs offline from the embedded prestate.",
     code: [
-      `pnpm chainreplay capsule create --tx ${EXAMPLES.reverted.hash} --out revert.rcap.json.gz`,
-      "pnpm chainreplay capsule verify docs\\evidence\\capsule-vault-withdraw0-revert.rcap.json.gz",
-      "pnpm chainreplay capsule replay docs\\evidence\\capsule-vault-withdraw0-revert.rcap.json.gz"
+      "pnpm chainreplay capsule create --out revert.rcap.json.gz ^",
+      `--tx ${EXAMPLES.reverted.hash}`,
+      "pnpm chainreplay capsule verify ^",
+      "  docs\\evidence\\capsule-vault-withdraw0-revert.rcap.json.gz",
+      "pnpm chainreplay capsule replay ^",
+      "  docs\\evidence\\capsule-vault-withdraw0-revert.rcap.json.gz"
     ].join("\n")
   },
   {
     title: "Gate a release with ReleaseGuard (tier D)",
-    body: "Exit code 0 for PASS or WARN and 2 for FAIL, so a CI step fails on a regression. --report-out writes the signed report.",
+    body: "Exit code 0 for PASS or WARN and 2 for FAIL, so a CI step fails on a regression. The report-out option writes the signed report.",
     code: [
       "pnpm chainreplay guard ^",
       "  --baseline contracts\\out\\VaultV1.sol\\VaultV1.json ^",
@@ -105,7 +108,7 @@ export function DevelopersPage(): ReactNode {
           </div>
           <div className="stack-sm">
             {TIERS.map((t) => (
-              <div key={t.tier} className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
+              <div key={t.tier} className="tier-row">
                 <TierBadge tier={t.tier} />
                 <div className="stack-sm" style={{ gap: 2 }}>
                   <strong className="small">{t.title}</strong>
@@ -126,7 +129,7 @@ export function DevelopersPage(): ReactNode {
             <article key={c.title} className="card stack-sm">
               <h3 className="card-title">{c.title}</h3>
               <p className="small text-2">{c.body}</p>
-              <CodeBlock title="cmd" code={c.code} />
+              <CodeBlock title="cmd" code={c.code} wrap />
             </article>
           ))}
         </div>

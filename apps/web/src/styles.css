@@ -440,7 +440,7 @@ kbd,
   display: grid;
   gap: var(--s-4);
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  align-items: start;
+  align-items: stretch;
 }
 
 @media (max-width: 1100px) {
@@ -1113,6 +1113,7 @@ kbd,
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2) var(--s-3);
+  min-height: 28px;
   margin-bottom: var(--s-4);
   min-width: 0;
 }
@@ -1424,6 +1425,8 @@ kbd,
 }
 
 .kv dt {
+  display: flex;
+  align-items: center;
   padding-right: 12px;
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -1565,6 +1568,7 @@ table.data .r {
     grid-template-columns: 8.5rem minmax(0, 1fr);
     gap: 10px;
     align-items: center;
+    justify-items: start;
     padding: 5px 0;
     border: 0;
     white-space: normal;
@@ -2086,9 +2090,7 @@ table.data .r {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .metric .s {
@@ -2236,7 +2238,7 @@ table.data .r {
 /* status grid (network) */
 .status-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   overflow: hidden;
@@ -2369,7 +2371,7 @@ a.flow-step:hover {
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
-.lookup-input svg {
+.lookup-input > svg {
   flex: none;
   color: var(--text-muted);
 }
@@ -3048,7 +3050,6 @@ a.flow-step:hover {
 .window-body {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
-  min-height: 460px;
 }
 
 .window-side {
@@ -3090,9 +3091,21 @@ a.flow-step:hover {
 }
 
 .window-main {
+  display: grid;
   min-width: 0;
   padding: 18px;
   background: var(--bg);
+}
+
+/* All scenes share one grid cell, so the window is as tall as the tallest scene and never jumps. */
+.scene-slot {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+
+.scene-slot.on {
+  visibility: visible;
 }
 
 .scene {
@@ -3395,7 +3408,7 @@ a.flow-step:hover {
 /* ME network section */
 .chain-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   overflow: hidden;
@@ -3639,5 +3652,119 @@ a.flow-step:hover {
 
   .app-shell {
     display: block;
+  }
+}
+
+/* ------------------------------------------------ fit & alignment pass (Execution 02b) */
+
+body {
+  font-variant-ligatures: no-contextual; /* Inter would render "0x" between digits as "0×" */
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.lp-h2,
+.page-title,
+.lp-h1 {
+  text-wrap: balance;
+}
+
+.ex-sub {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A lone last card in a two-column grid spans the row instead of leaving a hole. */
+.grid-2 > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+details.card > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+
+details.card > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.card > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: rotate(45deg) translateY(-3px);
+  transition: transform var(--dur) var(--ease);
+}
+
+details.card[open] > summary::after {
+  transform: rotate(225deg) translateY(-2px);
+}
+
+input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2, var(--surface));
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tier-row {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.tier-row > .badge {
+  justify-self: start;
+}
+
+.mock table.data td,
+.mock table.data th {
+  white-space: normal;
+}
+
+@media (max-width: 900px) {
+  .chain-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pipe-step .badge {
+    justify-self: start;
+    align-self: start;
+  }
+}
+
+@media (max-width: 760px) {
+  .status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .chain-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lbl-short {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .lp-nav-actions .btn-primary .lbl-short {
+    display: inline;
   }
 }

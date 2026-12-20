@@ -179,6 +179,8 @@ async function load(page, path, theme, waitFor, timeoutMs = 25000) {
   await sleep(450);
   // Reveal-on-scroll sections: show everything for measurement and full-page screenshots.
   await evaluate(page, `document.querySelectorAll(".reveal").forEach(e => e.classList.add("in")); true`);
+  // Below-the-fold images are lazy; load them so full-page captures show what a scrolling reader sees.
+  await evaluate(page, `Promise.all([...document.querySelectorAll("img")].map(i => { i.loading = "eager"; return i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); }); })).then(() => true)`);
   await sleep(100);
 }
 
@@ -214,7 +216,22 @@ const MEASURE = `(() => {
       if (!inline && (r.height < 24 || r.width < 24)) smallTargets.push(el.tagName.toLowerCase() + ":" + (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30) + " " + Math.round(r.width) + "x" + Math.round(r.height));
     }
   }
+  // Content spilling out of a visible box (card, badge, button, cell): text or children wider than the box itself.
+  const spill = [];
+  for (const el of document.querySelectorAll("body *")) {
+    if (el.closest("[inert]") || el.closest(".sr-only") || el.closest("svg")) continue;
+    const st = getComputedStyle(el);
+    if (st.display === "inline" || st.display === "contents" || st.overflowX !== "visible") continue;
+    const boxed = st.borderLeftWidth !== "0px" || st.borderRightWidth !== "0px" || (st.backgroundColor !== "rgba(0, 0, 0, 0)" && st.backgroundColor !== "transparent");
+    if (!boxed) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) {
+      spill.push((el.tagName.toLowerCase() + (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\\s+/).slice(0, 3).join(".") : "")).slice(0, 60) + " +" + (el.scrollWidth - el.clientWidth) + "px \\"" + (el.textContent || "").trim().slice(0, 40) + "\\"");
+    }
+  }
   return {
+    spill: spill.slice(0, 12),
     scrollWidth: doc.scrollWidth, innerWidth: vw, overflow: doc.scrollWidth > vw,
     wide: wide.slice(0, 8), smallTargets: smallTargets.slice(0, 8),
     theme: doc.dataset.theme, title: document.title,
@@ -257,7 +274,30 @@ try {
   await connect();
   const page = await newPage();
 
-  if (ONLY !== "shots") {
+  if (process.env.UI_CHECK_AUDIT_DIR) {
+    // Audit mode: every route at several widths, captured as viewport-height slices so details stay legible.
+    const dir = process.env.UI_CHECK_AUDIT_DIR;
+    mkdirSync(dir, { recursive: true });
+    const widths = (process.env.UI_CHECK_AUDIT_WIDTHS ?? "1440,1024,768,390").split(",").map(Number);
+    const routeFilter = process.env.UI_CHECK_AUDIT_ROUTES ? process.env.UI_CHECK_AUDIT_ROUTES.split(",") : null;
+    for (const route of ROUTES.filter((r) => routeFilter === null || routeFilter.includes(r.id))) {
+      for (const width of widths) {
+        const height = width >= 1024 ? 1000 : width >= 768 ? 1100 : 1300;
+        await setViewport(page, width, 900);
+        await load(page, route.path, process.env.UI_CHECK_AUDIT_THEME ?? "dark", route.waitFor);
+        await waitForIdle(page, 15000);
+        const m = await evaluate(page, MEASURE);
+        const total = await evaluate(page, "document.documentElement.scrollHeight");
+        let n = 0;
+        for (let y = 0; y < total && n < 12; y += height, n++) {
+          const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y, width, height: Math.min(height, total - y), scale: 1 } }, page.sessionId);
+          writeFileSync(join(dir, `${route.id}-${width}-${String(n).padStart(2, "0")}.png`), Buffer.from(data, "base64"));
+        }
+        console.log(`audit ${route.id} ${width}: ${n} slices, scrollWidth=${m.scrollWidth}${m.spill.length ? " spill=" + m.spill.join(" | ") : ""}`);
+      }
+    }
+    process.exitCode = 0;
+  } else if (ONLY !== "shots") {
     for (const route of ROUTES) {
       for (const theme of ["dark", "light"]) {
         for (const width of WIDTHS) {
@@ -268,10 +308,10 @@ try {
           await waitForIdle(page, 15000);
           const m = await evaluate(page, MEASURE);
           const errors = [...page.errors];
-          const ok = !m.overflow && m.wide.length === 0 && errors.length === 0 && m.theme === theme;
+          const ok = !m.overflow && m.wide.length === 0 && m.spill.length === 0 && errors.length === 0 && m.theme === theme;
           if (!ok) failures++;
           results.matrix.push({ route: route.id, theme, width, ok, ...m, errors });
-          console.log(`${ok ? "ok  " : "FAIL"} ${route.id.padEnd(15)} ${theme.padEnd(5)} ${String(width).padStart(4)}  scrollWidth=${m.scrollWidth}${m.wide.length ? ` wide=${m.wide.join(" | ")}` : ""}${errors.length ? ` errors=${errors.join(" | ")}` : ""}${m.smallTargets.length ? ` small-targets=${m.smallTargets.length}` : ""}`);
+          console.log(`${ok ? "ok  " : "FAIL"} ${route.id.padEnd(15)} ${theme.padEnd(5)} ${String(width).padStart(4)}  scrollWidth=${m.scrollWidth}${m.wide.length ? ` wide=${m.wide.join(" | ")}` : ""}${m.spill.length ? ` spill=${m.spill.join(" | ")}` : ""}${errors.length ? ` errors=${errors.join(" | ")}` : ""}${m.smallTargets.length ? ` small-targets=${m.smallTargets.length}` : ""}`);
         }
       }
     }
@@ -390,7 +430,7 @@ try {
   results.finishedAt = new Date().toISOString();
   results.liveReads = { ...liveStats, note: "live ME reads made once per URL; later identical requests replayed from the run cache" };
   results.failures = failures;
-  writeFileSync(join(OUT, "ui-check-results.json"), JSON.stringify(results, null, 2));
+  if (!process.env.UI_CHECK_AUDIT_DIR) writeFileSync(join(OUT, "ui-check-results.json"), JSON.stringify(results, null, 2));
   try {
     ws?.close();
   } catch {}
