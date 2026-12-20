@@ -106,8 +106,11 @@ helpers are Cosmos-only. We probed it in `scripts/network-audit/sdk-probe.mjs`.
 
 There are 3 deployments plus 4 vault transactions, including one deliberate revert
 [`0x6460…2f34`](https://www.explorer-testnet.me/tx/0x64606111c2ee2e82b2704e0427263c6f754e7e0bb11da455ce7081f6758b2f34)
-(`withdraw(0)` → `ZeroAmount()`). Registry usage (a capsule anchor and a PASS attestation) is prepared in
-[`docs/ONCHAIN_EVIDENCE.md`](docs/ONCHAIN_EVIDENCE.md). See `RUN_RECORDS.md` §12 for whether it has been sent.
+(`withdraw(0)` → `ZeroAmount()`). ReplayCapsule `sha256:a8ea…a46b` (the capsule of that reverted tx, in `docs/evidence/`) is anchored in
+`CapsuleRegistry` by tx
+[`0x30fe2dc2…b0e8`](https://www.explorer-testnet.me/tx/0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8)
+(block 5,946,563). The ReleaseGuard PASS attestation is prepared in
+[`docs/ONCHAIN_EVIDENCE.md`](docs/ONCHAIN_EVIDENCE.md); see `RUN_RECORDS.md` §12 for its status.
 
 ## 6. Contracts
 

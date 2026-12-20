@@ -1,6 +1,6 @@
 # CHAINREPLAY on-chain evidence: prepared transactions
 
-**Status (2026-12-20): PREPARED, NOT SENT.** Nothing in this file has been signed or broadcast. Each transaction
+**Status (2026-12-20): TX 1 SENT and verified (`0x30fe2dc2…b0e8`, block 5,946,563, see `RUN_RECORDS.md` §12). TX 2 PREPARED, NOT SENT.** Each transaction
 needs the owner's explicit approval, given in chat, and is signed only in the owner's own Rabby wallet. When a
 transaction is actually mined, its receipt is verified read-only and recorded in [`RUN_RECORDS.md`](RUN_RECORDS.md) §12.
 
@@ -41,7 +41,8 @@ Both registries are admin-less and accept public submissions from any account.
 | Calldata | `0x5c4993f7a8ea940618d1ce462c25b82315977eee6ceae705fbd5d3b148d754a1b426a46b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000` |
 | Value | 0 |
 | `eth_estimateGas` (from sender) | **93,817**. Suggested gas limit 150,000 |
-| State before | `isAnchored(contentHash)` = **false** (checked at block ≈5,946,290) |
+| State before | `isAnchored(contentHash)` = **false** (checked at block 5,946,549) |
+| **Result** | **Sent 2026-12-20, owner-approved and signed in Rabby.** Tx `0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8`, block 5,946,563, status success, gasUsed 93,817; `isAnchored` = true |
 | Expected event | `Anchored(bytes32 indexed contentHash, address indexed author, uint8 kind, bytes32 uriHash, uint64 timestamp)`, topic0 `0x2aaf807cb1f91d5fc10b17cb9bfe7a5a2f8374c9c35a16b2117bddc444c8a8f6`, topic1 = contentHash, topic2 = sender |
 | Expected state after | `isAnchored` = true; `getAnchor` → author `0xD4d3…7e60`, kind 1, uriHash 0, timestamp = block time |
 

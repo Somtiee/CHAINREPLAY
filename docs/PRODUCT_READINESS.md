@@ -1,7 +1,7 @@
 # CHAINREPLAY product readiness record
 
 **As of 2026-12-20 (Final Execution 01).** Deadline: 2026-12-21 15:59 UTC.
-Overall: **PARTIALLY READY.** The code runs from a fresh clone. On-chain registry evidence is prepared but not sent. The UI polish and the submission package are still open.
+Overall: **PARTIALLY READY.** The code runs from a fresh clone. The capsule anchor (TX 1) is on ME and verified; the PASS attestation (TX 2) is prepared but not sent. The UI polish and the submission package are still open.
 
 ## Verified in this session (commands actually run)
 
@@ -31,7 +31,7 @@ Overall: **PARTIALLY READY.** The code runs from a fresh clone. On-chain registr
 
 ## Pending (manual or owner actions)
 
-1. **TX 1** `CapsuleRegistry.anchor` and then **TX 2** `ReleaseAttestor.attest`: prepared in [`ONCHAIN_EVIDENCE.md`](ONCHAIN_EVIDENCE.md). Each needs the owner's explicit approval and a Rabby signature. Send TX 1 before pushing the repo publicly (first anchor wins `author`).
+1. ~~TX 1 `CapsuleRegistry.anchor`~~ **done**: `0x30fe2dc2…b0e8`, block 5,946,563, verified. **TX 2** `ReleaseAttestor.attest` is prepared in [`ONCHAIN_EVIDENCE.md`](ONCHAIN_EVIDENCE.md) and needs the owner's explicit approval and a Rabby signature.
 2. After each tx: read-only receipt and state verification, then fill `RUN_RECORDS.md` §12.
 3. UI fixes (WS2 in `FINAL_REMEDIATION_PLAN.md`): Console collapse at 1024–1280 px, failure banner on Inspect, CSP inline-script error, jargon/number formatting, leftover demo data. **Not started.**
 4. Submission package (WS4): freeze, tag `harbor-2026-final`, GitHub push, PDF with the final commit hash, 3–5 min English video, Drive upload. **Not started; owner actions.**

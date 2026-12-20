@@ -214,8 +214,10 @@ strings.
 
 ## 12. Registry usage on ME testnet (CapsuleRegistry anchor, ReleaseAttestor attest)
 
-**Status (2026-12-20): PENDING. No transaction sent yet.** Read-only check at block ≈5,946,290: deployer nonce
-still **7**, `CapsuleRegistry.isAnchored(0xa8ea…a46b)` = false, `ReleaseAttestor.isAttested(0x913f…5724)` = false.
+**Status (2026-12-20): TX 1 COMPLETE and verified; TX 2 PENDING.** Before TX 1 (read-only, block 5,946,549): deployer
+nonce **7**, `CapsuleRegistry.isAnchored(0xa8ea…a46b)` = false, `ReleaseAttestor.isAttested(0x913f…5724)` = false.
+TX 1 was approved by the owner in chat and signed by the owner in Rabby through `cast send --browser`.
+The agent never handled key material.
 
 Both transactions are fully prepared and reviewed in [`ONCHAIN_EVIDENCE.md`](ONCHAIN_EVIDENCE.md): target, decoded
 arguments, selector, calldata, `eth_estimateGas`, expected event and state, and risks. They will be sent one at a
@@ -224,7 +226,12 @@ verified receipts; nothing below is a placeholder hash.
 
 | # | Contract | Function | Tx hash | Block | Status | gasUsed | Event | Post-state check | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | `CapsuleRegistry` `0x9085f251f2818af189d99F00891563B43aBaa388` | `anchor(0xa8ea940618d1ce462c25b82315977eee6ceae705fbd5d3b148d754a1b426a46b, 1, 0x0)` | — not sent — | — | PENDING | — | — | — | `docs/evidence/capsule-vault-withdraw0-revert.rcap.json.gz` |
+| 1 | `CapsuleRegistry` `0x9085f251f2818af189d99F00891563B43aBaa388` | `anchor(0xa8ea940618d1ce462c25b82315977eee6ceae705fbd5d3b148d754a1b426a46b, 1, 0x0)` | [`0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8`](https://www.explorer-testnet.me/tx/0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8) | 5,946,563 (`0x3217e510…4150`), time 1797758916 = 2026-12-20 09:28:36 UTC | **success** (`0x1`) | 93,817 (= estimate) | `Anchored` topic0 `0x2aaf807c…a8f6`, contentHash `0xa8ea…a46b`, author `0xD4d3…7e60`, kind 1, uriHash 0, timestamp 1797758916 | `isAnchored` = **true**; `getAnchor` = (`0xD4d3…7e60`, 1, 0x0, 1797758916) | `docs/evidence/capsule-vault-withdraw0-revert.rcap.json.gz` |
 | 2 | `ReleaseAttestor` `0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa` | `attest(0xf2cf…2b39, 0x913f…5724, 0 = PASS, 0x5918…5eaa)` | — not sent — | — | PENDING | — | — | — | `docs/evidence/releaseguard-VaultV1-to-VaultV2Fixed-PASS.rguard.json.gz` |
 
 What these records prove and do not prove: see `ONCHAIN_EVIDENCE.md`, "What a commitment does and does not prove".
+
+**TX 1 verification (read-only, independent of the sending tool):**
+- `eth_getTransactionReceipt`: status `0x1`, from `0xD4d3E342902766344075D06c94391e61A9bB7e60`, to `0x9085f251f2818af189d99F00891563B43aBaa388`, one log from the registry.
+- `eth_getTransactionByHash`: chainId `0x190`, nonce 7, value 0, gas limit 150,000, type 2, effective gas price 8 wei. The input is byte-identical to the prepared calldata in `ONCHAIN_EVIDENCE.md`.
+- After the tx: deployer nonce **8**; balance 1,999,999,920,000,000,000 wei, so the fee was 0.00000001 MEC.
