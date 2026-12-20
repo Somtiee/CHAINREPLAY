@@ -37,6 +37,7 @@ Supporting material (keep, not required for upload): `submission/CHAINREPLAY_DEM
 - **Track:** Developer Tools and Infrastructure
 - **One-line description:** Debugging, reproducible evidence and release assurance for MetaEarth EVM contracts: explains failed transactions, replays them on a local fork, packages signed tamper-evident ReplayCapsules, and blocks regressing releases with ReleaseGuard.
 - **Live demo:** https://chainreplay.onrender.com (free instance: allow about a minute for the first load after idle)
+- **Launch post on X:** https://x.com/0xVincentee/status/2134704777695035723
 - **Repository:** https://github.com/Somtiee/CHAINREPLAY
 - **Final (release) commit:** `3e563320aa50935b40e7f303504c9b407d74a482`
 - **Run locally (Windows cmd):** `git clone https://github.com/Somtiee/CHAINREPLAY.git chainreplay`, `cd chainreplay`, `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm start`, open http://127.0.0.1:8787/ (needs Node 22+, pnpm 10.30.1, Foundry 1.7.1)
