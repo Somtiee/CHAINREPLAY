@@ -1,0 +1,2 @@
+error: ReleaseGuard failed (INVALID_ARTIFACT): Artifact is missing deployedBytecode
+exit=1

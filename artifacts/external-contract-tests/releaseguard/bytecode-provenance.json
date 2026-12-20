@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/zuemen/succession-registrar (tags testnet-r5 2afdfab, testnet-r5b 4f4f6d1), contracts/succession-evm, compiled locally with the repo's foundry.toml: solc 0.8.24, evm_version paris, optimizer 200",
+  "method": "runtime bytecode from eth_getCode(latest) vs compiled deployedBytecode; immutable reference slots zeroed on both sides",
+  "results": [
+    {
+      "tag": "testnet-r5",
+      "address": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
+      "compiledBytes": 21780,
+      "onchainBytes": 21780,
+      "immutableRefsZeroed": 14,
+      "exactMatchAfterImmutables": true,
+      "matchIgnoringMetadata": true,
+      "abiEntries": 89
+    },
+    {
+      "tag": "testnet-r5b",
+      "address": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "compiledBytes": 22229,
+      "onchainBytes": 22229,
+      "immutableRefsZeroed": 14,
+      "exactMatchAfterImmutables": false,
+      "matchIgnoringMetadata": true,
+      "abiEntries": 92
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+URL: http://127.0.0.1:8797/network
+Captured: 2026-12-20T11:21:11.481Z
+
+REFERENCE · LIVE READ-ONLY PROBE
+ME Network
+
+Health and capabilities of the configured MetaEarth testnet endpoints. A few throttled reads on demand; no polling and no writes.
+
+Re-check
+MetaEarth testnet
+Operational
+EVM CHAIN ID
+400 (0x190)
+HUB CHAIN
+mechain_400-1
+LATEST BLOCK
+5,947,935
+BLOCK TIME
+2026-12-20 11:21:03 UTC
+TRACETX (ABCI)
+reachable
+HUB NODE
+0.37.5
+RPC modules: eth, net, rpc, web3
+Probe response: TraceTx handler reachable (application code 18: rpc error: code = InvalidArgument desc = msg is required: invalid request)
+Checked 2026-12-20 11:21:09 UTC
+Contracts deployed on chain 400
+CapsuleRegistry
+0x9085f251f2…Baa388
+anchors capsule content hashes
+ReleaseAttestor
+0x1aC18a1615…0d0Eaa
+records ReleaseGuard verdicts
+VaultV2Fixed
+0xf9Ac164420…23aFCc
+demo contract for the revert example
+RPC
+https://beta-hub-8545.explorer-testnet.me
+Explorer
+www.explorer-testnet.me
+Endpoint counters
+≤ 4 requests/s per host · burst 8 · circuit breaker
+ENDPOINT	KIND	REQUESTS	OK	FAILED	LAST HTTP
+evm-https	evm · https	164	164	0	200
+evm-rawip	evm · http	0	0	0	—
+hub-rpc-https	hub-rpc · https	59	59	0	200
+hub-rpc-rawip	hub-rpc · http	0	0	0	—
+hub-rest-https	hub-rest · https	14	14	0	200
+hub-rest-rawip	hub-rest · http	0	0	0	—
+trace-rawip	trace · http	83	83	0	200
+How ME testnet behaves
+London-level execution: PUSH0 is rejected even though the chain config advertises later forks. Replays force --hardfork london.
+No debug_* or trace_* JSON-RPC. Node traces come only from Ethermint TraceTx over the ABCI endpoint.
+eth_call state overrides are ignored, so what-if runs happen on a local Anvil only.
+The HTTPS proxy rate-limits. The adapter throttles and caches finalised data locally.
+Some legacy chain-100 transactions have no retrievable receipt. The UI flags them instead of inventing one.

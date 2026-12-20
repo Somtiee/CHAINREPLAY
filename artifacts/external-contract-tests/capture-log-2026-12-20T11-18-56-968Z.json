@@ -1,0 +1,358 @@
+{
+  "base": "http://127.0.0.1:8797",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "consoleErrors": [],
+  "log": [
+    {
+      "flow": "s9",
+      "step": {
+        "nav": "/capsules"
+      },
+      "ok": true,
+      "ms": 1466,
+      "note": ""
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "type": [
+          "#cap-tx",
+          "0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4"
+        ]
+      },
+      "ok": true,
+      "ms": 25,
+      "note": ""
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "type": [
+          "#cap-title",
+          "Succession Registrar EstateVault setupPlan (third-party, BEACON)"
+        ]
+      },
+      "ok": true,
+      "ms": 14,
+      "note": ""
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "type": [
+          "#cap-tags",
+          "external, beacon, succession-registrar"
+        ]
+      },
+      "ok": true,
+      "ms": 5,
+      "note": ""
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "click": "Create capsule"
+      },
+      "ok": true,
+      "ms": 406,
+      "note": ""
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "waitText": [
+          "signed · Ed25519",
+          "unsigned",
+          "Capsule creation failed"
+        ],
+        "timeout": 240000
+      },
+      "ok": true,
+      "ms": 4378,
+      "note": "found \"signed · Ed25519\""
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "shot": "s9-4-capsule-created"
+      },
+      "ok": true,
+      "ms": 162,
+      "note": "s9-4-capsule-created.png 1440x1132"
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "eval": "(() => { const b=[...document.querySelectorAll(\".okbox button\")].find(x=>x.textContent.trim()===\"Open\"); if(!b) return \"no open\"; b.click(); return \"opened\"; })()"
+      },
+      "ok": true,
+      "ms": 4,
+      "note": "\"opened\""
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "wait": 2500
+      },
+      "ok": true,
+      "ms": 2513,
+      "note": ""
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "click": "Replay offline"
+      },
+      "ok": true,
+      "ms": 467,
+      "note": ""
+    },
+    {
+      "flow": "s9",
+      "step": {
+        "waitText": [
+          "Offline replay · no network",
+          "Offline replay failed"
+        ],
+        "timeout": 240000
+      },
+      "ok": false,
+      "ms": 240319,
+      "error": "timed out waiting for [\"Offline replay · no network\",\"Offline replay failed\"]"
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "nav": "/capsules"
+      },
+      "ok": true,
+      "ms": 1014,
+      "note": ""
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "type": [
+          "#cap-tx",
+          "0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2"
+        ]
+      },
+      "ok": true,
+      "ms": 6,
+      "note": ""
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "type": [
+          "#cap-title",
+          "Meta Pay WMEC wrap (third-party, HARBOR)"
+        ]
+      },
+      "ok": true,
+      "ms": 8,
+      "note": ""
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "type": [
+          "#cap-tags",
+          "external, harbor, meta-pay"
+        ]
+      },
+      "ok": true,
+      "ms": 7,
+      "note": ""
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "click": "Create capsule"
+      },
+      "ok": true,
+      "ms": 409,
+      "note": ""
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "waitText": [
+          "signed · Ed25519",
+          "unsigned",
+          "Capsule creation failed"
+        ],
+        "timeout": 240000
+      },
+      "ok": true,
+      "ms": 2346,
+      "note": "found \"signed · Ed25519\""
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "shot": "s4-4-capsule-created"
+      },
+      "ok": true,
+      "ms": 180,
+      "note": "s4-4-capsule-created.png 1440x1202"
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "eval": "(() => { const b=[...document.querySelectorAll(\".okbox button\")].find(x=>x.textContent.trim()===\"Open\"); if(!b) return \"no open\"; b.click(); return \"opened\"; })()"
+      },
+      "ok": true,
+      "ms": 3,
+      "note": "\"opened\""
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "wait": 2500
+      },
+      "ok": true,
+      "ms": 2513,
+      "note": ""
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "click": "Replay offline"
+      },
+      "ok": true,
+      "ms": 415,
+      "note": ""
+    },
+    {
+      "flow": "s4",
+      "step": {
+        "waitText": [
+          "Offline replay · no network",
+          "Offline replay failed"
+        ],
+        "timeout": 240000
+      },
+      "ok": false,
+      "ms": 240276,
+      "error": "timed out waiting for [\"Offline replay · no network\",\"Offline replay failed\"]"
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "nav": "/capsules"
+      },
+      "ok": true,
+      "ms": 1005,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "type": [
+          "#cap-tx",
+          "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c"
+        ]
+      },
+      "ok": true,
+      "ms": 18,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "type": [
+          "#cap-title",
+          "Succession Registrar ERC-3643 forcedTransfer (third-party, BEACON)"
+        ]
+      },
+      "ok": true,
+      "ms": 14,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "type": [
+          "#cap-tags",
+          "external, beacon, succession-registrar"
+        ]
+      },
+      "ok": true,
+      "ms": 6,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "click": "Create capsule"
+      },
+      "ok": true,
+      "ms": 406,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "waitText": [
+          "signed · Ed25519",
+          "unsigned",
+          "Capsule creation failed"
+        ],
+        "timeout": 240000
+      },
+      "ok": true,
+      "ms": 3362,
+      "note": "found \"signed · Ed25519\""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "shot": "s1-4-capsule-created"
+      },
+      "ok": true,
+      "ms": 200,
+      "note": "s1-4-capsule-created.png 1440x1272"
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "eval": "(() => { const b=[...document.querySelectorAll(\".okbox button\")].find(x=>x.textContent.trim()===\"Open\"); if(!b) return \"no open\"; b.click(); return \"opened\"; })()"
+      },
+      "ok": true,
+      "ms": 4,
+      "note": "\"opened\""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "wait": 2500
+      },
+      "ok": true,
+      "ms": 2511,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "click": "Replay offline"
+      },
+      "ok": true,
+      "ms": 429,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "waitText": [
+          "Offline replay · no network",
+          "Offline replay failed"
+        ],
+        "timeout": 240000
+      },
+      "ok": false,
+      "ms": 240380,
+      "error": "timed out waiting for [\"Offline replay · no network\",\"Offline replay failed\"]"
+    }
+  ]
+}

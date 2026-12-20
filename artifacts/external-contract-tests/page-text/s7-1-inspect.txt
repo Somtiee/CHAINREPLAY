@@ -1,0 +1,67 @@
+URL: http://127.0.0.1:8797/inspect/0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2
+Captured: 2026-12-20T11:04:14.653Z
+
+INSPECT · TIER A
+Transaction
+Transaction hash
+Inspect
+Recorded fixtures only (no network)
+Example: revert
+Example: success
+Overview
+Decoded
+Call tree
+Logs4
+Success
+Transaction 0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2
+0x3fcec33a0d…5d588fb2
+Tier A
+LIVE
+Executed successfully
+The call completed and emitted 4 logs.
+FUNCTION
+0x98856778
+selector not in ABI
+GAS USED / LIMIT
+265,419 / 335,801
+VALUE
+0 MEC
+nonce 5544
+BLOCK
+#5,944,657
+2026-12-20 06:52:24 UTC
+Replay on local fork
+Create capsule
+View on ME explorer
+Transaction details
+From
+0x9ee6e127…93dfe7
+To
+0x2fec0b32…f3c482
+Block
+#5,944,657
+index 1
+Block hash
+0xc9433d1c…098c07
+Type
+legacy
+Gas price
+— wei
+Cosmos tx
+83C1B4E6E3…B08B80
+height 5,944,657
+Events
+4 emitted
+UNKNOWN LOG
+topic0 is not in the ABI registry
+topic0 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f
+UNKNOWN LOG
+topic0 is not in the ABI registry
+topic0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+UNKNOWN LOG
+topic0 is not in the ABI registry
+topic0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+UNKNOWN LOG
+topic0 is not in the ABI registry
+topic0 0xa97facdb30ab072c189dabfa92c199fed7c7fd99a5f144f3b39345c1845d72b6
+Evidence sources

@@ -1,0 +1,45 @@
+HARBOR OriginProof v3 0xbc6a84934ED39AB96259022Ac80d18C4b3d143cc code=13090B push0=0 views="3","6"
+HARBOR AjoCircle 0x21ef3FE87ba703A6cfAd53ce6Ffa8A13252ca02a code=6288B push0=0 views="1"
+HARBOR MetaPayGateway 0xd407227189D8D78E5FcAa61A9B64052A5555DAf6 code=6786B push0=1 views=10000,"0x73bc53fB104CA39E5FBfaf870ed185C94D81893E","0x66b0F06a3960f31B0C6a7132917fF12cD6e37Eb2"
+HARBOR MetaPaySwapRouter 0x66b0F06a3960f31B0C6a7132917fF12cD6e37Eb2 code=2827B push0=0 views=
+HARBOR WMEC 0x73bc53fB104CA39E5FBfaf870ed185C94D81893E code=2302B push0=0 views="Wrapped MEC","WMEC",18,"500000000000000000"
+HARBOR mUSDT 0x427C9625E57d6c47d2850a2C5366AB094515C2C3 code=2543B push0=0 views="Meta USDT","mUSDT",6,"1000000000000"
+HARBOR mUSDC 0x61F2D51798C9644c9A42BD13fa3f13846B53aac8 code=2543B push0=0 views="Meta USDC","mUSDC",6,"1000000000000"
+HARBOR IDRC 0xb4d995c522e368360613E913160A1ACF5b1bdb1c code=2543B push0=0 views="Indonesian Rupiah Coin","IDRC",2,"1000000000000"
+PREVIOUS SuccessionModule r5b 0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b code=22229B push0=0 views=
+PREVIOUS SuccessionModule r5 (superseded) 0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694 code=21780B push0=0 views=
+PREVIOUS EstateVault 0x37cac322c2b83e0fc242413e9b54319420294ae4 code=24061B push0=0 views=
+PREVIOUS DemoERC20 dUSD 0x887e364d795ff896ff3cb50f2631b62ef69ccba3 code=1771B push0=0 views="示範美元（測試，不是真錢）","dUSD",18,"1300000000000000000001"
+PREVIOUS DemoERC721 dART 0x8cf78f6c8cb04852901a080fdbe1f8cda0645400 code=2423B push0=0 views="示範收藏品（測試）","dART",true,"0xF137820006dAe0acc3e49297760B20c564c4F765","0x6bc85B117C3579A4f53bc03F9f61674c15238fc7","0x37cAc322C2b83e0FC242413e9b54319420294ae4","0x37cAc322C2b83e0FC242413e9b54319420294ae4"
+PREVIOUS SecurityToken DEMO-C 0x793680f434797ae150f5aaa88072d80bc60129aa code=5127B push0=0 views="示範己公司普通股（測試，對照組：一般 ERC-3643，模擬身分）","DEMO-C",0,"9000"
+INTERNAL CapsuleRegistry 0x9085f251f2818af189d99F00891563B43aBaa388 code=879B push0=0 views=
+INTERNAL ReleaseAttestor 0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa code=1132B push0=0 views=
+INTERNAL VaultV2Fixed 0xf9Ac164420c6aCD08C921b68E1b1DE715023aFCc code=794B push0=0 views=
+tx HARBOR deploy 0xe1624959 found=true status=1 gas=2866099 to=null created=0xbc6a84934ed39ab96259022ac80d18c4b3d143cc
+tx HARBOR deploy 0x782aa2a5 found=true status=1 gas=1410364 to=null created=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a
+tx HARBOR createCircle 0x2a97675e found=true status=1 gas=336768 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR fund member 2 (member) 0xee0a5c9d found=true status=1 gas=21000 to=0x4408afb4bf5c6b542d76456326f3fe9257dae366 created=
+tx HARBOR fund member 3 (member) 0xd9119770 found=true status=1 gas=21000 to=0xb83e272bebda52fe6a7a6c8d67ad9ea8324e2aca created=
+tx HARBOR addVerifiedMember member 0x738a4ffd found=true status=1 gas=52352 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR joinCircle member 2 0x94bc17d5 found=true status=1 gas=85942 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR addVerifiedMember member 0x071610a7 found=true status=1 gas=52352 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR joinCircle member 3 0xbe0049a3 found=true status=1 gas=85942 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 1 contribute member 1 0xfee05b65 found=true status=1 gas=124039 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 1 contribute member 2 0x3de4a798 found=true status=1 gas=89839 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 1 contribute member 3 0x6ea2df65 found=true status=1 gas=89839 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 1 payoutRound -> member 0xc7bd49ba found=true status=1 gas=82136 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 2 contribute member 1 0x575d222c found=true status=1 gas=106939 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 2 contribute member 2 0xcb13497c found=true status=1 gas=72739 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 2 contribute member 3 0xe6b325ff found=true status=1 gas=72739 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 2 payoutRound -> member 0x00d32723 found=true status=1 gas=84636 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 3 contribute member 1 0x45339c97 found=true status=1 gas=106939 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 3 contribute member 2 0xc5bea6b1 found=true status=1 gas=72739 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 3 contribute member 3 0xc6357983 found=true status=1 gas=72739 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx HARBOR round 3 payoutRound -> member 0x6aae4636 found=true status=1 gas=80478 to=0x21ef3fe87ba703a6cfad53ce6ffa8a13252ca02a created=
+tx PREVIOUS module deploy 0xef312ea5 found=true status=1 gas=4874567 to=null created=0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b
+tx PREVIOUS ERC-3643 forcedTransfer (control C) 0x491a4685 found=true status=1 gas=77958 to=0x793680f434797ae150f5aaa88072d80bc60129aa created=
+tx PREVIOUS EstateVault deploy 0x034f8389 found=true status=1 gas=5274585 to=null created=0x37cac322c2b83e0fc242413e9b54319420294ae4
+tx PREVIOUS vault setupPlan 0x779c76f2 found=true status=1 gas=269340 to=0x37cac322c2b83e0fc242413e9b54319420294ae4 created=
+tx PREVIOUS vault lockOnDeath 0xcdee3122 found=true status=1 gas=65370 to=0x37cac322c2b83e0fc242413e9b54319420294ae4 created=
+tx PREVIOUS change transfer agent (S case) 0xbbc84905 found=true status=1 gas=40298 to=0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b created=
+done: 110 live requests, 0 from cache

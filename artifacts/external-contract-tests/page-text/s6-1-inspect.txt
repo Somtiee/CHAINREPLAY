@@ -1,0 +1,56 @@
+URL: http://127.0.0.1:8797/inspect/0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706
+Captured: 2026-12-20T11:04:01.560Z
+
+INSPECT · TIER A
+Transaction
+Transaction hash
+Inspect
+Recorded fixtures only (no network)
+Example: revert
+Example: success
+Overview
+Decoded
+Call tree
+Logs0
+Success
+Transaction 0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706
+0xe162495961…04f07706
+Tier A
+LIVE
+Executed successfully
+The call completed and emitted 0 logs.
+FUNCTION
+0x60806040
+selector not in ABI
+GAS USED / LIMIT
+2,866,099 / 2,866,099
+VALUE
+0 MEC
+nonce 0
+BLOCK
+#5,502,685
+2026-11-25 03:01:57 UTC
+Replay on local fork
+Create capsule
+View on ME explorer
+Transaction details
+From
+0x43eef80b…1ec7b9
+To
+contract creation
+Block
+#5,502,685
+index 0
+Block hash
+0x253500d9…f41604
+Type
+eip1559
+Gas price
+1,500,000,007 wei
+Cosmos tx
+C86696D84A…8C1000
+height 5,502,685
+Events
+0 emitted
+No events emitted
+Evidence sources

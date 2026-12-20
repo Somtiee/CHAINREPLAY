@@ -1,0 +1,4 @@
+Re-check of capsule import verification against the local API (POST http://127.0.0.1:8797/v1/capsules/verify), 2026-12-20T13:37:00Z
+succession-estatevault-setupPlan.rcap.json.gz -> HTTP 200 {"ok":true,"verification":{"hashValid":true,"declaredHash":"sha256:76bbb376e5b8211e23e07796ded619071644db43648a33cf3e219fa0cda50c93","computedHash":"sha256:76bbb376e5b8211e23e07796ded619071644db43648a33cf3e219fa0cda50c93","valid":true,"signatures":[{"alg":"ed25519","keyId":"ed25519:b3bcf29a5c0b6a00"
+TAMPERED-succession-estatevault-setupPlan.rcap.json.gz -> HTTP 422 {"error":{"code":"HASH_MISMATCH","message":"Capsule content hash does not match the recomputed SHA-256 of its canonical content"}}
+RATIO-BOMB-30MB-zeros.rcap.json.gz -> HTTP 413 {"error":{"code":"SIZE_LIMIT","message":"Capsule exceeds the 1:20 decompression ratio limit"}}

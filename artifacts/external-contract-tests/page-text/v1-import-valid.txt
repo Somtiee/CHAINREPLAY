@@ -1,0 +1,77 @@
+URL: http://127.0.0.1:8797/capsules
+Captured: 2026-12-20T11:20:10.940Z
+
+REPLAYCAPSULES · CHAINREPLAY.CAPSULE/V1
+ReplayCapsules
+
+A capsule is one hashed, signed file holding a transaction, its prestate and its evidence. Anyone can verify it and replay it offline.
+
+Import & verify
+New capsule
+Library
+4 stored locally
+CAPSULE	CONTENT HASH	TRANSACTION	SIZE	
+ACTIONS
+
+
+VaultV2Fixed withdraw(0) revert on ME testnet
+harbor-2026
+vault-revert
+	
+sha256:a8ea94…a46b
+	
+0x646061…2f34
+	2.1 KB	Open
+
+Succession Registrar EstateVault setupPlan (third-party, BEACON)
+external
+beacon
+succession-registrar
+	
+sha256:76bbb3…0c93
+	
+0x779c76…dfa4
+	28.2 KB	Open
+
+Meta Pay WMEC wrap (third-party, HARBOR)
+external
+harbor
+meta-pay
+	
+sha256:32a6a2…0291
+	
+0xffcbd7…f9b2
+	3.2 KB	Open
+
+Succession Registrar ERC-3643 forcedTransfer (third-party, BEACON)
+external
+beacon
+succession-registrar
+	
+sha256:062aa0…0562
+	
+0x491a46…038c
+	7.5 KB	Open
+Create from a transaction
+LIVE
+Transaction hash
+Title
+Tags (comma separated)
+Notes
+Recorded fixtures only (no network)
+Scan for secrets
+Create capsule
+Import & verify
+Capsule file (.rcap.json.gz)
+
+Checked for size (20 MB), decompression ratio, schema, content hash and signatures before anything runs. Verification does not store the file.
+
+succession-estatevault-setupPlan.rcap.json.gz
+VALID
+Content hash verified
+Recomputed SHA-256 over the canonical JSON equals the declared hash.
+Signature valid · ed25519
+ed25519 key ed25519:b3bcf29a5c0b6a00 (this install)
+Anchor not checked
+Open a stored capsule to read CapsuleRegistry.isAnchored live.
+Contents

@@ -1,0 +1,36 @@
+{
+  "contracts": [],
+  "transactions": [
+    {
+      "group": "HARBOR",
+      "project": "Meta Pay",
+      "label": "first tx in WMEC deploy block",
+      "hash": "0xfe1159e81ca5dd6ecefc85cb83a9e4d97a1bec2bd5e20104dc901bef62c6bb0e"
+    }
+  ],
+  "logs": [
+    {
+      "label": "Meta Pay contracts, 10k blocks from deploy",
+      "address": [
+        "0xd407227189D8D78E5FcAa61A9B64052A5555DAf6",
+        "0x66b0F06a3960f31B0C6a7132917fF12cD6e37Eb2",
+        "0x73bc53fB104CA39E5FBfaf870ed185C94D81893E",
+        "0x427C9625E57d6c47d2850a2C5366AB094515C2C3",
+        "0x61F2D51798C9644c9A42BD13fa3f13846B53aac8",
+        "0xb4d995c522e368360613E913160A1ACF5b1bdb1c"
+      ],
+      "from": 5543382,
+      "to": 5553381,
+      "keep": 60
+    },
+    {
+      "label": "Transfer events, any contract, last 3000 blocks",
+      "topics": [
+        "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+      ],
+      "from": 5944648,
+      "to": 5947648,
+      "keep": 200
+    }
+  ]
+}

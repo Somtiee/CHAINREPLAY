@@ -1,0 +1,552 @@
+[
+  {
+    "id": "s1",
+    "title": "Succession Registrar (BEACON): ERC-3643 forcedTransfer",
+    "hash": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+    "steps": [
+      {
+        "nav": "/inspect/0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "s1-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "s1-2-calltree"
+      },
+      {
+        "nav": "/replay/0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "s1-3-replay"
+      }
+    ]
+  },
+  {
+    "id": "s2",
+    "title": "Ajo Circle (HARBOR): round 1 contribute (payable)",
+    "hash": "0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009",
+    "steps": [
+      {
+        "nav": "/inspect/0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "s2-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "s2-2-calltree"
+      },
+      {
+        "nav": "/replay/0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "s2-3-replay"
+      }
+    ]
+  },
+  {
+    "id": "s3",
+    "title": "Ajo Circle (HARBOR): round 1 payoutRound",
+    "hash": "0xc7bd49ba33c3eacdeb307935ee7d1f9564a9fa6260c2c21f5ebd1652278b8dd4",
+    "steps": [
+      {
+        "nav": "/inspect/0xc7bd49ba33c3eacdeb307935ee7d1f9564a9fa6260c2c21f5ebd1652278b8dd4"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "s3-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "s3-2-calltree"
+      },
+      {
+        "nav": "/replay/0xc7bd49ba33c3eacdeb307935ee7d1f9564a9fa6260c2c21f5ebd1652278b8dd4"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "s3-3-replay"
+      }
+    ]
+  },
+  {
+    "id": "s4",
+    "title": "Meta Pay (HARBOR): WMEC wrap during router seeding",
+    "hash": "0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2",
+    "steps": [
+      {
+        "nav": "/inspect/0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "s4-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "s4-2-calltree"
+      },
+      {
+        "nav": "/replay/0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "s4-3-replay"
+      }
+    ]
+  },
+  {
+    "id": "s5",
+    "title": "Meta Pay (HARBOR): MetaPaySwapRouter seeding call",
+    "hash": "0xc03d68c04137e3219850a6a0c9619207107da14ffa7684ae80afb82fcd9cc493",
+    "steps": [
+      {
+        "nav": "/inspect/0xc03d68c04137e3219850a6a0c9619207107da14ffa7684ae80afb82fcd9cc493"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "s5-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "s5-2-calltree"
+      },
+      {
+        "nav": "/replay/0xc03d68c04137e3219850a6a0c9619207107da14ffa7684ae80afb82fcd9cc493"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "s5-3-replay"
+      }
+    ]
+  },
+  {
+    "id": "s6",
+    "title": "OriginProof (HARBOR): contract creation",
+    "hash": "0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706",
+    "steps": [
+      {
+        "nav": "/inspect/0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "s6-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "s6-2-calltree"
+      },
+      {
+        "nav": "/replay/0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "s6-3-replay"
+      }
+    ]
+  },
+  {
+    "id": "s7",
+    "title": "Independent: two-token router call",
+    "hash": "0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2",
+    "steps": [
+      {
+        "nav": "/inspect/0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "s7-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "s7-2-calltree"
+      },
+      {
+        "nav": "/replay/0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "s7-3-replay"
+      }
+    ]
+  },
+  {
+    "id": "s8",
+    "title": "Independent: factory call that deploys a token",
+    "hash": "0x53acf6c2d0cbb6c22f499180d3aa94b39852dd4cae10efc5050ff32c468761e1",
+    "steps": [
+      {
+        "nav": "/inspect/0x53acf6c2d0cbb6c22f499180d3aa94b39852dd4cae10efc5050ff32c468761e1"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "s8-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "s8-2-calltree"
+      },
+      {
+        "nav": "/replay/0x53acf6c2d0cbb6c22f499180d3aa94b39852dd4cae10efc5050ff32c468761e1"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "s8-3-replay"
+      }
+    ]
+  },
+  {
+    "id": "s9",
+    "title": "Succession Registrar (BEACON): EstateVault setupPlan (ERC-20 + ERC-721 deposits)",
+    "hash": "0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4",
+    "steps": [
+      {
+        "nav": "/inspect/0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "s9-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "s9-2-calltree"
+      },
+      {
+        "nav": "/replay/0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "s9-3-replay"
+      }
+    ]
+  },
+  {
+    "id": "c1",
+    "title": "INTERNAL CONTROL: CHAINREPLAY known-good tx",
+    "hash": "0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f",
+    "steps": [
+      {
+        "nav": "/inspect/0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f"
+      },
+      {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      {
+        "shot": "c1-1-inspect"
+      },
+      {
+        "click": "Call tree"
+      },
+      {
+        "click": "Fetch call tree"
+      },
+      {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      {
+        "shot": "c1-2-calltree"
+      },
+      {
+        "nav": "/replay/0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f"
+      },
+      {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      {
+        "shot": "c1-3-replay"
+      }
+    ]
+  }
+]

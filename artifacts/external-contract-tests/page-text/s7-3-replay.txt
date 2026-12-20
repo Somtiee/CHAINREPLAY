@@ -1,0 +1,78 @@
+URL: http://127.0.0.1:8797/replay/0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2
+Captured: 2026-12-20T11:04:29.353Z
+
+REPLAY STUDIO · TIER C
+Replay Studio
+
+Fork ME at the transaction on a loopback Anvil, re-execute it as the original sender with the original block environment, and compare the result with the on-chain receipt.
+
+Transaction to replay
+Transaction hash
+Replay
+Examples:
+Success · expect MATCH
+Revert · expect DIVERGENT gas
+What the replay applies
+State forked at the parent block from ME
+Original timestamp, coinbase and base fee
+Sender impersonated; London rules, so no PUSH0
+Loopback only; nothing is signed or sent to ME
+
+The environment comes from the original block and cannot be edited here. To run modified contract code on the same state, use ReleaseGuard (tier D).
+
+EXPECTED: IDENTICAL RECEIPT · ACTUAL:
+DIVERGENT
+The replay ran, but at least one field differs from the on-chain receipt. The reasons below say which, and why.
+Tier C
+LIVE
+11,200 ms · 2026-12-20 11:04:28 UTC
+FIELD
+ON-CHAIN · TIER A
+LOCAL REPLAY · TIER C
+RESULT
+Status
+success
+success
+equal
+gasUsed
+265,419
+212,336 (-20%)
+differs
+Logs
+4
+4
+equal
+Why
+mismatch
+gas-used-mismatch
+Local gasUsed 212336 differs from on-chain gasUsed 265419 (delta -53083)
+Original transaction
+Tier A
+Hash
+0x3fcec33a…588fb2
+From
+0x9ee6e1…dfe7
+To
+0x2fec0b…c482
+Gas limit
+335,801
+Block
+#5,944,657
+2026-12-20 06:52:24 UTC
+Replay environment
+Tier C
+Timestamp
+2026-12-20 06:52:24 UTC
+requested 2026-12-20 06:52:24 UTC
+Coinbase
+0x986f60…b6c1
+Base fee
+7 wei
+requested 7
+Balance top-up
+none
+Engine
+Anvil anvil/v1.7.1 on 127.0.0.1 · fork head #5,944,656 · stopped
+Raw replay result (JSON)
+Next step
+Package this transaction as a ReplayCapsule

@@ -1,0 +1,48 @@
+{
+  "base": "http://127.0.0.1:8797",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "consoleErrors": [],
+  "log": [
+    {
+      "flow": "n1",
+      "step": {
+        "nav": "/network"
+      },
+      "ok": true,
+      "ms": 1358,
+      "note": ""
+    },
+    {
+      "flow": "n1",
+      "step": {
+        "waitText": [
+          "Operational",
+          "Degraded",
+          "Unavailable"
+        ],
+        "timeout": 90000
+      },
+      "ok": true,
+      "ms": 4360,
+      "note": "found \"Operational\""
+    },
+    {
+      "flow": "n1",
+      "step": {
+        "wait": 1000
+      },
+      "ok": true,
+      "ms": 1014,
+      "note": ""
+    },
+    {
+      "flow": "n1",
+      "step": {
+        "shot": "n1-me-network-identity"
+      },
+      "ok": true,
+      "ms": 245,
+      "note": "n1-me-network-identity.png 1440x1660"
+    }
+  ]
+}

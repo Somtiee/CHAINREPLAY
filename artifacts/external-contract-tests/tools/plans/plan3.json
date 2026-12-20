@@ -1,0 +1,135 @@
+{
+  "contracts": [
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "busiest token",
+      "address": "0xfd1a0057b21bcb61e9e6d0d3395a93200145937b",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published"
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "token 2",
+      "address": "0x3a614d0a6c8cb66d68c8832f263703d2da3f486a",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published"
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "token 3",
+      "address": "0xae83ca948eb5c8b743491f4b1f78f91adaa5ae31",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published"
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "fresh mint",
+      "address": "0x30e376090917137ff3f7b1fe775991598df8d578",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published"
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "paired token",
+      "address": "0x516e9f10cec96ff71e37463c489b1fc9a398d63f",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published"
+    }
+  ],
+  "transactions": [
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "label": "two-token transfer",
+      "hash": "0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2"
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "label": "token 2 transfer",
+      "hash": "0x2744c8cd50103c7f3ce0f1f8134f8a7ff042979d5188593aca3059d259f40953"
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "label": "token 3 + busiest transfer",
+      "hash": "0x7f96b6e7bdc28c686a573ac26bcb64ab60a7f4397d9ba1f8c64d8cab6b2441b9"
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "label": "fresh mint",
+      "hash": "0x53acf6c2d0cbb6c22f499180d3aa94b39852dd4cae10efc5050ff32c468761e1"
+    }
+  ]
+}

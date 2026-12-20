@@ -1,0 +1,28 @@
+{
+  "rpc": "https://beta-hub-8545.explorer-testnet.me",
+  "startedAt": "2026-12-20T13:34:03.031Z",
+  "chainId": 400,
+  "head": 5949557,
+  "contracts": [
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar",
+      "name": "demo IdentityRegistry (STATICCALL target in s1)",
+      "address": "0xd223cb128ab284aa66ffc308d23aa98e425ae2cf",
+      "code": {
+        "present": true,
+        "bytes": 5887,
+        "keccak256": "0xd9ae7864822ee78d37a2225c903f89b420e85c0c598ed4742f4053c2ed286a54",
+        "push0Opcodes": 0
+      },
+      "views": []
+    }
+  ],
+  "transactions": [],
+  "logs": [],
+  "requests": {
+    "live": 2,
+    "cached": 1
+  },
+  "finishedAt": "2026-12-20T13:34:05.408Z"
+}

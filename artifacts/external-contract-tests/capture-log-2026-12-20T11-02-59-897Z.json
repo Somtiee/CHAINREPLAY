@@ -1,0 +1,115 @@
+{
+  "base": "http://127.0.0.1:8797",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "consoleErrors": [],
+  "log": [
+    {
+      "flow": "s1",
+      "step": {
+        "nav": "/inspect/0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c"
+      },
+      "ok": true,
+      "ms": 1653,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "waitText": [
+          "Executed successfully",
+          "Reverted",
+          "failed",
+          "Contract created",
+          "created"
+        ],
+        "timeout": 90000
+      },
+      "ok": true,
+      "ms": 310,
+      "note": "found \"Executed successfully\""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "shot": "s1-1-inspect"
+      },
+      "ok": true,
+      "ms": 195,
+      "note": "s1-1-inspect.png 1440x1297"
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "click": "Call tree"
+      },
+      "ok": true,
+      "ms": 422,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "click": "Fetch call tree"
+      },
+      "ok": true,
+      "ms": 430,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "waitText": [
+          "Tier B · node TraceTx",
+          "Tier C",
+          "unavailable",
+          "failed"
+        ],
+        "timeout": 150000
+      },
+      "ok": true,
+      "ms": 316,
+      "note": "found \"Tier B · node TraceTx\""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "shot": "s1-2-calltree"
+      },
+      "ok": true,
+      "ms": 153,
+      "note": "s1-2-calltree.png 1440x1000"
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "nav": "/replay/0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c"
+      },
+      "ok": true,
+      "ms": 10036,
+      "note": ""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "waitText": [
+          "ACTUAL:",
+          "Replay failed",
+          "failed"
+        ],
+        "timeout": 240000
+      },
+      "ok": true,
+      "ms": 315,
+      "note": "found \"ACTUAL:\""
+    },
+    {
+      "flow": "s1",
+      "step": {
+        "shot": "s1-3-replay"
+      },
+      "ok": true,
+      "ms": 218,
+      "note": "s1-3-replay.png 1440x1598"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+URL: http://127.0.0.1:8797/inspect/0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f
+Captured: 2026-12-20T11:05:04.724Z
+
+INSPECT · TIER A
+Transaction
+Transaction hash
+Inspect
+Recorded fixtures only (no network)
+Example: revert
+Example: success
+Overview
+Decoded
+Call tree
+Logs1
+Call tree
+Reload
+Tier B · node TraceTx
+LIVE
+CALL
+0xc87ca3ea25359a3d537326427495876a7a63aab1
+gas 43,615
+input / output
+STATICCALL
+0x0000000000000000000000000000000000000001
+gas 3,000
+input / output
+STATICCALL
+0x0000000000000000000000000000000000000001
+gas 3,000
+input / output
+STATICCALL
+0x0000000000000000000000000000000000000001
+gas 3,000
+input / output
+Source LIVE http://118.175.0.249:26657 (ep_39ecb14817caaff6) · collected 2026-12-18 23:31:04 UTC

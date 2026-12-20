@@ -1,0 +1,75 @@
+URL: http://127.0.0.1:8797/inspect/0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2
+Captured: 2026-12-20T11:04:16.989Z
+
+INSPECT · TIER A
+Transaction
+Transaction hash
+Inspect
+Recorded fixtures only (no network)
+Example: revert
+Example: success
+Overview
+Decoded
+Call tree
+Logs4
+Call tree
+Reload
+Tier B · node TraceTx
+LIVE
+CALL
+0x2fec0b3292750c61128484810695892a41f3c482
+gas 241,851
+input / output
+CALL
+0xc2544d1cb6cdc3c7724f9eee5811a4885de42da1
+gas 226,856
+input / output
+CALL
+0x2fec0b3292750c61128484810695892a41f3c482
+gas 201,956
+input / output
+CALL
+0xc2544d1cb6cdc3c7724f9eee5811a4885de42da1
+gas 107,594
+input / output
+CALL
+0x4830d2599f82a098af0ed52aa63b67a6a0ba2880
+gas 7,213
+input / output
+STATICCALL
+0xad1db4c17c4f66aab112d727e45da697f698b01e
+gas 278
+input / output
+STATICCALL
+0xad1db4c17c4f66aab112d727e45da697f698b01e
+gas 2,667
+input / output
+CALL
+0xc2544d1cb6cdc3c7724f9eee5811a4885de42da1
+gas 17,335
+input / output
+CALL
+0x516e9f10cec96ff71e37463c489b1fc9a398d63f
+gas 12,543
+input / output
+CALL
+0xc2544d1cb6cdc3c7724f9eee5811a4885de42da1
+gas 50,809
+input / output
+STATICCALL
+0xfd1a0057b21bcb61e9e6d0d3395a93200145937b
+gas 2,587
+input / output
+CALL
+0xfd1a0057b21bcb61e9e6d0d3395a93200145937b
+gas 16,157
+input / output
+CALL
+0xc2544d1cb6cdc3c7724f9eee5811a4885de42da1
+gas 3,672
+input / output
+STATICCALL
+0xfd1a0057b21bcb61e9e6d0d3395a93200145937b
+gas 587
+input / output
+Source LIVE http://118.175.0.249:26657 (ep_39ecb14817caaff6) · collected 2026-12-20 11:04:16 UTC

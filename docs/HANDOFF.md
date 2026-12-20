@@ -1,6 +1,28 @@
 # CHAINREPLAY handoff
 
-## Latest: Final Execution 02, UI redesign (2026-12-20)
+## Latest: external ecosystem compatibility test (2026-12-20)
+
+**Scope:** testing and evidence only. No product code changed, nothing was deployed or sent, and no wallet was connected.
+
+- **Docs:**
+  - [EXTERNAL_CONTRACT_TEST_REPORT.md](EXTERNAL_CONTRACT_TEST_REPORT.md): counts, compatibility matrix, issues I-1 to I-10.
+  - [ECOSYSTEM_CONTRACT_CATALOG.md](ECOSYSTEM_CONTRACT_CATALOG.md): sources, addresses, txs.
+  - [VIDEO_EVIDENCE_INDEX.md](VIDEO_EVIDENCE_INDEX.md): screenshot map and three video scenarios.
+- **Evidence:** `artifacts/external-contract-tests/` (README inside).
+- **Headline:** CHAINREPLAY inspected, traced and replayed 9 third-party transactions from 4 projects plus unattributed contracts. It reached 4 fork MATCHes and 2 offline capsule MATCHes. Every DIVERGENT result differs only in gas, by refund-sized amounts.
+- **Fix candidates found** (not fixed, owner to decide):
+  - web Inspect has no ABI input and no standard ERC-20 decoding (I-1);
+  - contract creation shown as a selector (I-2);
+  - web ReleaseGuard has no artifact upload (I-3);
+  - SDK artifact format rejected (I-4);
+  - skipped replay shown as PASS (I-5);
+  - refund-gas divergence source (I-6);
+  - vault-only ReleaseGuard scenarios (I-7).
+- **Local data:** the three test capsules were moved to `data/_archive-2026-12-20/capsules-external-tests/`. `data/replays/` and `data/traces/` keep cached results for the tested txs (gitignored).
+
+---
+
+## Earlier: Final Execution 02, UI redesign (2026-12-20)
 
 **Start with [CONTINUE_HERE.md](CONTINUE_HERE.md)** for project state and rules. Full UI results are in [FINAL_UI_REPORT.md](FINAL_UI_REPORT.md).
 

@@ -1,0 +1,420 @@
+{
+  "contracts": [
+    {
+      "group": "HARBOR",
+      "project": "OriginProof",
+      "name": "OriginProof v3",
+      "address": "0xbc6a84934ED39AB96259022Ac80d18C4b3d143cc",
+      "views": [
+        {
+          "sig": "function VERSION() view returns (string)"
+        },
+        {
+          "sig": "function totalRecords() view returns (uint256)"
+        }
+      ]
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "name": "AjoCircle",
+      "address": "0x21ef3FE87ba703A6cfAd53ce6Ffa8A13252ca02a",
+      "views": [
+        {
+          "sig": "function nextCircleId() view returns (uint256)"
+        }
+      ]
+    },
+    {
+      "group": "HARBOR",
+      "project": "Meta Pay",
+      "name": "MetaPayGateway",
+      "address": "0xd407227189D8D78E5FcAa61A9B64052A5555DAf6",
+      "views": [
+        {
+          "sig": "function MAX_BPS() view returns (uint16)"
+        },
+        {
+          "sig": "function wmec() view returns (address)"
+        },
+        {
+          "sig": "function swapRouter() view returns (address)"
+        }
+      ]
+    },
+    {
+      "group": "HARBOR",
+      "project": "Meta Pay",
+      "name": "MetaPaySwapRouter",
+      "address": "0x66b0F06a3960f31B0C6a7132917fF12cD6e37Eb2"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Meta Pay",
+      "name": "WMEC",
+      "address": "0x73bc53fB104CA39E5FBfaf870ed185C94D81893E",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ]
+    },
+    {
+      "group": "HARBOR",
+      "project": "Meta Pay",
+      "name": "mUSDT",
+      "address": "0x427C9625E57d6c47d2850a2C5366AB094515C2C3",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ]
+    },
+    {
+      "group": "HARBOR",
+      "project": "Meta Pay",
+      "name": "mUSDC",
+      "address": "0x61F2D51798C9644c9A42BD13fa3f13846B53aac8",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ]
+    },
+    {
+      "group": "HARBOR",
+      "project": "Meta Pay",
+      "name": "IDRC",
+      "address": "0xb4d995c522e368360613E913160A1ACF5b1bdb1c",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ]
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "name": "SuccessionModule r5b",
+      "address": "0x56b08e67346ccd4383a6e5cd89ed7e57ee34a47b",
+      "saveCode": true
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "name": "SuccessionModule r5 (superseded)",
+      "address": "0x2c76341dc1c347605226ef7a5d4c4c7f7d8ce694",
+      "saveCode": true
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "name": "EstateVault",
+      "address": "0x37cac322c2b83e0fc242413e9b54319420294ae4"
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "name": "DemoERC20 dUSD",
+      "address": "0x887e364d795ff896ff3cb50f2631b62ef69ccba3",
+      "saveCode": true,
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ]
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "name": "DemoERC721 dART",
+      "address": "0x8cf78f6c8cb04852901a080fdbe1f8cda0645400",
+      "saveCode": true,
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function supportsInterface(bytes4) view returns (bool)",
+          "args": [
+            "0x80ac58cd"
+          ]
+        },
+        {
+          "sig": "function ownerOf(uint256) view returns (address)",
+          "args": [
+            "1"
+          ]
+        },
+        {
+          "sig": "function ownerOf(uint256) view returns (address)",
+          "args": [
+            "2"
+          ]
+        },
+        {
+          "sig": "function ownerOf(uint256) view returns (address)",
+          "args": [
+            "3"
+          ]
+        },
+        {
+          "sig": "function ownerOf(uint256) view returns (address)",
+          "args": [
+            "4"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "name": "SecurityToken DEMO-C",
+      "address": "0x793680f434797ae150f5aaa88072d80bc60129aa",
+      "views": [
+        {
+          "sig": "function name() view returns (string)"
+        },
+        {
+          "sig": "function symbol() view returns (string)"
+        },
+        {
+          "sig": "function decimals() view returns (uint8)"
+        },
+        {
+          "sig": "function totalSupply() view returns (uint256)"
+        }
+      ]
+    },
+    {
+      "group": "INTERNAL",
+      "project": "CHAINREPLAY",
+      "name": "CapsuleRegistry",
+      "address": "0x9085f251f2818af189d99F00891563B43aBaa388"
+    },
+    {
+      "group": "INTERNAL",
+      "project": "CHAINREPLAY",
+      "name": "ReleaseAttestor",
+      "address": "0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa"
+    },
+    {
+      "group": "INTERNAL",
+      "project": "CHAINREPLAY",
+      "name": "VaultV2Fixed",
+      "address": "0xf9Ac164420c6aCD08C921b68E1b1DE715023aFCc"
+    }
+  ],
+  "transactions": [
+    {
+      "group": "HARBOR",
+      "project": "OriginProof",
+      "label": "deploy",
+      "hash": "0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "deploy",
+      "hash": "0x782aa2a5da54c5bdfd63b51cd9bbb14520a1d4c4b99dcbdd9d3ed50a590a6035"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "createCircle",
+      "hash": "0x2a97675edf8e8e29d71cf349231ae5e373007b17b64cb503ee65af6e9c7029fb"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "fund member 2 (member)",
+      "hash": "0xee0a5c9d5849190d5ded8516824be9253fd8912bb38971f987e6301823a3ccd1"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "fund member 3 (member)",
+      "hash": "0xd91197701531828f758a6281316b6e8c998ecfe4fefd15dd127c27defb7878d9"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "addVerifiedMember member",
+      "hash": "0x738a4ffda6b589290e19e57efba5b40a8a9a03aa226105d850fb46747603c34b"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "joinCircle member 2",
+      "hash": "0x94bc17d58ca23cadf461bfb3465204e4d6815efde48e82df7c847f493664a42b"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "addVerifiedMember member",
+      "hash": "0x071610a7154ba834c7af3eaef99af79abf5fb6c8343a40d0c8e1e97dbb906536"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "joinCircle member 3",
+      "hash": "0xbe0049a388d51a54a872e7085283addaf66609ca412025a21b3006dd8708bd24"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 1 contribute member 1",
+      "hash": "0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 1 contribute member 2",
+      "hash": "0x3de4a7985ff81d2cf52e5e81e2ed189dfa30f1af71c883a2ef49a4c94956829e"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 1 contribute member 3",
+      "hash": "0x6ea2df657689cba34a8ef2bc53cece89c5a92f450525bff3ee82f7a43745dc66"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 1 payoutRound -> member",
+      "hash": "0xc7bd49ba33c3eacdeb307935ee7d1f9564a9fa6260c2c21f5ebd1652278b8dd4"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 2 contribute member 1",
+      "hash": "0x575d222cbc9d900a360293d3f0148f9fa8aec8ba24a681e252b06bfee2f930fb"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 2 contribute member 2",
+      "hash": "0xcb13497c7c27e7dcef26cf106c51c9a7ba556b274b6090069d2388d267e5a32b"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 2 contribute member 3",
+      "hash": "0xe6b325ffdf96692cc0d814a088246ab5a3b3969db52ab69bc2d1988bd5902ca0"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 2 payoutRound -> member",
+      "hash": "0x00d3272381858dca6ee02f9d52997c0f5040d92f8f40602bec08f27e7f38b139"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 3 contribute member 1",
+      "hash": "0x45339c97dade67be654747ff32370ad9df49b9c5ecc65826bade5e4c2ff3a345"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 3 contribute member 2",
+      "hash": "0xc5bea6b11c26dcc961447e71441e374f2b5df3784ec747795c299c971e6a5d4e"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 3 contribute member 3",
+      "hash": "0xc6357983ba4b10283ed51607c8f3c33d18778d335e0b7426719518186a751c10"
+    },
+    {
+      "group": "HARBOR",
+      "project": "Ajo Circle",
+      "label": "round 3 payoutRound -> member",
+      "hash": "0x6aae46363f1904a257c0a406f1e128596dea3687778e974f13ae8b1a2231879b"
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "label": "module deploy",
+      "hash": "0xef312ea59d9707e7e120ae2a57aec185ce66c78caa3cb30b6b51102706368038"
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "label": "ERC-3643 forcedTransfer (control C)",
+      "hash": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c"
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "label": "EstateVault deploy",
+      "hash": "0x034f83892b28ab13f45b165590fe0ceba361bdf75e5552b2f7017fa0a773ee79"
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "label": "vault setupPlan",
+      "hash": "0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4"
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "label": "vault lockOnDeath",
+      "hash": "0xcdee3122c09b6c7d92bc6d37975367a89384afdc1af2562c45f679f5d1792bd6"
+    },
+    {
+      "group": "PREVIOUS",
+      "project": "Succession Registrar (BEACON)",
+      "label": "change transfer agent (S case)",
+      "hash": "0xbbc849057d8694d636dff2a9aa5a633537a8d3793bc0c20cd02fc1396d17d310"
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+[
+  {
+    "id": "s9r",
+    "title": "offline replay: Succession Registrar EstateVault setupPlan (third-party, BEACON)",
+    "steps": [
+      {
+        "nav": "/capsules"
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "eval": "(() => { const b=document.querySelector('button[aria-label=\"Open capsule Succession Registrar EstateVault setupPlan (third-party, BEACON)\"]'); if(!b) return \"missing\"; b.click(); return \"opened\"; })()"
+      },
+      {
+        "wait": 6000
+      },
+      {
+        "click": "Replay offline"
+      },
+      {
+        "waitText": [
+          "OFFLINE REPLAY · NO NETWORK",
+          "Offline replay · no network",
+          "Offline replay failed",
+          "OFFLINE REPLAY FAILED"
+        ],
+        "timeout": 240000
+      },
+      {
+        "wait": 800
+      },
+      {
+        "shot": "s9-5-capsule-offline-replay"
+      }
+    ]
+  },
+  {
+    "id": "s4r",
+    "title": "offline replay: Meta Pay WMEC wrap (third-party, HARBOR)",
+    "steps": [
+      {
+        "nav": "/capsules"
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "eval": "(() => { const b=document.querySelector('button[aria-label=\"Open capsule Meta Pay WMEC wrap (third-party, HARBOR)\"]'); if(!b) return \"missing\"; b.click(); return \"opened\"; })()"
+      },
+      {
+        "wait": 6000
+      },
+      {
+        "click": "Replay offline"
+      },
+      {
+        "waitText": [
+          "OFFLINE REPLAY · NO NETWORK",
+          "Offline replay · no network",
+          "Offline replay failed",
+          "OFFLINE REPLAY FAILED"
+        ],
+        "timeout": 240000
+      },
+      {
+        "wait": 800
+      },
+      {
+        "shot": "s4-5-capsule-offline-replay"
+      }
+    ]
+  },
+  {
+    "id": "s1r",
+    "title": "offline replay: Succession Registrar ERC-3643 forcedTransfer (third-party, BEACON)",
+    "steps": [
+      {
+        "nav": "/capsules"
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "eval": "(() => { const b=document.querySelector('button[aria-label=\"Open capsule Succession Registrar ERC-3643 forcedTransfer (third-party, BEACON)\"]'); if(!b) return \"missing\"; b.click(); return \"opened\"; })()"
+      },
+      {
+        "wait": 6000
+      },
+      {
+        "click": "Replay offline"
+      },
+      {
+        "waitText": [
+          "OFFLINE REPLAY · NO NETWORK",
+          "Offline replay · no network",
+          "Offline replay failed",
+          "OFFLINE REPLAY FAILED"
+        ],
+        "timeout": 240000
+      },
+      {
+        "wait": 800
+      },
+      {
+        "shot": "s1-5-capsule-offline-replay"
+      }
+    ]
+  },
+  {
+    "id": "v1-import-valid",
+    "title": "import exported capsule",
+    "steps": [
+      {
+        "nav": "/capsules"
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "file": [
+          "#cap-file",
+          "D:/CHAINREPLAY/artifacts/external-contract-tests/capsules/succession-estatevault-setupPlan.rcap.json.gz"
+        ]
+      },
+      {
+        "waitText": [
+          "VALID",
+          "INVALID",
+          "was rejected",
+          "Verification failed"
+        ],
+        "timeout": 60000
+      },
+      {
+        "wait": 800
+      },
+      {
+        "shot": "v1-import-valid"
+      }
+    ]
+  },
+  {
+    "id": "v2-import-tampered",
+    "title": "import one-byte tampered copy",
+    "steps": [
+      {
+        "nav": "/capsules"
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "file": [
+          "#cap-file",
+          "D:/CHAINREPLAY/artifacts/external-contract-tests/capsules/TAMPERED-succession-estatevault-setupPlan.rcap.json.gz"
+        ]
+      },
+      {
+        "waitText": [
+          "VALID",
+          "INVALID",
+          "was rejected",
+          "Verification failed"
+        ],
+        "timeout": 60000
+      },
+      {
+        "wait": 800
+      },
+      {
+        "shot": "v2-import-tampered"
+      }
+    ]
+  },
+  {
+    "id": "v3-import-ratio-bomb",
+    "title": "import decompression-ratio bomb",
+    "steps": [
+      {
+        "nav": "/capsules"
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "file": [
+          "#cap-file",
+          "D:/CHAINREPLAY/artifacts/external-contract-tests/capsules/RATIO-BOMB-30MB-zeros.rcap.json.gz"
+        ]
+      },
+      {
+        "waitText": [
+          "VALID",
+          "INVALID",
+          "was rejected",
+          "Verification failed"
+        ],
+        "timeout": 60000
+      },
+      {
+        "wait": 800
+      },
+      {
+        "shot": "v3-import-ratio-bomb"
+      }
+    ]
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "s1",
+    "tx": "0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c",
+    "verdict": "DIVERGENT",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 77958,
+    "localGas": 73158,
+    "txGasLimit": 77958,
+    "chainLogs": 1,
+    "localLogs": 1,
+    "reasons": [
+      "gas-used-mismatch(-4800)"
+    ],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": true
+  },
+  {
+    "id": "s2",
+    "tx": "0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009",
+    "verdict": "DIVERGENT",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 124039,
+    "localGas": 104139,
+    "txGasLimit": 126229,
+    "chainLogs": 1,
+    "localLogs": 1,
+    "reasons": [
+      "gas-used-mismatch(-19900)"
+    ],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": false
+  },
+  {
+    "id": "s3",
+    "tx": "0xc7bd49ba33c3eacdeb307935ee7d1f9564a9fa6260c2c21f5ebd1652278b8dd4",
+    "verdict": "DIVERGENT",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 82136,
+    "localGas": 65709,
+    "txGasLimit": 84318,
+    "chainLogs": 1,
+    "localLogs": 1,
+    "reasons": [
+      "gas-used-mismatch(-16427)"
+    ],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": false
+  },
+  {
+    "id": "s4",
+    "tx": "0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2",
+    "verdict": "MATCH",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 68951,
+    "localGas": 68951,
+    "txGasLimit": 68951,
+    "chainLogs": 2,
+    "localLogs": 2,
+    "reasons": [],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": true
+  },
+  {
+    "id": "s5",
+    "tx": "0xc03d68c04137e3219850a6a0c9619207107da14ffa7684ae80afb82fcd9cc493",
+    "verdict": "MATCH",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 714213,
+    "localGas": 714213,
+    "txGasLimit": 714213,
+    "chainLogs": 1,
+    "localLogs": 1,
+    "reasons": [],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": true
+  },
+  {
+    "id": "s6",
+    "tx": "0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706",
+    "verdict": "MATCH",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 2866099,
+    "localGas": 2866099,
+    "txGasLimit": 2866099,
+    "chainLogs": 0,
+    "localLogs": 0,
+    "reasons": [],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": true
+  },
+  {
+    "id": "s7",
+    "tx": "0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2",
+    "verdict": "DIVERGENT",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 265419,
+    "localGas": 212336,
+    "txGasLimit": 335801,
+    "chainLogs": 4,
+    "localLogs": 4,
+    "reasons": [
+      "gas-used-mismatch(-53083)"
+    ],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": false
+  },
+  {
+    "id": "s8",
+    "tx": "0x53acf6c2d0cbb6c22f499180d3aa94b39852dd4cae10efc5050ff32c468761e1",
+    "verdict": "DIVERGENT",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 702404,
+    "localGas": 699604,
+    "txGasLimit": 880737,
+    "chainLogs": 2,
+    "localLogs": 2,
+    "reasons": [
+      "gas-used-mismatch(-2800)"
+    ],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": false
+  },
+  {
+    "id": "s9",
+    "tx": "0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4",
+    "verdict": "MATCH",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 269340,
+    "localGas": 269340,
+    "txGasLimit": 269340,
+    "chainLogs": 1,
+    "localLogs": 1,
+    "reasons": [],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": true
+  },
+  {
+    "id": "c1",
+    "tx": "0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f",
+    "verdict": "MATCH",
+    "chainStatus": "success",
+    "localStatus": "success",
+    "chainGas": 70379,
+    "localGas": 70379,
+    "txGasLimit": 87973,
+    "chainLogs": 1,
+    "localLogs": 1,
+    "reasons": [],
+    "divergenceSources": [],
+    "gasUsedEqualsLimit": false
+  }
+]

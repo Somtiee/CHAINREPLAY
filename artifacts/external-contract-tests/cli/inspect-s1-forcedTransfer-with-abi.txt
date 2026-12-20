@@ -1,0 +1,17 @@
+Tier A | LIVE | live | tx 0x491a46850450f7f0d7c03f0a1c1356b85d714e620fe5d48ab330b721ec27038c
+  from:    0xac3a34cb9d7cebba4e0f84d088bf876ac1e5ca57
+  to:      0x793680f434797ae150f5aaa88072d80bc60129aa
+  value:   0 wei
+  nonce:   3  gas limit: 77958  type: eip1559
+  input:   0x9fc1d0e7000000000000000000000000df36ac44794683b189fb61961e43fa906ad2a99e... (100 bytes)
+  block:   5282209  txIndex: 0  hash: 0xcf7bec95bb66dc39e0c5f53e455eae0c8bb9f24fb0cf67dcca5edf5a3b227aa6
+  block time: 1794491173  miner: 0xbf6527a34bedaa744351acb903ecf7b21e18f598
+  status:  SUCCESS  gasUsed: 77958  logs: 1  type: eip1559
+  cosmos:  found  hash 95EACD10306111861F1A815371FF50FCE2D79107685236FC1BE0EDF23B9B8589  height 5282209
+  evidence sources:
+    - evm-rpc: LIVE https://beta-hub-8545.explorer-testnet.me (ep_4eaf2186e875e078), http://118.175.0.249:8545 (ep_8cf6a6292787b55e)
+    - hub-rest: LIVE https://beta-hub-1317.explorer-testnet.me (ep_005e58b93b4b5fdd)
+  decoded calldata: forcedTransfer(address,address,uint256)  [selector 0x9fc1d0e7]
+    args: from: address = 0xDf36aC44794683b189fb61961E43Fa906aD2A99E, to: address = 0xA47Da2E28E613a4980b902A59C91d0D113dE1363, amount: uint256 = 9000
+  event: Transfer(address,address,uint256) at 0x793680f434797ae150f5aaa88072d80bc60129aa [from: address = 0xDf36aC44794683b189fb61961E43Fa906aD2A99E, to: address = 0xA47Da2E28E613a4980b902A59C91d0D113dE1363, value: uint256 = 9000]
+  tier: A  status: complete  inspectedAt: 2026-12-20T11:20:47.875Z

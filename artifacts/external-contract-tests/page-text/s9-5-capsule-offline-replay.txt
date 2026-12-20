@@ -1,0 +1,120 @@
+URL: http://127.0.0.1:8797/capsules
+Captured: 2026-12-20T11:19:43.842Z
+
+REPLAYCAPSULES · CHAINREPLAY.CAPSULE/V1
+ReplayCapsules
+
+A capsule is one hashed, signed file holding a transaction, its prestate and its evidence. Anyone can verify it and replay it offline.
+
+Import & verify
+New capsule
+Library
+4 stored locally
+CAPSULE	CONTENT HASH	TRANSACTION	SIZE	
+ACTIONS
+
+
+VaultV2Fixed withdraw(0) revert on ME testnet
+harbor-2026
+vault-revert
+	
+sha256:a8ea94…a46b
+	
+0x646061…2f34
+	2.1 KB	Open
+
+Succession Registrar EstateVault setupPlan (third-party, BEACON)
+external
+beacon
+succession-registrar
+	
+sha256:76bbb3…0c93
+	
+0x779c76…dfa4
+	28.2 KB	Open
+
+Meta Pay WMEC wrap (third-party, HARBOR)
+external
+harbor
+meta-pay
+	
+sha256:32a6a2…0291
+	
+0xffcbd7…f9b2
+	3.2 KB	Open
+
+Succession Registrar ERC-3643 forcedTransfer (third-party, BEACON)
+external
+beacon
+succession-registrar
+	
+sha256:062aa0…0562
+	
+0x491a46…038c
+	7.5 KB	Open
+Succession Registrar EstateVault setupPlan (third-party, BEACON)
+sha256:76bbb376e5b…a50c93
+Replay offline
+Download
+Anchor
+Integrity
+VALID
+Content hash verified
+Recomputed SHA-256 over the canonical JSON equals the declared hash.
+Signature valid · ed25519
+ed25519 key ed25519:b3bcf29a5c0b6a00 (this install)
+Not anchored on ME
+CapsuleRegistry has no anchor for this content hash. Anchor it from your own wallet if you want a public timestamp.
+Contents
+Transaction
+0x779c76f2…73dfa4
+Block
+#5,283,608
+index 0
+Prestate
+5 accounts ·
+B:prestateTracer
+Evidence
+A · receipt
+B · prestateTracer
+Tags
+external
+beacon
+succession-registrar
+Redactions
+none
+Format
+chainreplay.capsule/v1
+Capsule JSON
+OFFLINE REPLAY · NO NETWORK
+MATCH
+Tier C · offline Anvil
+state B:prestateTracer
+470 ms
+Local execution
+Status
+SUCCESS
+gasUsed
+269,340
+Logs
+1
+Prestate
+5 accounts · 14 slots
+Nonce
+unchanged
+Differences
+None
+Status, gasUsed, log count and return data match the receipt recorded in the capsule.
+Create from a transaction
+LIVE
+Transaction hash
+Title
+Tags (comma separated)
+Notes
+Recorded fixtures only (no network)
+Scan for secrets
+Create capsule
+Import & verify
+Capsule file (.rcap.json.gz)
+
+Checked for size (20 MB), decompression ratio, schema, content hash and signatures before anything runs. Verification does not store the file.

@@ -1,0 +1,100 @@
+== s2: Ajo Circle (HARBOR): round 1 contribute (payable)
+  ok   {"nav":"/inspect/0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009"} 
+  ok   {"waitText":["Executed successfully","Reverted","failed","Contract created","created"],"ti found "Executed successfully"
+  ok   {"shot":"s2-1-inspect"} s2-1-inspect.png 1440x1297
+  ok   {"click":"Call tree"} 
+  ok   {"click":"Fetch call tree"} 
+  ok   {"waitText":["Tier B · node TraceTx","Tier C","unavailable","failed"],"timeout":150000} found "Tier B · node TraceTx"
+  ok   {"shot":"s2-2-calltree"} s2-2-calltree.png 1440x1000
+  ok   {"nav":"/replay/0xfee05b65bbbeb2edf294b1a4b2e0ce85e36fd3c4374f10c6ea4de943fe4c7009"} 
+  ok   {"waitText":["ACTUAL:","Replay failed","failed"],"timeout":240000} found "ACTUAL:"
+  ok   {"shot":"s2-3-replay"} s2-3-replay.png 1440x1598
+== s3: Ajo Circle (HARBOR): round 1 payoutRound
+  ok   {"nav":"/inspect/0xc7bd49ba33c3eacdeb307935ee7d1f9564a9fa6260c2c21f5ebd1652278b8dd4"} 
+  ok   {"waitText":["Executed successfully","Reverted","failed","Contract created","created"],"ti found "Executed successfully"
+  ok   {"shot":"s3-1-inspect"} s3-1-inspect.png 1440x1297
+  ok   {"click":"Call tree"} 
+  ok   {"click":"Fetch call tree"} 
+  ok   {"waitText":["Tier B · node TraceTx","Tier C","unavailable","failed"],"timeout":150000} found "Tier B · node TraceTx"
+  ok   {"shot":"s3-2-calltree"} s3-2-calltree.png 1440x1000
+  ok   {"nav":"/replay/0xc7bd49ba33c3eacdeb307935ee7d1f9564a9fa6260c2c21f5ebd1652278b8dd4"} 
+  ok   {"waitText":["ACTUAL:","Replay failed","failed"],"timeout":240000} found "ACTUAL:"
+  ok   {"shot":"s3-3-replay"} s3-3-replay.png 1440x1598
+== s4: Meta Pay (HARBOR): WMEC wrap during router seeding
+  ok   {"nav":"/inspect/0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2"} 
+  ok   {"waitText":["Executed successfully","Reverted","failed","Contract created","created"],"ti found "Executed successfully"
+  ok   {"shot":"s4-1-inspect"} s4-1-inspect.png 1440x1297
+  ok   {"click":"Call tree"} 
+  ok   {"click":"Fetch call tree"} 
+  ok   {"waitText":["Tier B · node TraceTx","Tier C","unavailable","failed"],"timeout":150000} found "Tier B · node TraceTx"
+  ok   {"shot":"s4-2-calltree"} s4-2-calltree.png 1440x1000
+  ok   {"nav":"/replay/0xffcbd769df7510d2be6a8cadac83ed2957863591fa641425fca089524da9f9b2"} 
+  ok   {"waitText":["ACTUAL:","Replay failed","failed"],"timeout":240000} found "ACTUAL:"
+  ok   {"shot":"s4-3-replay"} s4-3-replay.png 1440x1419
+== s5: Meta Pay (HARBOR): MetaPaySwapRouter seeding call
+  ok   {"nav":"/inspect/0xc03d68c04137e3219850a6a0c9619207107da14ffa7684ae80afb82fcd9cc493"} 
+  ok   {"waitText":["Executed successfully","Reverted","failed","Contract created","created"],"ti found "Executed successfully"
+  ok   {"shot":"s5-1-inspect"} s5-1-inspect.png 1440x1289
+  ok   {"click":"Call tree"} 
+  ok   {"click":"Fetch call tree"} 
+  ok   {"waitText":["Tier B · node TraceTx","Tier C","unavailable","failed"],"timeout":150000} found "Tier B · node TraceTx"
+  ok   {"shot":"s5-2-calltree"} s5-2-calltree.png 1440x1000
+  ok   {"nav":"/replay/0xc03d68c04137e3219850a6a0c9619207107da14ffa7684ae80afb82fcd9cc493"} 
+  ok   {"waitText":["ACTUAL:","Replay failed","failed"],"timeout":240000} found "ACTUAL:"
+  ok   {"shot":"s5-3-replay"} s5-3-replay.png 1440x1419
+== s6: OriginProof (HARBOR): contract creation
+  ok   {"nav":"/inspect/0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706"} 
+  ok   {"waitText":["Executed successfully","Reverted","failed","Contract created","created"],"ti found "Executed successfully"
+  ok   {"shot":"s6-1-inspect"} s6-1-inspect.png 1440x1289
+  ok   {"click":"Call tree"} 
+  ok   {"click":"Fetch call tree"} 
+  ok   {"waitText":["Tier B · node TraceTx","Tier C","unavailable","failed"],"timeout":150000} found "Tier B · node TraceTx"
+  ok   {"shot":"s6-2-calltree"} s6-2-calltree.png 1440x1000
+  ok   {"nav":"/replay/0xe162495961fc364b1f2ac00348cb3738201b5b6d38e26376c6b8cacd04f07706"} 
+  ok   {"waitText":["ACTUAL:","Replay failed","failed"],"timeout":240000} found "ACTUAL:"
+  ok   {"shot":"s6-3-replay"} s6-3-replay.png 1440x1419
+== s7: Independent: two-token router call
+  ok   {"nav":"/inspect/0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2"} 
+  ok   {"waitText":["Executed successfully","Reverted","failed","Contract created","created"],"ti found "Executed successfully"
+  ok   {"shot":"s7-1-inspect"} s7-1-inspect.png 1440x1361
+  ok   {"click":"Call tree"} 
+  ok   {"click":"Fetch call tree"} 
+  ok   {"waitText":["Tier B · node TraceTx","Tier C","unavailable","failed"],"timeout":150000} found "Tier B · node TraceTx"
+  ok   {"shot":"s7-2-calltree"} s7-2-calltree.png 1440x1166
+  ok   {"nav":"/replay/0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2"} 
+  ok   {"waitText":["ACTUAL:","Replay failed","failed"],"timeout":240000} found "ACTUAL:"
+  ok   {"shot":"s7-3-replay"} s7-3-replay.png 1440x1598
+== s8: Independent: factory call that deploys a token
+  ok   {"nav":"/inspect/0x53acf6c2d0cbb6c22f499180d3aa94b39852dd4cae10efc5050ff32c468761e1"} 
+  ok   {"waitText":["Executed successfully","Reverted","failed","Contract created","created"],"ti found "Executed successfully"
+  ok   {"shot":"s8-1-inspect"} s8-1-inspect.png 1440x1297
+  ok   {"click":"Call tree"} 
+  ok   {"click":"Fetch call tree"} 
+  ok   {"waitText":["Tier B · node TraceTx","Tier C","unavailable","failed"],"timeout":150000} found "Tier B · node TraceTx"
+  ok   {"shot":"s8-2-calltree"} s8-2-calltree.png 1440x1000
+  ok   {"nav":"/replay/0x53acf6c2d0cbb6c22f499180d3aa94b39852dd4cae10efc5050ff32c468761e1"} 
+  ok   {"waitText":["ACTUAL:","Replay failed","failed"],"timeout":240000} found "ACTUAL:"
+  ok   {"shot":"s8-3-replay"} s8-3-replay.png 1440x1598
+== s9: Succession Registrar (BEACON): EstateVault setupPlan (ERC-20 + ERC-721 deposits)
+  ok   {"nav":"/inspect/0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4"} 
+  ok   {"waitText":["Executed successfully","Reverted","failed","Contract created","created"],"ti found "Executed successfully"
+  ok   {"shot":"s9-1-inspect"} s9-1-inspect.png 1440x1297
+  ok   {"click":"Call tree"} 
+  ok   {"click":"Fetch call tree"} 
+  ok   {"waitText":["Tier B · node TraceTx","Tier C","unavailable","failed"],"timeout":150000} found "Tier B · node TraceTx"
+  ok   {"shot":"s9-2-calltree"} s9-2-calltree.png 1440x1000
+  ok   {"nav":"/replay/0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4"} 
+  ok   {"waitText":["ACTUAL:","Replay failed","failed"],"timeout":240000} found "ACTUAL:"
+  ok   {"shot":"s9-3-replay"} s9-3-replay.png 1440x1419
+== c1: INTERNAL CONTROL: CHAINREPLAY known-good tx
+  ok   {"nav":"/inspect/0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f"} 
+  ok   {"waitText":["Executed successfully","Reverted","failed","Contract created","created"],"ti found "Executed successfully"
+  ok   {"shot":"c1-1-inspect"} c1-1-inspect.png 1440x1297
+  ok   {"click":"Call tree"} 
+  ok   {"click":"Fetch call tree"} 
+  ok   {"waitText":["Tier B · node TraceTx","Tier C","unavailable","failed"],"timeout":150000} found "Tier B · node TraceTx"
+  ok   {"shot":"c1-2-calltree"} c1-2-calltree.png 1440x1000
+  ok   {"nav":"/replay/0x57a8196d66b70fc6deb19595185dc0d04d408ab078bfa06a2cb0b05088209b2f"} 
+  ok   {"waitText":["ACTUAL:","Replay failed","failed"],"timeout":240000} found "ACTUAL:"
+  ok   {"shot":"c1-3-replay"} c1-3-replay.png 1440x1419
+log: D:\CHAINREPLAY\artifacts\external-contract-tests\capture-log-2026-12-20T11-05-12-580Z.json; console errors: 0

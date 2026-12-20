@@ -1,0 +1,49 @@
+== s9r: offline replay: Succession Registrar EstateVault setupPlan (third-party, BEACON)
+  ok   {"nav":"/capsules"} 
+  ok   {"wait":1500} 
+  ok   {"eval":"(() => { const b=document.querySelector('button[aria-label=\"Open capsule Success "opened"
+  ok   {"wait":6000} 
+  ok   {"click":"Replay offline"} 
+  ok   {"waitText":["OFFLINE REPLAY · NO NETWORK","Offline replay · no network","Offline replay f found "OFFLINE REPLAY · NO NETWORK"
+  ok   {"wait":800} 
+  ok   {"shot":"s9-5-capsule-offline-replay"} s9-5-capsule-offline-replay.png 1440x2178
+== s4r: offline replay: Meta Pay WMEC wrap (third-party, HARBOR)
+  ok   {"nav":"/capsules"} 
+  ok   {"wait":1500} 
+  ok   {"eval":"(() => { const b=document.querySelector('button[aria-label=\"Open capsule Meta Pa "opened"
+  ok   {"wait":6000} 
+  ok   {"click":"Replay offline"} 
+  ok   {"waitText":["OFFLINE REPLAY · NO NETWORK","Offline replay · no network","Offline replay f found "OFFLINE REPLAY · NO NETWORK"
+  ok   {"wait":800} 
+  ok   {"shot":"s4-5-capsule-offline-replay"} s4-5-capsule-offline-replay.png 1440x2179
+== s1r: offline replay: Succession Registrar ERC-3643 forcedTransfer (third-party, BEACON)
+  ok   {"nav":"/capsules"} 
+  ok   {"wait":1500} 
+  ok   {"eval":"(() => { const b=document.querySelector('button[aria-label=\"Open capsule Success "opened"
+  ok   {"wait":6000} 
+  ok   {"click":"Replay offline"} 
+  ok   {"waitText":["OFFLINE REPLAY · NO NETWORK","Offline replay · no network","Offline replay f found "OFFLINE REPLAY · NO NETWORK"
+  ok   {"wait":800} 
+  ok   {"shot":"s1-5-capsule-offline-replay"} s1-5-capsule-offline-replay.png 1440x2179
+== v1-import-valid: import exported capsule
+  ok   {"nav":"/capsules"} 
+  ok   {"wait":1500} 
+  ok   {"file":["#cap-file","D:/CHAINREPLAY/artifacts/external-contract-tests/capsules/succession 
+  ok   {"waitText":["VALID","INVALID","was rejected","Verification failed"],"timeout":60000} found "VALID"
+  ok   {"wait":800} 
+  ok   {"shot":"v1-import-valid"} v1-import-valid.png 1440x1230
+== v2-import-tampered: import one-byte tampered copy
+  ok   {"nav":"/capsules"} 
+  ok   {"wait":1500} 
+  ok   {"file":["#cap-file","D:/CHAINREPLAY/artifacts/external-contract-tests/capsules/TAMPERED-s 
+  ok   {"waitText":["VALID","INVALID","was rejected","Verification failed"],"timeout":60000} found "was rejected"
+  ok   {"wait":800} 
+  ok   {"shot":"v2-import-tampered"} v2-import-tampered.png 1440x1136
+== v3-import-ratio-bomb: import decompression-ratio bomb
+  ok   {"nav":"/capsules"} 
+  ok   {"wait":1500} 
+  ok   {"file":["#cap-file","D:/CHAINREPLAY/artifacts/external-contract-tests/capsules/RATIO-BOMB 
+  ok   {"waitText":["VALID","INVALID","was rejected","Verification failed"],"timeout":60000} found "was rejected"
+  ok   {"wait":800} 
+  ok   {"shot":"v3-import-ratio-bomb"} v3-import-ratio-bomb.png 1440x1136
+log: D:\CHAINREPLAY\artifacts\external-contract-tests\capture-log-2026-12-20T11-20-19-738Z.json; console errors: 2

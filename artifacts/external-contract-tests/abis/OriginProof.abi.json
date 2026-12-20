@@ -1,0 +1,475 @@
+[
+ {
+  "type": "function",
+  "name": "VERSION",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "string",
+    "internalType": "string"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "attachManifest",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   },
+   {
+    "name": "manifestHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "findByPhash",
+  "inputs": [
+   {
+    "name": "phash",
+    "type": "bytes8",
+    "internalType": "bytes8"
+   },
+   {
+    "name": "maxDistance",
+    "type": "uint8",
+    "internalType": "uint8"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "matches",
+    "type": "bytes32[]",
+    "internalType": "bytes32[]"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "hashAt",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "isRegistered",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "register",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   },
+   {
+    "name": "phash",
+    "type": "bytes8",
+    "internalType": "bytes8"
+   },
+   {
+    "name": "contentType",
+    "type": "string",
+    "internalType": "string"
+   },
+   {
+    "name": "title",
+    "type": "string",
+    "internalType": "string"
+   },
+   {
+    "name": "meId",
+    "type": "string",
+    "internalType": "string"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "isFirst",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "register",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   },
+   {
+    "name": "phash",
+    "type": "bytes8",
+    "internalType": "bytes8"
+   },
+   {
+    "name": "contentType",
+    "type": "string",
+    "internalType": "string"
+   },
+   {
+    "name": "title",
+    "type": "string",
+    "internalType": "string"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "isFirst",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "registerBatch",
+  "inputs": [
+   {
+    "name": "contentHashes",
+    "type": "bytes32[]",
+    "internalType": "bytes32[]"
+   },
+   {
+    "name": "phashes",
+    "type": "bytes8[]",
+    "internalType": "bytes8[]"
+   },
+   {
+    "name": "contentTypes",
+    "type": "string[]",
+    "internalType": "string[]"
+   },
+   {
+    "name": "titles",
+    "type": "string[]",
+    "internalType": "string[]"
+   },
+   {
+    "name": "meId",
+    "type": "string",
+    "internalType": "string"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "firsts",
+    "type": "bool[]",
+    "internalType": "bool[]"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "registerBatch",
+  "inputs": [
+   {
+    "name": "contentHashes",
+    "type": "bytes32[]",
+    "internalType": "bytes32[]"
+   },
+   {
+    "name": "phashes",
+    "type": "bytes8[]",
+    "internalType": "bytes8[]"
+   },
+   {
+    "name": "contentTypes",
+    "type": "string[]",
+    "internalType": "string[]"
+   },
+   {
+    "name": "titles",
+    "type": "string[]",
+    "internalType": "string[]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "firsts",
+    "type": "bool[]",
+    "internalType": "bool[]"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "registrationCount",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "reportCopy",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   },
+   {
+    "name": "url",
+    "type": "string",
+    "internalType": "string"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "reportCount",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "totalRecords",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "verify",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "record",
+    "type": "tuple",
+    "internalType": "struct OriginProof.Record",
+    "components": [
+     {
+      "name": "uploader",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "timestamp",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "blockNumber",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "contentType",
+      "type": "string",
+      "internalType": "string"
+     },
+     {
+      "name": "title",
+      "type": "string",
+      "internalType": "string"
+     },
+     {
+      "name": "registrations",
+      "type": "uint256",
+      "internalType": "uint256"
+     },
+     {
+      "name": "perceptualHash",
+      "type": "bytes8",
+      "internalType": "bytes8"
+     },
+     {
+      "name": "meId",
+      "type": "string",
+      "internalType": "string"
+     },
+     {
+      "name": "manifestHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ]
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "event",
+  "name": "ContentRegistered",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "indexed": true,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "uploader",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "timestamp",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   },
+   {
+    "name": "contentType",
+    "type": "string",
+    "indexed": false,
+    "internalType": "string"
+   },
+   {
+    "name": "title",
+    "type": "string",
+    "indexed": false,
+    "internalType": "string"
+   },
+   {
+    "name": "perceptualHash",
+    "type": "bytes8",
+    "indexed": false,
+    "internalType": "bytes8"
+   },
+   {
+    "name": "isFirst",
+    "type": "bool",
+    "indexed": false,
+    "internalType": "bool"
+   },
+   {
+    "name": "meId",
+    "type": "string",
+    "indexed": false,
+    "internalType": "string"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "CopyReported",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "indexed": true,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "reporter",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "url",
+    "type": "string",
+    "indexed": false,
+    "internalType": "string"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "ManifestAttached",
+  "inputs": [
+   {
+    "name": "contentHash",
+    "type": "bytes32",
+    "indexed": true,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "manifestHash",
+    "type": "bytes32",
+    "indexed": false,
+    "internalType": "bytes32"
+   }
+  ],
+  "anonymous": false
+ }
+]

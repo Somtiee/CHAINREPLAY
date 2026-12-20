@@ -1,0 +1,25 @@
+[
+  {
+    "id": "n1",
+    "title": "ME Network identity",
+    "steps": [
+      {
+        "nav": "/network"
+      },
+      {
+        "waitText": [
+          "Operational",
+          "Degraded",
+          "Unavailable"
+        ],
+        "timeout": 90000
+      },
+      {
+        "wait": 1000
+      },
+      {
+        "shot": "n1-me-network-identity"
+      }
+    ]
+  }
+]

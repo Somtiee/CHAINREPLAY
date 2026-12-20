@@ -1,0 +1,433 @@
+{
+  "base": "http://127.0.0.1:8797",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 413 (Payload Too Large)"
+  ],
+  "log": [
+    {
+      "flow": "s9r",
+      "step": {
+        "nav": "/capsules"
+      },
+      "ok": true,
+      "ms": 1284,
+      "note": ""
+    },
+    {
+      "flow": "s9r",
+      "step": {
+        "wait": 1500
+      },
+      "ok": true,
+      "ms": 1505,
+      "note": ""
+    },
+    {
+      "flow": "s9r",
+      "step": {
+        "eval": "(() => { const b=document.querySelector('button[aria-label=\"Open capsule Succession Registrar EstateVault setupPlan (third-party, BEACON)\"]'); if(!b) return \"missing\"; b.click(); return \"opened\"; })()"
+      },
+      "ok": true,
+      "ms": 7,
+      "note": "\"opened\""
+    },
+    {
+      "flow": "s9r",
+      "step": {
+        "wait": 6000
+      },
+      "ok": true,
+      "ms": 6002,
+      "note": ""
+    },
+    {
+      "flow": "s9r",
+      "step": {
+        "click": "Replay offline"
+      },
+      "ok": true,
+      "ms": 434,
+      "note": ""
+    },
+    {
+      "flow": "s9r",
+      "step": {
+        "waitText": [
+          "OFFLINE REPLAY · NO NETWORK",
+          "Offline replay · no network",
+          "Offline replay failed",
+          "OFFLINE REPLAY FAILED"
+        ],
+        "timeout": 240000
+      },
+      "ok": true,
+      "ms": 1330,
+      "note": "found \"OFFLINE REPLAY · NO NETWORK\""
+    },
+    {
+      "flow": "s9r",
+      "step": {
+        "wait": 800
+      },
+      "ok": true,
+      "ms": 803,
+      "note": ""
+    },
+    {
+      "flow": "s9r",
+      "step": {
+        "shot": "s9-5-capsule-offline-replay"
+      },
+      "ok": true,
+      "ms": 281,
+      "note": "s9-5-capsule-offline-replay.png 1440x2178"
+    },
+    {
+      "flow": "s4r",
+      "step": {
+        "nav": "/capsules"
+      },
+      "ok": true,
+      "ms": 1011,
+      "note": ""
+    },
+    {
+      "flow": "s4r",
+      "step": {
+        "wait": 1500
+      },
+      "ok": true,
+      "ms": 1515,
+      "note": ""
+    },
+    {
+      "flow": "s4r",
+      "step": {
+        "eval": "(() => { const b=document.querySelector('button[aria-label=\"Open capsule Meta Pay WMEC wrap (third-party, HARBOR)\"]'); if(!b) return \"missing\"; b.click(); return \"opened\"; })()"
+      },
+      "ok": true,
+      "ms": 48,
+      "note": "\"opened\""
+    },
+    {
+      "flow": "s4r",
+      "step": {
+        "wait": 6000
+      },
+      "ok": true,
+      "ms": 6012,
+      "note": ""
+    },
+    {
+      "flow": "s4r",
+      "step": {
+        "click": "Replay offline"
+      },
+      "ok": true,
+      "ms": 416,
+      "note": ""
+    },
+    {
+      "flow": "s4r",
+      "step": {
+        "waitText": [
+          "OFFLINE REPLAY · NO NETWORK",
+          "Offline replay · no network",
+          "Offline replay failed",
+          "OFFLINE REPLAY FAILED"
+        ],
+        "timeout": 240000
+      },
+      "ok": true,
+      "ms": 1332,
+      "note": "found \"OFFLINE REPLAY · NO NETWORK\""
+    },
+    {
+      "flow": "s4r",
+      "step": {
+        "wait": 800
+      },
+      "ok": true,
+      "ms": 800,
+      "note": ""
+    },
+    {
+      "flow": "s4r",
+      "step": {
+        "shot": "s4-5-capsule-offline-replay"
+      },
+      "ok": true,
+      "ms": 256,
+      "note": "s4-5-capsule-offline-replay.png 1440x2179"
+    },
+    {
+      "flow": "s1r",
+      "step": {
+        "nav": "/capsules"
+      },
+      "ok": true,
+      "ms": 995,
+      "note": ""
+    },
+    {
+      "flow": "s1r",
+      "step": {
+        "wait": 1500
+      },
+      "ok": true,
+      "ms": 1500,
+      "note": ""
+    },
+    {
+      "flow": "s1r",
+      "step": {
+        "eval": "(() => { const b=document.querySelector('button[aria-label=\"Open capsule Succession Registrar ERC-3643 forcedTransfer (third-party, BEACON)\"]'); if(!b) return \"missing\"; b.click(); return \"opened\"; })()"
+      },
+      "ok": true,
+      "ms": 6,
+      "note": "\"opened\""
+    },
+    {
+      "flow": "s1r",
+      "step": {
+        "wait": 6000
+      },
+      "ok": true,
+      "ms": 6015,
+      "note": ""
+    },
+    {
+      "flow": "s1r",
+      "step": {
+        "click": "Replay offline"
+      },
+      "ok": true,
+      "ms": 416,
+      "note": ""
+    },
+    {
+      "flow": "s1r",
+      "step": {
+        "waitText": [
+          "OFFLINE REPLAY · NO NETWORK",
+          "Offline replay · no network",
+          "Offline replay failed",
+          "OFFLINE REPLAY FAILED"
+        ],
+        "timeout": 240000
+      },
+      "ok": true,
+      "ms": 1318,
+      "note": "found \"OFFLINE REPLAY · NO NETWORK\""
+    },
+    {
+      "flow": "s1r",
+      "step": {
+        "wait": 800
+      },
+      "ok": true,
+      "ms": 811,
+      "note": ""
+    },
+    {
+      "flow": "s1r",
+      "step": {
+        "shot": "s1-5-capsule-offline-replay"
+      },
+      "ok": true,
+      "ms": 286,
+      "note": "s1-5-capsule-offline-replay.png 1440x2179"
+    },
+    {
+      "flow": "v1-import-valid",
+      "step": {
+        "nav": "/capsules"
+      },
+      "ok": true,
+      "ms": 983,
+      "note": ""
+    },
+    {
+      "flow": "v1-import-valid",
+      "step": {
+        "wait": 1500
+      },
+      "ok": true,
+      "ms": 1513,
+      "note": ""
+    },
+    {
+      "flow": "v1-import-valid",
+      "step": {
+        "file": [
+          "#cap-file",
+          "D:/CHAINREPLAY/artifacts/external-contract-tests/capsules/succession-estatevault-setupPlan.rcap.json.gz"
+        ]
+      },
+      "ok": true,
+      "ms": 533,
+      "note": ""
+    },
+    {
+      "flow": "v1-import-valid",
+      "step": {
+        "waitText": [
+          "VALID",
+          "INVALID",
+          "was rejected",
+          "Verification failed"
+        ],
+        "timeout": 60000
+      },
+      "ok": true,
+      "ms": 315,
+      "note": "found \"VALID\""
+    },
+    {
+      "flow": "v1-import-valid",
+      "step": {
+        "wait": 800
+      },
+      "ok": true,
+      "ms": 800,
+      "note": ""
+    },
+    {
+      "flow": "v1-import-valid",
+      "step": {
+        "shot": "v1-import-valid"
+      },
+      "ok": true,
+      "ms": 212,
+      "note": "v1-import-valid.png 1440x1230"
+    },
+    {
+      "flow": "v2-import-tampered",
+      "step": {
+        "nav": "/capsules"
+      },
+      "ok": true,
+      "ms": 1041,
+      "note": ""
+    },
+    {
+      "flow": "v2-import-tampered",
+      "step": {
+        "wait": 1500
+      },
+      "ok": true,
+      "ms": 1509,
+      "note": ""
+    },
+    {
+      "flow": "v2-import-tampered",
+      "step": {
+        "file": [
+          "#cap-file",
+          "D:/CHAINREPLAY/artifacts/external-contract-tests/capsules/TAMPERED-succession-estatevault-setupPlan.rcap.json.gz"
+        ]
+      },
+      "ok": true,
+      "ms": 515,
+      "note": ""
+    },
+    {
+      "flow": "v2-import-tampered",
+      "step": {
+        "waitText": [
+          "VALID",
+          "INVALID",
+          "was rejected",
+          "Verification failed"
+        ],
+        "timeout": 60000
+      },
+      "ok": true,
+      "ms": 316,
+      "note": "found \"was rejected\""
+    },
+    {
+      "flow": "v2-import-tampered",
+      "step": {
+        "wait": 800
+      },
+      "ok": true,
+      "ms": 801,
+      "note": ""
+    },
+    {
+      "flow": "v2-import-tampered",
+      "step": {
+        "shot": "v2-import-tampered"
+      },
+      "ok": true,
+      "ms": 262,
+      "note": "v2-import-tampered.png 1440x1136"
+    },
+    {
+      "flow": "v3-import-ratio-bomb",
+      "step": {
+        "nav": "/capsules"
+      },
+      "ok": true,
+      "ms": 995,
+      "note": ""
+    },
+    {
+      "flow": "v3-import-ratio-bomb",
+      "step": {
+        "wait": 1500
+      },
+      "ok": true,
+      "ms": 1504,
+      "note": ""
+    },
+    {
+      "flow": "v3-import-ratio-bomb",
+      "step": {
+        "file": [
+          "#cap-file",
+          "D:/CHAINREPLAY/artifacts/external-contract-tests/capsules/RATIO-BOMB-30MB-zeros.rcap.json.gz"
+        ]
+      },
+      "ok": true,
+      "ms": 516,
+      "note": ""
+    },
+    {
+      "flow": "v3-import-ratio-bomb",
+      "step": {
+        "waitText": [
+          "VALID",
+          "INVALID",
+          "was rejected",
+          "Verification failed"
+        ],
+        "timeout": 60000
+      },
+      "ok": true,
+      "ms": 317,
+      "note": "found \"was rejected\""
+    },
+    {
+      "flow": "v3-import-ratio-bomb",
+      "step": {
+        "wait": 800
+      },
+      "ok": true,
+      "ms": 815,
+      "note": ""
+    },
+    {
+      "flow": "v3-import-ratio-bomb",
+      "step": {
+        "shot": "v3-import-ratio-bomb"
+      },
+      "ok": true,
+      "ms": 197,
+      "note": "v3-import-ratio-bomb.png 1440x1136"
+    }
+  ]
+}

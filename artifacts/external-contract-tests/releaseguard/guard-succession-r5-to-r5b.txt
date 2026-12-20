@@ -1,0 +1,25 @@
+ReleaseGuard verdict: FAIL (code 2, exit 2)
+  reportHash: sha256:69764f8900904010ccd117a7a97f83e536fb19fad7e52fe004dcc9cf6362d09f
+  signature: ed25519 ed25519:b3bcf29a5c0b6a00
+  checks:
+    - me-compatibility: PASS [static-analysis]
+    - abi-diff: FAIL [static-analysis]
+        function getCase(uint256) return types changed: ((address,address,bytes32,uint8,uint64,address,bytes32,bytes32,bytes32,bytes32,uint256,uint256,bytes32[],address[],uint16[],uint32,bytes32,uint32,uint8)) -> ((address,address,bytes32,uint8,uint64,address,bytes32,bytes32,bytes32,bytes32,uint256,uint256,bytes32[],address[],uint16[],uint32,bytes32,uint32,uint8,address,address,bool))
+        error CancelNotRequested() was added
+        event CancelRequested(uint256,address) was added
+        function requestCancel(uint256) was added
+    - differential-replay: PASS [D]
+  abi diff:
+    - output-changed [FAIL] function getCase(uint256) return types changed: ((address,address,bytes32,uint8,uint64,address,bytes32,bytes32,bytes32,bytes32,uint256,uint256,bytes32[],address[],uint16[],uint32,bytes32,uint32,uint8)) -> ((address,address,bytes32,uint8,uint64,address,bytes32,bytes32,bytes32,bytes32,uint256,uint256,bytes32[],address[],uint16[],uint32,bytes32,uint32,uint8,address,address,bool))
+    - added [WARN] error CancelNotRequested() was added
+    - added [WARN] event CancelRequested(uint256,address) was added
+    - added [WARN] function requestCancel(uint256) was added
+  replay cases (tier D):
+  failures:
+    - ABI output-changed: function getCase(uint256) return types changed: ((address,address,bytes32,uint8,uint64,address,bytes32,bytes32,bytes32,bytes32,uint256,uint256,bytes32[],address[],uint16[],uint32,bytes32,uint32,uint8)) -> ((address,address,bytes32,uint8,uint64,address,bytes32,bytes32,bytes32,bytes32,uint256,uint256,bytes32[],address[],uint16[],uint32,bytes32,uint32,uint8,address,address,bool))
+    - ABI diff check failed
+  warnings:
+    - ABI added: error CancelNotRequested() was added
+    - ABI added: event CancelRequested(uint256,address) was added
+    - ABI added: function requestCancel(uint256) was added
+exit=2

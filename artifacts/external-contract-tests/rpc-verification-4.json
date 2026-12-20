@@ -1,0 +1,54 @@
+{
+  "rpc": "https://beta-hub-8545.explorer-testnet.me",
+  "startedAt": "2026-12-20T11:22:05.123Z",
+  "chainId": 400,
+  "head": 5947946,
+  "contracts": [
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "name": "router (target of s7)",
+      "address": "0x2fec0b3292750c61128484810695892a41f3c482",
+      "code": {
+        "present": true,
+        "bytes": 10025,
+        "keccak256": "0x4870aecd939eca25fa4bcaa4723dac8b7bc582f47639cfe1fc5723f638090d6f",
+        "push0Opcodes": 0
+      },
+      "views": []
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "name": "factory (target of s8)",
+      "address": "0xad1db4c17c4f66aab112d727e45da697f698b01e",
+      "code": {
+        "present": true,
+        "bytes": 15312,
+        "keccak256": "0xcd8eed0b28b81e4dfd61be2de8cc7677c897c82e7c725e32d097b633f15a8185",
+        "push0Opcodes": 0
+      },
+      "views": []
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "name": "router (target of s2-like TXQ transfer)",
+      "address": "0xe00085886dfc574e60a1e4ce7c88dce5975d2970",
+      "code": {
+        "present": true,
+        "bytes": 7760,
+        "keccak256": "0x830072af053d880a4c85f03ac5de9463cc7b9c2934df5c8fde9725e11aebcd09",
+        "push0Opcodes": 0
+      },
+      "views": []
+    }
+  ],
+  "transactions": [],
+  "logs": [],
+  "requests": {
+    "live": 4,
+    "cached": 1
+  },
+  "finishedAt": "2026-12-20T11:22:08.225Z"
+}

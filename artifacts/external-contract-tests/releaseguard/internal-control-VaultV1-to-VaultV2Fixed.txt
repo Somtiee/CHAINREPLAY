@@ -1,0 +1,11 @@
+ReleaseGuard verdict: PASS (code 0, exit 0)
+  reportHash: sha256:b1b591a55f4ce9e10c688e9e5a19828b5506260b0c25e70a1aa3f8545ea6b3ee
+  signature: ed25519 ed25519:b3bcf29a5c0b6a00
+  checks:
+    - me-compatibility: PASS [static-analysis]
+    - abi-diff: PASS [static-analysis]
+    - differential-replay: PASS [D]
+  replay cases (tier D):
+    - scenario:partial-withdraw: PRESERVED (PASS) baseline=success/107365 candidate=success/107368 — outcome preserved
+    - scenario:full-withdraw: FIXED (PASS) baseline=revert/90929 candidate=success/99327 — baseline reverted, candidate succeeded (fix confirmed)
+    - scenario:zero-withdraw: PRESERVED (PASS) baseline=revert/88618 candidate=revert/88618 — expected outcome preserved

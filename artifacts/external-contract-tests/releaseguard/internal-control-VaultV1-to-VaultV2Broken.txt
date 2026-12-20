@@ -1,0 +1,14 @@
+ReleaseGuard verdict: FAIL (code 2, exit 2)
+  reportHash: sha256:165b820a35395f586014ad139edda03e0e363d14be7d17db555ce774cacebc57
+  signature: ed25519 ed25519:b3bcf29a5c0b6a00
+  checks:
+    - me-compatibility: PASS [static-analysis]
+    - abi-diff: PASS [static-analysis]
+    - differential-replay: FAIL [D]
+        scenario:partial-withdraw: REGRESSED (FAIL) — candidate regressed a previously successful outcome to revert
+  replay cases (tier D):
+    - scenario:partial-withdraw: REGRESSED (FAIL) baseline=success/107365 candidate=revert/90929 — candidate regressed a previously successful outcome to revert
+    - scenario:full-withdraw: FIXED (PASS) baseline=revert/90929 candidate=success/99325 — baseline reverted, candidate succeeded (fix confirmed)
+    - scenario:zero-withdraw: PRESERVED (PASS) baseline=revert/88618 candidate=revert/88618 — expected outcome preserved
+  failures:
+    - Replay scenario:partial-withdraw: REGRESSED — candidate regressed a previously successful outcome to revert

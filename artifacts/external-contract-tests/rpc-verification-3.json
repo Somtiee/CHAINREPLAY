@@ -1,0 +1,279 @@
+{
+  "rpc": "https://beta-hub-8545.explorer-testnet.me",
+  "startedAt": "2026-12-20T10:59:34.232Z",
+  "chainId": 400,
+  "head": 5947672,
+  "contracts": [
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "busiest token",
+      "address": "0xfd1a0057b21bcb61e9e6d0d3395a93200145937b",
+      "views": [
+        {
+          "call": "function name() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "MetaUSD"
+        },
+        {
+          "call": "function symbol() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "mUSD"
+        },
+        {
+          "call": "function decimals() view returns (uint8)",
+          "args": [],
+          "ok": true,
+          "value": 18
+        },
+        {
+          "call": "function totalSupply() view returns (uint256)",
+          "args": [],
+          "ok": true,
+          "value": "6215048492459411721770"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published",
+      "code": {
+        "present": true,
+        "bytes": 7970,
+        "keccak256": "0x5b0deb885bba785c7f22c47c342f938d7001e3ff47a50af23c9739ddd1614551",
+        "push0Opcodes": 0
+      }
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "token 2",
+      "address": "0x3a614d0a6c8cb66d68c8832f263703d2da3f486a",
+      "views": [
+        {
+          "call": "function name() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "TokenX Beta Test Quote"
+        },
+        {
+          "call": "function symbol() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "TXQ"
+        },
+        {
+          "call": "function decimals() view returns (uint8)",
+          "args": [],
+          "ok": true,
+          "value": 6
+        },
+        {
+          "call": "function totalSupply() view returns (uint256)",
+          "args": [],
+          "ok": true,
+          "value": "1000000000000"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published",
+      "code": {
+        "present": true,
+        "bytes": 1379,
+        "keccak256": "0x3580ed02d280be5ea5606135c874102ae90225c61250ea3ef8044c4524edbbe8",
+        "push0Opcodes": 0
+      }
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "token 3",
+      "address": "0xae83ca948eb5c8b743491f4b1f78f91adaa5ae31",
+      "views": [
+        {
+          "call": "function name() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "Meta Earth Testnet tETH"
+        },
+        {
+          "call": "function symbol() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "tETH"
+        },
+        {
+          "call": "function decimals() view returns (uint8)",
+          "args": [],
+          "ok": true,
+          "value": 18
+        },
+        {
+          "call": "function totalSupply() view returns (uint256)",
+          "args": [],
+          "ok": true,
+          "value": "1000000000000000000000"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published",
+      "code": {
+        "present": true,
+        "bytes": 2141,
+        "keccak256": "0x7c6af100f28ca4f80e11c43f79c46250eb26de86d79d748e925b924b4208f0ff",
+        "push0Opcodes": 0
+      }
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "fresh mint",
+      "address": "0x30e376090917137ff3f7b1fe775991598df8d578",
+      "views": [
+        {
+          "call": "function name() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "Dusk Quarry"
+        },
+        {
+          "call": "function symbol() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "DSQ3KFUB"
+        },
+        {
+          "call": "function decimals() view returns (uint8)",
+          "args": [],
+          "ok": true,
+          "value": 18
+        },
+        {
+          "call": "function totalSupply() view returns (uint256)",
+          "args": [],
+          "ok": true,
+          "value": "1000000000000000000000000000"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published",
+      "code": {
+        "present": true,
+        "bytes": 1957,
+        "keccak256": "0xbb2a72c050a80f39f93029e3e86a30e614301ad6921fa798d7695b81bbfdc030",
+        "push0Opcodes": 0
+      }
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed (found via Transfer logs)",
+      "name": "paired token",
+      "address": "0x516e9f10cec96ff71e37463c489b1fc9a398d63f",
+      "views": [
+        {
+          "call": "function name() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "ME Testnet Liquidity"
+        },
+        {
+          "call": "function symbol() view returns (string)",
+          "args": [],
+          "ok": true,
+          "value": "MLIQ"
+        },
+        {
+          "call": "function decimals() view returns (uint8)",
+          "args": [],
+          "ok": true,
+          "value": 18
+        },
+        {
+          "call": "function totalSupply() view returns (uint256)",
+          "args": [],
+          "ok": true,
+          "value": "946745562130177514792899408"
+        }
+      ],
+      "abiNote": "standard ERC-20 metadata only; no ABI published",
+      "code": {
+        "present": true,
+        "bytes": 1957,
+        "keccak256": "0xbb2a72c050a80f39f93029e3e86a30e614301ad6921fa798d7695b81bbfdc030",
+        "push0Opcodes": 0
+      }
+    }
+  ],
+  "transactions": [
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "label": "two-token transfer",
+      "hash": "0x3fcec33a0de0da7820b72811abb3b9edacdd425a229240a81684508a5d588fb2",
+      "found": true,
+      "receipt": true,
+      "from": "0x9ee6e127e206ca02c4853530762574d83b93dfe7",
+      "to": "0x2fec0b3292750c61128484810695892a41f3c482",
+      "block": 5944657,
+      "selector": "0x98856778",
+      "inputBytes": 324,
+      "status": 1,
+      "gasUsed": 265419,
+      "logs": 4,
+      "contractAddress": null
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "label": "token 2 transfer",
+      "hash": "0x2744c8cd50103c7f3ce0f1f8134f8a7ff042979d5188593aca3059d259f40953",
+      "found": true,
+      "receipt": true,
+      "from": "0x266a43432ea0d06deb82c6a1809d4c090ab0782b",
+      "to": "0xe00085886dfc574e60a1e4ce7c88dce5975d2970",
+      "block": 5945579,
+      "selector": "0xca1d209d",
+      "inputBytes": 36,
+      "status": 1,
+      "gasUsed": 84406,
+      "logs": 1,
+      "contractAddress": null
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "label": "token 3 + busiest transfer",
+      "hash": "0x7f96b6e7bdc28c686a573ac26bcb64ab60a7f4397d9ba1f8c64d8cab6b2441b9",
+      "found": true,
+      "receipt": true,
+      "from": "0x4a7d5c08c64789f4a0e9194e1dd9fdd78a159675",
+      "to": "0x2fec0b3292750c61128484810695892a41f3c482",
+      "block": 5944680,
+      "selector": "0x23bcd794",
+      "inputBytes": 292,
+      "status": 1,
+      "gasUsed": 227749,
+      "logs": 4,
+      "contractAddress": null
+    },
+    {
+      "group": "INDEPENDENT",
+      "project": "unattributed",
+      "label": "fresh mint",
+      "hash": "0x53acf6c2d0cbb6c22f499180d3aa94b39852dd4cae10efc5050ff32c468761e1",
+      "found": true,
+      "receipt": true,
+      "from": "0x0c888b948139c20765694da4ab82c915f0220ab0",
+      "to": "0xad1db4c17c4f66aab112d727e45da697f698b01e",
+      "block": 5944693,
+      "selector": "0x5d28560a",
+      "inputBytes": 260,
+      "status": 1,
+      "gasUsed": 702404,
+      "logs": 2,
+      "contractAddress": null
+    }
+  ],
+  "logs": [],
+  "requests": {
+    "live": 34,
+    "cached": 1
+  },
+  "finishedAt": "2026-12-20T10:59:47.745Z"
+}

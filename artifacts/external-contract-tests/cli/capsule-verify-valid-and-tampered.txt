@@ -1,0 +1,17 @@
+> node apps/cli/dist/index.js capsule verify artifacts/external-contract-tests/capsules/succession-estatevault-setupPlan.rcap.json.gz
+Capsule 0x779c76f2bcf2b18e6111acf3f26002a5de02010f326ca7cc69ba45195673dfa4
+  format: chainreplay.capsule/v1
+  contentHash: sha256:76bbb376e5b8211e23e07796ded619071644db43648a33cf3e219fa0cda50c93  (recomputed sha256:76bbb376e5b8211e23e07796ded619071644db43648a33cf3e219fa0cda50c93)
+  hash valid: yes
+  labels: hash valid, signed by CHAINREPLAY
+  signed by CHAINREPLAY: yes
+  signature ed25519: keyId=ed25519:b3bcf29a5c0b6a00 signer=- valid=true trusted=true
+  anchored (declared): no
+  state: source B:prestateTracer  accounts 5
+  evidence: tier A receipt, tier B prestateTracer
+  sizes: compressed 28902 bytes, expanded 119997 bytes
+  verdict: VALID
+exit=0
+> node apps/cli/dist/index.js capsule verify artifacts/external-contract-tests/capsules/TAMPERED-succession-estatevault-setupPlan.rcap.json.gz
+error: capsule verification failed (HASH_MISMATCH): Capsule content hash does not match the recomputed SHA-256 of its canonical content
+exit=1
