@@ -1,0 +1,5 @@
+Fresh clone of 7a5b8fe into a scratch folder, Windows cmd.exe, 2026-12-20
+install exit 0 / build exit 0 / typecheck exit 0 / test exit 0 / contracts:check exit 0
+ Test Files  22 passed | 3 skipped (25)
+      Tests  267 passed | 8 skipped (275)
+pnpm start (API_PORT=8798): /healthz ok, / 200 (web), recorded inspect tier A withdraw(uint256) ZeroAmount, guard VaultV1->VaultV2Broken FAIL

@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 D:/CHAINREPLAY
+
+
+ Test Files  22 passed | 3 skipped (25)
+      Tests  267 passed | 8 skipped (275)
+   Start at  15:32:54
+   Duration  29.41s (transform 5.84s, setup 0ms, import 53.68s, tests 18.02s, environment 6ms)
+

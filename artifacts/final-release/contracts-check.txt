@@ -1,0 +1,79 @@
+
+=== forge fmt --check ===
+$ %USERPROFILE%\.foundry\bin\forge.exe fmt --check
+forge fmt --check: OK
+
+=== forge build ===
+$ %USERPROFILE%\.foundry\bin\forge.exe build
+No files changed, compilation skipped
+forge build: OK
+
+=== forge test -vvv ===
+$ %USERPROFILE%\.foundry\bin\forge.exe test -vvv
+No files changed, compilation skipped
+
+Ran 6 tests for test/VaultV1.t.sol:VaultV1Test
+[PASS] testDepositRecordsBalance() (gas: 62972)
+[PASS] testDepositRejectsZeroValue() (gas: 8565)
+[PASS] testFullWithdrawalReverts_V1_BUG() (gas: 64364)
+[PASS] testPartialWithdrawalWorks() (gas: 72829)
+[PASS] testRepeatedPartialWithdrawalsCannotDrainLastWei_V1_BUG() (gas: 84020)
+[PASS] testWithdrawRejectsZeroAmount() (gas: 62301)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 1.53ms (853.30µs CPU time)
+
+Ran 6 tests for test/ReleaseAttestor.t.sol:ReleaseAttestorTest
+[PASS] testAllDocumentedVerdictCodesAreAccepted() (gas: 471903)
+[PASS] testAttestRejectsInvalidInputs() (gas: 13459)
+[PASS] testAttestStoresAndEmits() (gas: 174198)
+[PASS] testDuplicateAttestationRevertsAndOriginalIsPreserved() (gas: 152096)
+[PASS] testGetAttestationRevertsForUnknownReport() (gas: 15691)
+[PASS] testLaterAttestorCannotOverwriteAnExistingCommitment() (gas: 171897)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 1.54ms (1.07ms CPU time)
+
+Ran 5 tests for test/VaultV2Broken.t.sol:VaultV2BrokenTest
+[PASS] testDepositRecordsBalance() (gas: 62716)
+[PASS] testFullWithdrawalSucceeds() (gas: 54272)
+[PASS] testOverWithdrawalReverts() (gas: 63086)
+[PASS] testPartialWithdrawalReverts_V2_BROKEN_REGRESSION() (gas: 64284)
+[PASS] testWithdrawRejectsZeroAmount() (gas: 62246)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 1.08ms (786.50µs CPU time)
+
+Ran 2 tests for test/VaultDifferential.t.sol:VaultDifferentialTest
+[PASS] testFullWithdrawal_V1Fails_V2BrokenSucceeds_V2FixedSucceeds() (gas: 680899)
+[PASS] testPartialWithdrawal_V1Passes_V2BrokenFails_V2FixedPasses() (gas: 760474)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 807.00µs (554.80µs CPU time)
+
+Ran 7 tests for test/CapsuleRegistry.t.sol:CapsuleRegistryTest
+[PASS] testAnchorIsIdempotentPerHash() (gas: 107609)
+[PASS] testAnchorRejectsZeroHash() (gas: 8451)
+[PASS] testAnchorRejectsZeroKind() (gas: 8512)
+[PASS] testAnchorStoresAndEmits() (gas: 106000)
+[PASS] testFuzzAnchorAndRetrieve(bytes32,uint8,bytes32) (runs: 256, μ: 83455, ~: 99637)
+[PASS] testGetAnchorRevertsForUnknownHash() (gas: 15362)
+[PASS] testLaterCallerCannotOverwriteAnchor() (gas: 103419)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 28.33ms (28.15ms CPU time)
+
+Ran 6 tests for test/VaultV2Fixed.t.sol:VaultV2FixedTest
+[PASS] testFullWithdrawalWorks_V1RegressionFixed() (gas: 54328)
+[PASS] testFuzzWithdrawUpToBalance(uint96,uint96) (runs: 256, μ: 79506, ~: 63870)
+[PASS] testOverWithdrawalReverts() (gas: 64162)
+[PASS] testPartialWithdrawalWorks() (gas: 73165)
+[PASS] testRepeatedPartialThenFullWithdrawalSucceeds_V2RegressionFixed() (gas: 70118)
+[PASS] testZeroAmountsRevert() (gas: 63826)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 29.19ms (29.80ms CPU time)
+
+Ran 6 test suites in 36.81ms (62.48ms CPU time): 32 tests passed, 0 failed, 0 skipped (32 total tests)
+forge test -vvv: OK
+
+=== verify-no-push0 ===
+$ C:\Program Files\nodejs\node.exe D:\CHAINREPLAY\scripts\verify-no-push0.mjs
+Decoded 22 bytecode streams under out/.
+PASS: no executable PUSH0 (0x5F) opcode in any runtime or creation bytecode.
+verify-no-push0: OK
+
+=== verify-no-push0 decoder self-test ===
+$ C:\Program Files\nodejs\node.exe D:\CHAINREPLAY\scripts\verify-no-push0.test.mjs
+verify-no-push0 decoder self-test: 7/7 passed
+verify-no-push0 decoder self-test: OK
+
+All contract checks passed.

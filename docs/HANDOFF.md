@@ -1,6 +1,26 @@
 # CHAINREPLAY handoff
 
-## Latest: fixes I-1, I-2, I-4 from the external test (2026-12-20)
+## Latest: Final Execution 03, QA, security review and release freeze (2026-12-20)
+
+**Scope:** verification, one security fix, docs, and a local release tag. No new features, no redeployment, no signing, no broadcast, nothing pushed.
+
+- **Reports:**
+  - [FINAL_RELEASE_REPORT.md](FINAL_RELEASE_REPORT.md): verdicts, evidence, judging map, open issues;
+  - [FINAL_TEST_RESULTS.md](FINAL_TEST_RESULTS.md);
+  - [SECURITY_SUMMARY.md](SECURITY_SUMMARY.md);
+  - [FINAL_SUBMISSION_CHECKLIST.md](FINAL_SUBMISSION_CHECKLIST.md).
+- **Regression:** 267 passed, 8 skipped, 0 failed (baseline 245 / 8); Foundry 32/32; Paris, no PUSH0; builds; UI check 117 + 13/13 with live MATCH, DIVERGENT, FAIL and PASS; `pnpm audit` clean; fresh clone works in `cmd.exe`.
+- **Fixed:** the stored-capsule gunzip output cap (P2-6), with a test. `.env.example` now lists only real variables.
+- **Code frozen at `7a5b8fe`.** Release commit tagged `harbor-2026-final` locally.
+- **Next, owner actions:**
+  1. give the GitHub repository URL and permission to push;
+  2. record the video;
+  3. write the PDF with the final commit hash;
+  4. upload both.
+
+---
+
+## Earlier: fixes I-1, I-2, I-4 from the external test (2026-12-20)
 
 **Scope:** product fixes for three issues from the external test, at the owner's request. Nothing deployed or sent; no wallet connected. Not pushed.
 
