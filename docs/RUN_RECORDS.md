@@ -211,3 +211,20 @@ No private keys, seed phrases, keystore passwords, emails or Drive links are rec
 addresses, transaction hashes, calldata, gas values and network observations. No wallet material was
 requested, used or stored at any point. `git diff` and a scan of this file found no bare 64-hex secret-looking
 strings.
+
+## 12. Registry usage on ME testnet (CapsuleRegistry anchor, ReleaseAttestor attest)
+
+**Status (2026-12-20): PENDING. No transaction sent yet.** Read-only check at block ≈5,946,290: deployer nonce
+still **7**, `CapsuleRegistry.isAnchored(0xa8ea…a46b)` = false, `ReleaseAttestor.isAttested(0x913f…5724)` = false.
+
+Both transactions are fully prepared and reviewed in [`ONCHAIN_EVIDENCE.md`](ONCHAIN_EVIDENCE.md): target, decoded
+arguments, selector, calldata, `eth_estimateGas`, expected event and state, and risks. They will be sent one at a
+time, only after the owner's explicit approval, signed in the owner's Rabby wallet. Rows are filled in only from
+verified receipts; nothing below is a placeholder hash.
+
+| # | Contract | Function | Tx hash | Block | Status | gasUsed | Event | Post-state check | Evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `CapsuleRegistry` `0x9085f251f2818af189d99F00891563B43aBaa388` | `anchor(0xa8ea940618d1ce462c25b82315977eee6ceae705fbd5d3b148d754a1b426a46b, 1, 0x0)` | — not sent — | — | PENDING | — | — | — | `docs/evidence/capsule-vault-withdraw0-revert.rcap.json.gz` |
+| 2 | `ReleaseAttestor` `0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa` | `attest(0xf2cf…2b39, 0x913f…5724, 0 = PASS, 0x5918…5eaa)` | — not sent — | — | PENDING | — | — | — | `docs/evidence/releaseguard-VaultV1-to-VaultV2Fixed-PASS.rguard.json.gz` |
+
+What these records prove and do not prove: see `ONCHAIN_EVIDENCE.md`, "What a commitment does and does not prove".

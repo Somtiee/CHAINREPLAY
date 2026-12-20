@@ -10,6 +10,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "build": "node scripts/build-all.mjs",
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "vitest run",
     "cli:build": "pnpm --filter @chainreplay/cli build",

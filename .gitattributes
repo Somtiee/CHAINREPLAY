@@ -1,0 +1,13 @@
+# Keep LF line endings in the working tree on every OS.
+# Git for Windows defaults to core.autocrlf=true, which would check out CRLF and make
+# `forge fmt --check` (pnpm contracts:check) fail on a fresh Windows clone.
+* text=auto eol=lf
+
+# Windows batch files need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary evidence and images: never touch.
+*.png binary
+*.jpg binary
+*.gz binary

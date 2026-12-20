@@ -2,27 +2,24 @@
 // Visual QA screenshots for the built CHAINREPLAY console served by the API on 127.0.0.1:8787.
 // Usage (Windows cmd):
 //   node scripts\screenshots.mjs
-// Requires the API server on http://127.0.0.1:8787 (pnpm api:build; pnpm web:build; pnpm web:start)
-// and a Playwright chromium install (CHAINREPLAY_PLAYWRIGHT_CORE or D:\LOOPTERNITY\node_modules\playwright-core).
-// Saves PNGs under docs/screenshots/ (small, intentional; committed).
-import { existsSync, mkdirSync } from "node:fs";
-import { resolve } from "node:path";
+// OPTIONAL developer tool (not needed to build, test or run CHAINREPLAY).
+// Requires the app on http://127.0.0.1:8787 (pnpm start) and playwright-core with a Chromium build. It is not a
+// project dependency. Point the script at an existing install:
+//   set CHAINREPLAY_PLAYWRIGHT_CORE=C:\path\to\node_modules\playwright-core\index.mjs
+// or install it yourself in a scratch folder (npm i playwright-core && npx playwright-core install chromium).
+// Saves PNGs under docs/screenshots/.
+import { mkdirSync } from "node:fs";
+import { isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const BASE = process.env.CHAINREPLAY_WEB_URL ?? "http://127.0.0.1:8787";
 const OUT = resolve(import.meta.dirname, "..", "docs", "screenshots");
-const PW_CANDIDATES = [
-  process.env.CHAINREPLAY_PLAYWRIGHT_CORE,
-  "playwright-core",
-  "D:/LOOPTERNITY/node_modules/playwright-core/index.mjs"
-].filter(Boolean);
+const PW_CANDIDATES = [process.env.CHAINREPLAY_PLAYWRIGHT_CORE, "playwright-core"].filter(Boolean);
 
 let chromium = null;
 for (const candidate of PW_CANDIDATES) {
   try {
-    const mod = candidate.startsWith("D:") || candidate.startsWith("/") || candidate.includes(":\\")
-      ? await import(pathToFileURL(candidate).href)
-      : await import(candidate);
+    const mod = isAbsolute(candidate) ? await import(pathToFileURL(candidate).href) : await import(candidate);
     chromium = mod.chromium ?? mod.default?.chromium ?? null;
     if (chromium !== null) break;
   } catch {
@@ -30,7 +27,10 @@ for (const candidate of PW_CANDIDATES) {
   }
 }
 if (chromium === null) {
-  console.error("playwright-core not found; cannot take screenshots.");
+  console.error(
+    "playwright-core not found; screenshots are optional and skipped.\n" +
+      "Set CHAINREPLAY_PLAYWRIGHT_CORE to the absolute path of playwright-core\\index.mjs to enable them."
+  );
   process.exit(2);
 }
 mkdirSync(OUT, { recursive: true });

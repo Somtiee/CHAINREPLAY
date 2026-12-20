@@ -11,13 +11,16 @@ files under `data/`.
 ```bat
 cd /d D:\CHAINREPLAY
 set PATH=%USERPROFILE%\.foundry\bin;%PATH%
-pnpm install
-pnpm api:build
-pnpm web:build
-pnpm web:start
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start
 ```
 
-Open `http://127.0.0.1:8787/` in a browser. `pnpm web:start` runs
+`pnpm build` (`scripts/build-all.mjs`) runs `forge build`, creates the local signing key if absent, and builds the
+CLI, API and web console. `pnpm start` (`scripts/web-start.mjs`, aliases `pnpm dev` / `pnpm web:start`) builds anything
+still missing, then starts the server.
+
+Open `http://127.0.0.1:8787/` in a browser. `pnpm start` runs
 `apps/api/dist/server.js`; the server serves `apps/web/dist` and the `/v1`
 API on the same origin (so the strict CSP `connect-src 'self'` holds).
 

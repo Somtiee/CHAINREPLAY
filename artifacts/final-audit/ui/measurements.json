@@ -1,0 +1,850 @@
+[
+ {
+  "page": "landing",
+  "width": 320,
+  "ms": 1858,
+  "overflowX": false,
+  "scrollWidth": 320,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 0,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "landing",
+  "width": 375,
+  "ms": 1789,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 0,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "landing",
+  "width": 390,
+  "ms": 1954,
+  "overflowX": false,
+  "scrollWidth": 390,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "landing-390.png"
+ },
+ {
+  "page": "landing",
+  "width": 430,
+  "ms": 1767,
+  "overflowX": false,
+  "scrollWidth": 430,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "landing",
+  "width": 768,
+  "ms": 1775,
+  "overflowX": false,
+  "scrollWidth": 768,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "landing",
+  "width": 1024,
+  "ms": 1757,
+  "overflowX": false,
+  "scrollWidth": 1024,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "landing",
+  "width": 1200,
+  "ms": 1775,
+  "overflowX": false,
+  "scrollWidth": 1200,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "landing",
+  "width": 1440,
+  "ms": 1976,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "landing-1440.png"
+ },
+ {
+  "page": "console",
+  "width": 320,
+  "ms": 7188,
+  "overflowX": false,
+  "scrollWidth": 320,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "console-320.png"
+ },
+ {
+  "page": "console",
+  "width": 375,
+  "ms": 5510,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "console-375.png"
+ },
+ {
+  "page": "console",
+  "width": 390,
+  "ms": 5506,
+  "overflowX": false,
+  "scrollWidth": 390,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "console-390.png"
+ },
+ {
+  "page": "console",
+  "width": 430,
+  "ms": 5526,
+  "overflowX": false,
+  "scrollWidth": 430,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "console-430.png"
+ },
+ {
+  "page": "console",
+  "width": 768,
+  "ms": 5534,
+  "overflowX": false,
+  "scrollWidth": 768,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "console-768.png"
+ },
+ {
+  "page": "console",
+  "width": 1024,
+  "ms": 5531,
+  "overflowX": false,
+  "scrollWidth": 1024,
+  "squeezedCount": 3,
+  "squeezed": [
+   "0x9085f2…baa388",
+   "0x1aC18a…0d0Eaa",
+   "0xf9Ac16…23aFCc"
+  ],
+  "smallTargets": 3,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "console-1024.png"
+ },
+ {
+  "page": "console",
+  "width": 1200,
+  "ms": 5631,
+  "overflowX": false,
+  "scrollWidth": 1200,
+  "squeezedCount": 3,
+  "squeezed": [
+   "0x9085f2…baa388",
+   "0x1aC18a…0d0Eaa",
+   "0xf9Ac16…23aFCc"
+  ],
+  "smallTargets": 3,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "console-1200.png"
+ },
+ {
+  "page": "console",
+  "width": 1440,
+  "ms": 5554,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 3,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "console-1440.png"
+ },
+ {
+  "page": "inspect-live-reverted",
+  "width": 320,
+  "ms": 4269,
+  "overflowX": false,
+  "scrollWidth": 320,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "inspect-live-reverted",
+  "width": 375,
+  "ms": 3755,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "inspect-live-reverted-375.png"
+ },
+ {
+  "page": "inspect-live-reverted",
+  "width": 390,
+  "ms": 3601,
+  "overflowX": false,
+  "scrollWidth": 390,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "inspect-live-reverted",
+  "width": 430,
+  "ms": 3612,
+  "overflowX": false,
+  "scrollWidth": 430,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "inspect-live-reverted",
+  "width": 768,
+  "ms": 3612,
+  "overflowX": false,
+  "scrollWidth": 768,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "inspect-live-reverted",
+  "width": 1024,
+  "ms": 3757,
+  "overflowX": false,
+  "scrollWidth": 1024,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 3,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "inspect-live-reverted-1024.png"
+ },
+ {
+  "page": "inspect-live-reverted",
+  "width": 1200,
+  "ms": 3624,
+  "overflowX": false,
+  "scrollWidth": 1200,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 3,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "inspect-live-reverted",
+  "width": 1440,
+  "ms": 3799,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 3,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "inspect-live-reverted-1440.png"
+ },
+ {
+  "page": "replay-known-good",
+  "width": 320,
+  "ms": 8741,
+  "overflowX": true,
+  "scrollWidth": 324,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "replay-known-good",
+  "width": 375,
+  "ms": 8689,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "replay-known-good-375.png"
+ },
+ {
+  "page": "replay-known-good",
+  "width": 390,
+  "ms": 9407,
+  "overflowX": false,
+  "scrollWidth": 390,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "replay-known-good",
+  "width": 430,
+  "ms": 8924,
+  "overflowX": false,
+  "scrollWidth": 430,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "replay-known-good",
+  "width": 768,
+  "ms": 8608,
+  "overflowX": false,
+  "scrollWidth": 768,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "replay-known-good",
+  "width": 1024,
+  "ms": 8716,
+  "overflowX": false,
+  "scrollWidth": 1024,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "replay-known-good",
+  "width": 1200,
+  "ms": 8828,
+  "overflowX": false,
+  "scrollWidth": 1200,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "replay-known-good",
+  "width": 1440,
+  "ms": 9000,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "replay-known-good-1440.png"
+ },
+ {
+  "page": "capsules",
+  "width": 320,
+  "ms": 5230,
+  "overflowX": false,
+  "scrollWidth": 320,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "capsules",
+  "width": 375,
+  "ms": 3755,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "capsules-375.png"
+ },
+ {
+  "page": "capsules",
+  "width": 390,
+  "ms": 3693,
+  "overflowX": false,
+  "scrollWidth": 390,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "capsules",
+  "width": 430,
+  "ms": 3632,
+  "overflowX": false,
+  "scrollWidth": 430,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "capsules",
+  "width": 768,
+  "ms": 3603,
+  "overflowX": false,
+  "scrollWidth": 768,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "capsules",
+  "width": 1024,
+  "ms": 3510,
+  "overflowX": false,
+  "scrollWidth": 1024,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 3,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "capsules",
+  "width": 1200,
+  "ms": 3763,
+  "overflowX": false,
+  "scrollWidth": 1200,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 3,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "capsules-1200.png"
+ },
+ {
+  "page": "capsules",
+  "width": 1440,
+  "ms": 3642,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 3,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "capsules-1440.png"
+ },
+ {
+  "page": "guard-fail-run",
+  "width": 320,
+  "ms": 9835,
+  "overflowX": false,
+  "scrollWidth": 320,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "guard-fail-run",
+  "width": 375,
+  "ms": 11390,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "guard-fail-run-375.png"
+ },
+ {
+  "page": "guard-fail-run",
+  "width": 390,
+  "ms": 11480,
+  "overflowX": false,
+  "scrollWidth": 390,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "guard-fail-run",
+  "width": 430,
+  "ms": 11136,
+  "overflowX": false,
+  "scrollWidth": 430,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "guard-fail-run",
+  "width": 768,
+  "ms": 11234,
+  "overflowX": false,
+  "scrollWidth": 768,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "guard-fail-run",
+  "width": 1024,
+  "ms": 11194,
+  "overflowX": false,
+  "scrollWidth": 1024,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "guard-fail-run",
+  "width": 1200,
+  "ms": 11119,
+  "overflowX": false,
+  "scrollWidth": 1200,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "guard-fail-run",
+  "width": 1440,
+  "ms": 11447,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "guard-fail-run-1440.png"
+ },
+ {
+  "page": "network",
+  "width": 320,
+  "ms": 6151,
+  "overflowX": false,
+  "scrollWidth": 320,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "network",
+  "width": 375,
+  "ms": 4627,
+  "overflowX": false,
+  "scrollWidth": 375,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "network-375.png"
+ },
+ {
+  "page": "network",
+  "width": 390,
+  "ms": 4474,
+  "overflowX": false,
+  "scrollWidth": 390,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "network",
+  "width": 430,
+  "ms": 4397,
+  "overflowX": false,
+  "scrollWidth": 430,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "network",
+  "width": 768,
+  "ms": 4356,
+  "overflowX": false,
+  "scrollWidth": 768,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 1,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "network",
+  "width": 1024,
+  "ms": 4507,
+  "overflowX": false,
+  "scrollWidth": 1024,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": null
+ },
+ {
+  "page": "network",
+  "width": 1200,
+  "ms": 5028,
+  "overflowX": false,
+  "scrollWidth": 1200,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "network-1200.png"
+ },
+ {
+  "page": "network",
+  "width": 1440,
+  "ms": 4649,
+  "overflowX": false,
+  "scrollWidth": 1440,
+  "squeezedCount": 0,
+  "squeezed": [],
+  "smallTargets": 2,
+  "consoleErrors": [
+   "Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-K7p0f5"
+  ],
+  "httpErrors": [],
+  "shot": "network-1440.png"
+ }
+]
