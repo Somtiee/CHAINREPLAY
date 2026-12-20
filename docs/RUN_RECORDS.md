@@ -214,9 +214,9 @@ strings.
 
 ## 12. Registry usage on ME testnet (CapsuleRegistry anchor, ReleaseAttestor attest)
 
-**Status (2026-12-20): TX 1 COMPLETE and verified; TX 2 PENDING.** Before TX 1 (read-only, block 5,946,549): deployer
+**Status (2026-12-20): TX 1 and TX 2 COMPLETE and verified.** Before TX 1 (read-only, block 5,946,549): deployer
 nonce **7**, `CapsuleRegistry.isAnchored(0xa8ea…a46b)` = false, `ReleaseAttestor.isAttested(0x913f…5724)` = false.
-TX 1 was approved by the owner in chat and signed by the owner in Rabby through `cast send --browser`.
+Each transaction was approved separately by the owner in chat and signed by the owner in Rabby through `cast send --browser`.
 The agent never handled key material.
 
 Both transactions are fully prepared and reviewed in [`ONCHAIN_EVIDENCE.md`](ONCHAIN_EVIDENCE.md): target, decoded
@@ -227,7 +227,7 @@ verified receipts; nothing below is a placeholder hash.
 | # | Contract | Function | Tx hash | Block | Status | gasUsed | Event | Post-state check | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `CapsuleRegistry` `0x9085f251f2818af189d99F00891563B43aBaa388` | `anchor(0xa8ea940618d1ce462c25b82315977eee6ceae705fbd5d3b148d754a1b426a46b, 1, 0x0)` | [`0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8`](https://www.explorer-testnet.me/tx/0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8) | 5,946,563 (`0x3217e510…4150`), time 1797758916 = 2026-12-20 09:28:36 UTC | **success** (`0x1`) | 93,817 (= estimate) | `Anchored` topic0 `0x2aaf807c…a8f6`, contentHash `0xa8ea…a46b`, author `0xD4d3…7e60`, kind 1, uriHash 0, timestamp 1797758916 | `isAnchored` = **true**; `getAnchor` = (`0xD4d3…7e60`, 1, 0x0, 1797758916) | `docs/evidence/capsule-vault-withdraw0-revert.rcap.json.gz` |
-| 2 | `ReleaseAttestor` `0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa` | `attest(0xf2cf…2b39, 0x913f…5724, 0 = PASS, 0x5918…5eaa)` | — not sent — | — | PENDING | — | — | — | `docs/evidence/releaseguard-VaultV1-to-VaultV2Fixed-PASS.rguard.json.gz` |
+| 2 | `ReleaseAttestor` `0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa` | `attest(0xf2cf…2b39, 0x913f…5724, 0 = PASS, 0x5918…5eaa)` | [`0x870ca7b8566002a56af889a21d3bb41c7fa35e9ef135f40f423ca14441a76373`](https://www.explorer-testnet.me/tx/0x870ca7b8566002a56af889a21d3bb41c7fa35e9ef135f40f423ca14441a76373) | 5,946,592 (`0x5859c1c1…136a`), time 1797759058 = 2026-12-20 09:30:58 UTC | **success** (`0x1`) | 161,581 (= estimate) | `Attested` topic0 `0xe1b0af35…c58c`, reportHash `0x913f…5724`, attestor `0xD4d3…7e60`, codeHash `0xf2cf…2b39`, verdict 0, releaseId `0x5918…5eaa`, timestamp 1797759058 | `isAttested` = **true**; `getAttestation` = (`0xD4d3…7e60`, `0xf2cf…2b39`, `0x913f…5724`, 0, `0x5918…5eaa`, 1797759058) | `docs/evidence/releaseguard-VaultV1-to-VaultV2Fixed-PASS.rguard.json.gz` |
 
 What these records prove and do not prove: see `ONCHAIN_EVIDENCE.md`, "What a commitment does and does not prove".
 
@@ -235,3 +235,11 @@ What these records prove and do not prove: see `ONCHAIN_EVIDENCE.md`, "What a co
 - `eth_getTransactionReceipt`: status `0x1`, from `0xD4d3E342902766344075D06c94391e61A9bB7e60`, to `0x9085f251f2818af189d99F00891563B43aBaa388`, one log from the registry.
 - `eth_getTransactionByHash`: chainId `0x190`, nonce 7, value 0, gas limit 150,000, type 2, effective gas price 8 wei. The input is byte-identical to the prepared calldata in `ONCHAIN_EVIDENCE.md`.
 - After the tx: deployer nonce **8**; balance 1,999,999,920,000,000,000 wei, so the fee was 0.00000001 MEC.
+
+**TX 2 verification (read-only, independent of the sending tool):**
+- `eth_getTransactionReceipt`: status `0x1`, from `0xD4d3…7e60`, to `0x1aC18a16156cAdCD78bf38EDd539bE0d9B0d0Eaa`, one log from the attestor.
+- `eth_getTransactionByHash`: chainId `0x190`, nonce 8, value 0, gas limit 250,000. The input is byte-identical to the prepared calldata.
+- After the tx: deployer nonce **9**; balance 1,999,999,910,000,000,000 wei, so the fee was 0.00000001 MEC. `isAnchored` from TX 1 is still true.
+- The attested `codeHash` `0xf2cf…2b39` is the keccak256 of the runtime code live at `VaultV2Fixed` `0xf9Ac…aFCc`.
+
+**Totals after §12:** 9 transactions from the deployer on chain 400: 3 deployments, 4 vault calls, 1 anchor, 1 attest. Total fees 0.00000009 MEC.

@@ -109,8 +109,10 @@ There are 3 deployments plus 4 vault transactions, including one deliberate reve
 (`withdraw(0)` → `ZeroAmount()`). ReplayCapsule `sha256:a8ea…a46b` (the capsule of that reverted tx, in `docs/evidence/`) is anchored in
 `CapsuleRegistry` by tx
 [`0x30fe2dc2…b0e8`](https://www.explorer-testnet.me/tx/0x30fe2dc2b6b82daa04db315c9f837427bfa121388391b2737b1457bcda0cb0e8)
-(block 5,946,563). The ReleaseGuard PASS attestation is prepared in
-[`docs/ONCHAIN_EVIDENCE.md`](docs/ONCHAIN_EVIDENCE.md); see `RUN_RECORDS.md` §12 for its status.
+(block 5,946,563). The ReleaseGuard PASS report `sha256:913f…5724` (VaultV1 → VaultV2Fixed) is attested in `ReleaseAttestor`
+by tx [`0x870ca7b8…6373`](https://www.explorer-testnet.me/tx/0x870ca7b8566002a56af889a21d3bb41c7fa35e9ef135f40f423ca14441a76373)
+(block 5,946,592). Its `codeHash` equals the keccak256 of the code live at `VaultV2Fixed`. Details:
+[`docs/ONCHAIN_EVIDENCE.md`](docs/ONCHAIN_EVIDENCE.md) and `RUN_RECORDS.md` §12.
 
 ## 6. Contracts
 

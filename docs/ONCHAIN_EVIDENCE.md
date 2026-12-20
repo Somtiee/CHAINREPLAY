@@ -1,6 +1,6 @@
 # CHAINREPLAY on-chain evidence: prepared transactions
 
-**Status (2026-12-20): TX 1 SENT and verified (`0x30fe2dc2…b0e8`, block 5,946,563, see `RUN_RECORDS.md` §12). TX 2 PREPARED, NOT SENT.** Each transaction
+**Status (2026-12-20): BOTH SENT and verified.** TX 1 `0x30fe2dc2…b0e8` (block 5,946,563); TX 2 `0x870ca7b8…6373` (block 5,946,592). See `RUN_RECORDS.md` §12. Each transaction
 needs the owner's explicit approval, given in chat, and is signed only in the owner's own Rabby wallet. When a
 transaction is actually mined, its receipt is verified read-only and recorded in [`RUN_RECORDS.md`](RUN_RECORDS.md) §12.
 
@@ -79,6 +79,7 @@ cast send 0x9085f251f2818af189d99F00891563B43aBaa388 "anchor(bytes32,uint8,bytes
 | Value | 0 |
 | `eth_estimateGas` (from sender) | **161,581**. Suggested gas limit 250,000 |
 | State before | `isAttested(reportHash)` = **false** |
+| **Result** | **Sent 2026-12-20, owner-approved and signed in Rabby.** Tx `0x870ca7b8566002a56af889a21d3bb41c7fa35e9ef135f40f423ca14441a76373`, block 5,946,592, status success, gasUsed 161,581; `isAttested` = true |
 | Expected event | `Attested(bytes32 indexed reportHash, address indexed attestor, bytes32 indexed codeHash, uint8 verdict, bytes32 releaseId, uint64 timestamp)`, topic0 `0xe1b0af35d71c2ab03460c2df797f33ff052eef88964ccb835c7812fb2110c58c` |
 | Expected state after | `isAttested` = true; `getAttestation` → attestor `0xD4d3…7e60`, the codeHash/reportHash above, verdict 0, releaseId above, timestamp = block time |
 

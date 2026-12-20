@@ -1,7 +1,7 @@
 # CHAINREPLAY product readiness record
 
 **As of 2026-12-20 (Final Execution 01).** Deadline: 2026-12-21 15:59 UTC.
-Overall: **PARTIALLY READY.** The code runs from a fresh clone. The capsule anchor (TX 1) is on ME and verified; the PASS attestation (TX 2) is prepared but not sent. The UI polish and the submission package are still open.
+Overall: **PARTIALLY READY.** The code runs from a fresh clone. The capsule anchor (TX 1) and the ReleaseGuard PASS attestation (TX 2) are on ME and verified. The UI polish and the submission package are still open.
 
 ## Verified in this session (commands actually run)
 
@@ -31,8 +31,8 @@ Overall: **PARTIALLY READY.** The code runs from a fresh clone. The capsule anch
 
 ## Pending (manual or owner actions)
 
-1. ~~TX 1 `CapsuleRegistry.anchor`~~ **done**: `0x30fe2dc2…b0e8`, block 5,946,563, verified. **TX 2** `ReleaseAttestor.attest` is prepared in [`ONCHAIN_EVIDENCE.md`](ONCHAIN_EVIDENCE.md) and needs the owner's explicit approval and a Rabby signature.
-2. After each tx: read-only receipt and state verification, then fill `RUN_RECORDS.md` §12.
+1. ~~Registry transactions~~ **done and verified**: anchor `0x30fe2dc2…b0e8` (block 5,946,563) and attest `0x870ca7b8…6373` (block 5,946,592). Details in `RUN_RECORDS.md` §12.
+2. *(none: the on-chain evidence story is complete)*
 3. UI fixes (WS2 in `FINAL_REMEDIATION_PLAN.md`): Console collapse at 1024–1280 px, failure banner on Inspect, CSP inline-script error, jargon/number formatting, leftover demo data. **Not started.**
 4. Submission package (WS4): freeze, tag `harbor-2026-final`, GitHub push, PDF with the final commit hash, 3–5 min English video, Drive upload. **Not started; owner actions.**
 
