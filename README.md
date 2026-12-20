@@ -16,7 +16,7 @@ Paste a transaction hash and CHAINREPLAY will:
 | Team | **VINDIAMOND**, team leader ME ID **2611291382035** |
 | Network | **ME testnet**, EVM chain ID **400** (`0x190`), Hub `mechain_400-1`. Testnet only, no real funds |
 | Release | tag `harbor-2026-final` on `main` |
-| Hosted demo | *link added after deployment* (see [Deployment](#13-deployment)). Every feature also runs locally in three commands ([§9](#9-run-it-locally-windows-command-prompt)) |
+| **Live demo** | **https://chainreplay.onrender.com** (free Render instance: the first visit after a quiet period takes about a minute to wake up). Every feature also runs locally ([§9](#9-run-it-locally-windows-command-prompt)) |
 
 ![CHAINREPLAY console: decoded failed transaction](artifacts/final-ui/transaction-detail-revert.png)
 
@@ -78,7 +78,7 @@ We tested this on 23 third-party contracts deployed on ME ([report](docs/EXTERNA
 
 ## 3. A five-minute tour for judges
 
-**Setup:** start the app ([§9](#9-run-it-locally-windows-command-prompt)) and open http://127.0.0.1:8787/. Each step below uses a real transaction or a bundled fixture.
+**Setup:** open **https://chainreplay.onrender.com**, or start the app locally ([§9](#9-run-it-locally-windows-command-prompt)) and open http://127.0.0.1:8787/. Each step below uses a real transaction or a bundled fixture.
 
 1. **Inspect a real failed transaction.**
    - Open *Inspect* → **Example: revert** (`0x6460…2f34`, a deliberate `withdraw(0)` we sent on ME).
@@ -297,7 +297,7 @@ Open **http://127.0.0.1:8787/**.
 `pnpm start` also builds anything still missing. These steps were verified from a fresh clone in `cmd.exe` on 2026-12-20.
 
 **Other ways to run it:**
-- **With Docker:** `docker build -t chainreplay .` then `docker run --rm -p 8787:8787 chainreplay`. The container's runtime layout was tested; the image build itself had not yet been run on the team's machine at release time.
+- **With Docker:** `docker build -t chainreplay .` then `docker run --rm -p 8787:8787 chainreplay`. This is the same image the live demo runs on Render.
 - **Hot-reload UI development:** run `pnpm start` in one window and `pnpm web:dev` in another. Vite serves `http://127.0.0.1:5173` and proxies `/v1`.
 
 ## 10. CLI
@@ -359,7 +359,7 @@ Results from 2026-12-20, also re-run from a fresh clone ([`docs/FINAL_TEST_RESUL
 
 CHAINREPLAY needs a long-running server that can start Anvil, so it deploys as **one Docker container** (`Dockerfile`, plus `render.yaml` for Render). Vercel alone cannot run it. Vercel can optionally serve the pages in front of the container.
 
-**No environment variables are required.** Step-by-step guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+**No environment variables are required.** The live demo at https://chainreplay.onrender.com is this container on Render's free tier, deployed from `render.yaml`. Step-by-step guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## 14. Security
 

@@ -105,4 +105,14 @@ On 2026-12-20, on Windows, the exact runtime layout the image copies was started
 - ReleaseGuard VaultV1 → VaultV2Broken returned **FAIL** using Anvil;
 - the signing key was generated at start.
 
-**Not yet verified:** `docker build` itself could not run on this machine, because Docker Desktop's WSL backend failed to start. The first Render build is therefore the first full image build.
+**Image build:** `docker build` could not run on the development machine, because Docker Desktop's WSL backend failed to start. Render then built and deployed the image from `render.yaml` on 2026-12-20 at **https://chainreplay.onrender.com**.
+
+**Hosted checks (2026-12-20 ~15:02 UTC):**
+- `/healthz` ok; web console served with the CSP header;
+- network: chain 400, Hub height 5,950,633, TraceTx reachable;
+- live inspect `0x6460…2f34` → tier A `withdraw(uint256)` → `ZeroAmount`;
+- call tree `0x57a8…9b2f` → **tier B** from the node (no fallback);
+- ReleaseGuard VaultV1 → VaultV2Broken **FAIL**, → VaultV2Fixed **PASS** (Anvil inside the container, about 2 s each);
+- fork replay `0x4293…6e30` → **MATCH** (6.1 s);
+- capsule create (signed) → offline replay **MATCH**, tier C;
+- `isAttested(0x913f…5724)` = true.
